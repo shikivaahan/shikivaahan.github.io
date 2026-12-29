@@ -21,7 +21,7 @@ const expected = {
   precision: "0.21386719",
 };
 try {
-  for (const width of [1280, 768, 375]) {
+  await Promise.all([1280, 768, 375].map(async width => {
     const p = await browser.newPage({
       viewport: { width, height: 900 },
       reducedMotion: "reduce",
@@ -334,7 +334,7 @@ try {
     }
     console.log(width, "pages and controls checked");
     await p.close();
-  }
+  }));
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();
