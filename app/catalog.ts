@@ -33,6 +33,10 @@ export const notes = [
     summary: "I wanted a quarter turn without a steering torque. On a flat sail, the most striking part of the flip leaves the speed of the pointing direction unchanged.", related: "propagator",
   },
   {
+    slug: "limit", group: "mathematics", field: "Control theory", title: "A stable system with no final value",
+    summary: "The transient dies away. Read the output at every upward crossing of the input and it seems to settle at minus a half. The downward crossings tell a different story.", related: "stability",
+  },
+  {
     slug: "parallel", field: "Parallel computing", title: "Why eight workers took longer than one",
     summary: "The spacecraft never interact. The programs simulating them still have to queue. A timing study of 64 flights, three ways of running them and the cost of sharing memory.", related: "horizon",
   },

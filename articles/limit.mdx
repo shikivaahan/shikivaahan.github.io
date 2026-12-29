@@ -1,0 +1,63 @@
+import Readings from '../app/limit/Readings'
+
+I asked what happens to the transient response of a system when I feed it a sine wave and wait a very long time. Then I asked whether the final value theorem only applies to stable systems.
+
+I should have kept the sine wave in the second question.
+
+## Two readings half a cycle apart
+
+Take a system whose output $y$ chases its input $r$. The further behind it falls, the faster it catches up. Choose units of time so that the rule is simply
+
+$$
+\frac{dy}{dt}=r(t)-y(t).
+$$
+
+Set the input to one and leave it there. Starting from zero, the output rises to meet it along the curve $1-e^{-t}$. After five time units the gap is less than one per cent.
+
+Now give it $r(t)=\sin t$. The target keeps moving. Try reading the output every time the input crosses zero. If the output is approaching a single number, it shouldn't eventually matter whether you read it on the upward crossing or the downward one.
+
+<Readings />
+
+The output lags. As the input crosses zero on its way up, the output is still negative. Half a cycle later it's positive. The exact solution, which you can check by adding it to its derivative, is
+
+$$
+y(t)=\tfrac12(\sin t-\cos t)+\tfrac12 e^{-t}.
+$$
+
+The exponential is there because the oscillating part starts at $-1/2$ and I specified a start at zero. Change the starting value and only the coefficient of the exponential changes. Two copies started a mile apart would eventually be following practically the same curve.
+
+That answers the question about the transient. To answer the other one, put $t=2n\pi$ and $t=(2n+1)\pi$ into the solution. As $n$ increases the two sets of readings tend to **$-1/2$ and $+1/2$** respectively. Even a perfect record of every upward crossing would give a very misleading impression of convergence.
+
+## Where the zero comes from
+
+In Laplace notation the rule for this system, started at zero, is
+
+$$
+Y(s)=G(s)R(s),\qquad G(s)=\frac{1}{s+1}.
+$$
+
+Here $R$ and $Y$ are the transforms of the input and output. The transfer function $G$ is stable in the bounded-input, bounded-output sense. In fact, if the input stays between $-M$ and $M$, our rule won't let the output escape that interval: at either boundary the slope points inwards or is zero.
+
+The final value theorem offers a shortcut to the eventual output. Under the right conditions it equals $\lim_{s\to0^+}sY(s)$. For the step, $R(s)=1/s$, so the shortcut gives one. For the sine it gives a remarkably tidy calculation:
+
+$$
+\lim_{s\to0^+}\frac{s}{(s+1)(s^2+1)}=0.
+$$
+
+What has that zero measured? For real $s>0$, the definition of the Laplace transform gives
+
+$$
+sY(s)=\int_0^\infty y(t)\,s e^{-st}\,dt.
+$$
+
+The weights integrate to one. This is a weighted **average**. Halve $s$ and it takes twice as long to collect the first half of the weight. Eventually the short start-up accounts for very little, and the positive and negative swings almost balance. The average tends to zero even though the swings keep their full size.
+
+## Which poles to check
+
+For the strictly proper rational output transforms here, check that **every pole of $sY(s)$, after cancellation, has negative real part**. A pole is a root of the denominator that survives simplification. The reason for multiplying by $s$ is to allow a constant in the output: a constant $c$ contributes $c/s$ to $Y$. The remaining poles must describe terms that die away, such as $e^{-t}$ or $t e^{-t}$.
+
+The step passes. With the sine, $G$ still has just the pole at $-1$, but the input supplies a pair at $s=\pm i$. Both survive in $sY(s)$. Those are the two complex exponentials that combine to make the persistent oscillation.
+
+Stop the sine after one cycle, as in the figure, and the same zero becomes a genuine final value. At switch-off the output is still about $-0.499$. From then on it obeys $y'=-y$, so the whole remaining signal decays. In the transform, subtracting a copy of the sine delayed by $2\pi$ introduces a factor $1-e^{-2\pi s}$, which vanishes at both offending poles. This delayed expression isn't rational, but the time-domain solution already gives the limit.
+
+There is a converse worth checking too. An integrator, $G(s)=1/s$, fails the bounded-input test: feed it one and it counts upwards forever. Feed it $e^{-t}$ instead and, starting from zero, it produces $1-e^{-t}$. That's exactly the step response we began with. The final value theorem works just as well for it. How could a test on the output tell which of the two systems produced it?

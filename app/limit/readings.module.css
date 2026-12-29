@@ -1,0 +1,30 @@
+.sheet { --rust: #a24421; container-type: inline-size; }
+.modes, .modes label, .legend, .legend span, .values, .values span, .transport {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+}
+.modes, .values, .legend { flex-wrap: wrap; column-gap: 1.5rem; }
+.modes { border-bottom: 1px solid var(--line); padding-bottom: .35rem; }
+.modes label { min-height: 2.75rem; cursor: pointer; font-weight: 550; }
+.legend { margin-top: 1rem; }
+.legend span:first-child { color: var(--rust); }
+.legend span:last-child, .values b { color: var(--blue); }
+.legend span::before { content: ''; width: 1.65rem; border-top: 3px solid; }
+.legend span:first-child::before { border-top: 2px dashed; }
+.plot { width: 100%; display: block; max-height: 21rem; }
+.values { margin-block: .85rem; }
+.values span::before { content: ''; background: var(--blue); width: .72rem; height: .72rem; }
+.values span:first-child::before { border-radius: 50%; }
+.values b { min-width: 6ch; text-align: right; }
+.transport { gap: .25rem 1rem; flex-wrap: wrap; }
+.transport input { flex: 1 1 9rem; min-width: 0; }
+.play { width: 5.5rem; background: var(--blue); color: white; font-weight: 600; border-radius: .25rem; }
+.play:hover { background: var(--ink); }
+.jump { color: var(--blue); text-decoration: underline; text-underline-offset: .25em; }
+.jump:hover { text-decoration: none; }
+@container (max-width: 30rem) {
+  .modes, .values { column-gap: .8rem; }
+  .jump { flex-basis: 100%; }
+}
