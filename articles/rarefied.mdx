@@ -1,0 +1,56 @@
+import Beam from '../app/rarefied/Beam'
+
+I wanted to know whether I could still write the drag on a satellite as $D=\tfrac12\rho U^2 A C_D$ when a molecule could travel farther than the width of the satellite before hitting another molecule.
+
+On a sail there’s a particularly good way to test that formula. Turn the sail through 45 degrees. Give it two different surfaces. In the example below they produce exactly the same drag. Only one of them pushes the spacecraft sideways.
+
+## Where the two speeds come from
+
+Sit on the sail. The gas approaches with bulk velocity $\mathbf u=\mathbf v_{\rm gas}-\mathbf v_{\rm sail}$, of magnitude $U$. Both velocities must be in the same frame. Even a gas simply rotating with Earth has a velocity in an inertial orbit calculation.
+
+For now give every molecule that same velocity. This **cold beam** approximation neglects thermal motion. Let the molecules fly independently and put a flat plate of area $A$ square across the beam.
+
+In a time $\Delta t$ the plate receives all the molecules in a column of length $U\Delta t$. At upstream mass density $\rho$, that’s a mass $\rho A U\Delta t$. If a molecule of mass $m$ stops on contact, it gives the plate momentum $mU$. Divide the total impulse by the elapsed time:
+
+$$
+D = \underbrace{\rho A U}_{\text{mass per second}}\;\underbrace{U}_{\text{speed lost}}.
+$$
+
+Double the speed and twice as much mass arrives each second. Each kilogram also delivers twice the impulse. No molecule had to hit another for either factor to appear.
+
+The incident momentum flux is $\rho U^2$. The conventional **dynamic pressure** $q=\tfrac12\rho U^2$ is half of that. The half comes from our choice of scale, not from counting impacts. So capture gives $C_D=D/(qA)=2$. Send each molecule straight back at its original speed and the plate gets twice the impulse: $C_D=4$.
+
+## The push that drag misses
+
+Turn the plate away from face-on by $\theta$. First try switching reflection off and on at 45°. Then repeat at 60°.
+
+<Beam />
+
+At 45° the mirror sends an incoming molecule straight up. It loses **all** its horizontal momentum, just as a captured molecule would. But the upward momentum has to come from somewhere. The plate gets an equal impulse downwards.
+
+Here’s the calculation for any tilt from face-on to edge-on. Write $c=\cos\theta$ and choose the plate normal $\mathbf n$ pointing into the downstream half-space. The beam sees area $Ac$, so the intercepted mass per second falls to $\rho UAc$. The force is that rate times the velocity lost by the molecules:
+
+$$
+\mathbf F=\rho UAc\,(\mathbf u-\mathbf u_{\rm out}).
+$$
+
+A mirror reverses only the velocity perpendicular to the plate. That component was $Uc$ along $\mathbf n$, so the velocity lost is $2Uc\,\mathbf n$. One more projection onto the beam gives drag:
+
+$$
+\frac{\mathbf F}{qA}=4c^2\mathbf n,\qquad
+\frac{D}{qA}=4c^3.
+$$
+
+Capture gives $D/(qA)=2c$ and no sideways push. By 60° the mirror gives only half as much drag as capture. The reflected molecules now carry some horizontal momentum away with them.
+
+For a [force and torque calculation](/propagator/) I need the whole vector. For example, put the centre of this uniformly loaded plate directly downstream of the spacecraft’s centre of mass by a distance $b$. Capture gives zero moment. At 45° the mirror gives a moment of magnitude $b\sqrt{2}\,qA$, even though a drag-only calculation would still give zero.
+
+## Which coefficient goes into the code?
+
+Suppose a table gives the mirror’s coefficient as $4\cos^3\theta$. It already uses the **full** area. Multiply by projected area instead and at 60° the predicted drag is half its correct value. A table intended for projected area would give $4\cos^2\theta$ for the very same plate, wherever the projection is nonzero.
+
+There’s a separate question about which table to trust. Compare the mean distance $\lambda$ between molecular collisions with a relevant body length $L$, such as the sail width. Their ratio $\mathrm{Kn}=\lambda/L$ is the Knudsen number. When it’s large, molecules can usually cross that scale without colliding with one another. When it’s of order one, ignoring those collisions is a poor starting assumption. An altitude alone can’t settle this: unfold a sail and $L$ changes in the same gas.
+
+Even in free molecular flow, a large Knudsen number says nothing about whether thermal speeds are small compared with $U$. A warm gas can hit an edge-on plate from both sides. A real surface can also re-emit molecules with a spread of speeds and directions. Permanent capture here describes the initial impulse only, not steady operation of a sail.
+
+So alongside [an estimate of density](/atmosphere/) I’d ask for the species and velocity distribution, a surface scattering model including wall temperature, and the attitude and area convention used to obtain the force coefficients. For nonzero $qA$ I can always divide a calculated drag by it. Whether I can then take that number to another orbit is a question about what the molecules do when they get there.

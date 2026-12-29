@@ -109,6 +109,10 @@ export const notes = [
     summary: "One arrival at A costs five, the other ten. Watch which one Dijkstra throws away, then give the last edge into A a negative cost.", related: "replay",
   },
   {
+    slug: "rarefied", group: "physics", field: "Molecular drag", title: "Why keep dynamic pressure when the air is this thin?",
+    summary: "A molecule can cross the width of a sail without meeting another molecule. Count the ones that hit the sail and two factors of speed turn up for quite different reasons.", related: "atmosphere",
+  },
+  {
     slug: "recurrence", field: "Polynomial evaluation", title: "How a roundoff bound grew to 637",
     summary: "A rounding error travels down two paths. Keeping track of its sign on both turns a useless estimate into a bound you can work out by hand.", related: "heat",
   },
