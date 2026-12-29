@@ -70,7 +70,7 @@ export default function Split() {
         {plots.map(({ end, ticks, x, y, path }) => (
           <div key={end}>
             {end === inclination ? "All splits" : "First six degrees"} · difference in m/s
-            <svg viewBox="0 0 296 144" aria-hidden="true">
+            <svg viewBox="-12 0 308 144" aria-hidden="true">
               {ticks.map(tick => (
                 <g key={tick}>
                   <path d={`M54 ${y(tick)} H276`} stroke={tick ? "var(--line)" : "var(--muted)"} />
