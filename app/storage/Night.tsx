@@ -42,7 +42,7 @@ export default function Night() {
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <svg viewBox="0 0 306 247" className="w-full text-[13px]" fill={ink} role="img" aria-label="Useful power delivered in blue, unmet demand hatched, and remaining fraction of usable energy over the night.">
+          <svg viewBox="-7 0 313 254" className="w-full text-[13px]" fill={ink} role="img" aria-label="Useful power delivered in blue, unmet demand hatched, and remaining fraction of usable energy over the night.">
             <defs>
               <pattern id={id} width="6" height="6" patternUnits="userSpaceOnUse">
                 <path d="M-1 1L1 -1M0 6L6 0M5 7L7 5" stroke={rust} strokeWidth="1.6" />
@@ -56,7 +56,7 @@ export default function Night() {
               <text x={time(t)} y="232" textAnchor="middle">{t}</text>
             </g>)}
             {[0, 150, 330].map(w => <text key={w} x="35" y={power(w) + 4} textAnchor="end">{w}</text>)}
-            <text x="43" y="135">Usable charge remaining</text>
+            <text x="43" y="135">Usable energy remaining</text>
             <text x="35" y="151" textAnchor="end">100%</text>
             <text x="35" y="217" textAnchor="end">0%</text>
             <path d="M43 111H288M43 213H288" stroke="var(--muted)" />
@@ -69,7 +69,7 @@ export default function Night() {
             <text x="165" y="246" textAnchor="middle">Hours since sunset</text>
           </svg>
         </div>
-        <svg viewBox="0 0 306 247" className="w-full text-[13px]" fill={ink} role="img" aria-label={`The dot is the selected design. Full service requires at least ${requiredW} W and ${requiredKWh} kWh.`}>
+        <svg viewBox="-7 0 313 254" className="w-full text-[13px]" fill={ink} role="img" aria-label={`The dot is the selected design. Full service requires at least ${requiredW} W and ${requiredKWh} kWh.`}>
           <text x="43" y="16">Usable tank energy (kWh)</text>
           <path d="M43 29V213H283" fill="none" stroke="var(--muted)" />
           <path d={`M${x} 29H283V${y}H${x}Z`} fill="#c6dafb" />
@@ -84,7 +84,7 @@ export default function Night() {
       </div>
       <div className="mt-4" role="status">
         <strong>{missedKWh ? `${missedKWh.toFixed(2)} kWh unmet.` : "All demand met."}</strong>{" "}
-        {cutoff !== undefined ? `Usable charge runs out at hour ${cutoff.toFixed(1)}.` : `${remainingKWh.toFixed(2)} kWh left at sunrise.`}{" "}
+        {cutoff !== undefined ? `Usable energy runs out at hour ${cutoff.toFixed(1)}.` : `${remainingKWh.toFixed(2)} kWh left at sunrise.`}{" "}
         Full service needs at least {requiredW} W and {requiredKWh} kWh.
       </div>
       <figcaption>The dot marks your battery. In the shaded corner it can meet every request on time. The two limits include conversion, pumping and heating. Only missed useful work counts towards unmet energy.</figcaption>
