@@ -69,7 +69,7 @@ export default function Portrait() {
       </div>
     </div>
     <div className={css.row}>
-      <button type="button" onClick={clock.playing ? clock.pause : clock.play}>{clock.playing ? "Pause" : n === run.count ? "Replay" : "Play"}</button>
+      <button type="button" onClick={clock.playing ? clock.pause : n === run.count ? clock.restart : clock.play}>{clock.playing ? "Pause" : n === run.count ? "Replay" : "Play"}</button>
       <input type="range" min={0} max={run.count} value={n} aria-label="Integration step number" aria-valuetext={`Step ${n}, ${time}`} onChange={e => clock.seek(e.target.valueAsNumber / run.count)} />
       <span>{time}</span>
     </div>
