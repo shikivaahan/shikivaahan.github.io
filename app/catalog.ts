@@ -89,6 +89,10 @@ export const notes = [
     summary: "My report put 85% of the drag down to friction. Reworking the pressure readings gives a negative number. A plan for a repeat test, starting with an empty tunnel.", related: "thermometer",
   },
   {
+    slug: "spline", group: "mathematics", field: "Interpolation", title: "A corner in a supposed natural spline",
+    summary: "The curve hits every point and has zero second derivative at both ends. Three dots are enough to catch the mistake in between.", related: "contracts",
+  },
+  {
     slug: "shape", field: "Orbit determination", title: "The orbit fit that forgot the shape",
     summary: "Recovering an ellipse from ten positions without predicting where the satellite was at any particular time. A comparison with my discarded least-squares fit.", related: "thermometer",
   },

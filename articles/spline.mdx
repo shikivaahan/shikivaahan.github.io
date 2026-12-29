@@ -1,0 +1,62 @@
+import Join from '../app/spline/Join'
+
+There are three dots on the page. The middle one is higher than the other two. I want a smooth curve through them, and I've got one that comes **down** to the highest dot and goes **up** as it leaves.
+
+The code comes from a request I made in 2023 for a cubic spline interpolator in MATLAB, without using the built-in spline routine. I wanted a plot with the original data and the interpolated values on it together. When I reported an indexing error, the AI assistant added a check for the last point. With three points there are only two intervals, so the last point belongs to interval two. Fair enough.
+
+My final question was whether the code gave me natural run-out conditions. It did. I should have asked one more question about the joins.
+
+## A valley at the top
+
+For this reconstruction I've chosen the smallest example with a join: the points $(0,0)$, $(1,1)$ and $(2,0)$. I used the final coefficient formulas with the data arranged as columns. The comparison curve comes from solving the natural spline equations afresh.
+
+<Join />
+
+The first curve has two little hills. Its left half is $2x-x^3$. It reaches its summit at $x=\sqrt{2/3}$, dips about 0.089 units and hits the middle dot exactly. The other half is its mirror image. The slope changes from $-1$ to $+1$ in no distance at all. On paper with equal scales that's a right angle.
+
+A check against the original data would pass. So would a check that the second derivative vanishes at the two outer ends, which is what *natural* specifies. Even the second derivatives of the two separate polynomials agree at the join. Both give $-6$. The assembled curve doesn't have a second derivative there, because it doesn't even have a first one.
+
+## What the middle coefficient buys
+
+Keep those three dots fixed. Let $c$ be half the second derivative of either piece at the middle dot. With zero second derivative at the left end, the left cubic has no quadratic term. Its cubic term must be $cx^3/3$ to give the required second derivative at $x=1$. That leaves just enough freedom to hit both dots:
+
+$$
+L(x)=x+\frac c3(x^3-x).
+$$
+
+This is a whole family of curves that pass those checks. The bracket vanishes at both dots, whatever number I put in for $c$. Differentiate instead and the freedom disappears. The incoming slope is $1+2c/3$. By reflection the outgoing slope is its negative. The only way they can agree is if both are zero, so $c=-3/2$.
+
+The original calculation takes three times the change in the slopes of the straight lines between dots, $3(-1-1)=-6$, and divides by the sum of the interval widths, $1+1=2$. That gives $c=-3$. For three dots I could fix the whole plot by doubling the divisor.
+
+## Why doubling it isn't a general repair
+
+With more dots, changing the bend at one join also changes the slopes at the neighbouring joins. Write $h_i=x_{i+1}-x_i$ for a positive interval width, $s_i$ for its straight-line slope and $c_i$ for half the intended second derivative at knot $i$. The second derivative varies linearly along a cubic. Integrate that line, choosing the constant so that the *average* slope is $s_i$, and the two ends of interval $i$ have slopes
+
+$$
+\begin{aligned}
+\text{start}&=s_i-\tfrac{h_i}{3}(2c_i+c_{i+1}),\\
+\text{finish}&=s_i+\tfrac{h_i}{3}(c_i+2c_{i+1}).
+\end{aligned}
+$$
+
+Equate the finish of the preceding interval to the start of this one. Calling their widths $a=h_{i-1}$ and $b=h_i$, I get
+
+$$
+a c_{i-1}+2(a+b)c_i+b c_{i+1}=3(s_i-s_{i-1}).
+$$
+
+There's the missing factor of two. The two outermost coefficients are zero, so in the three-dot example the neighbours drop out. For a longer run I need to solve all these equations together.
+
+The short way is to go from left to right, keeping each solved row in the form $c_i=z_i-\mu_i c_{i+1}$. Start with $z_0=\mu_0=0$. Substituting the previous row into the current one gives
+
+$$
+\begin{aligned}
+p_i&=2(a+b)-a\mu_{i-1},\\
+\mu_i&=b/p_i,\\
+z_i&=\big[3(s_i-s_{i-1})-a z_{i-1}\big]/p_i.
+\end{aligned}
+$$
+
+The original recurrence used $p_i=a+b$ and $\mu_i=a/p_i$. Doubling its divisor would still miss the subtraction from the previous row, and on an uneven grid it would still use the wrong width in the numerator. Once the forward pass is right, start with zero at the far end and work back using the saved rows.
+
+There's a handy test here for an interpolator that only returns heights. Query it a small distance $t$ either side of the middle dot. On the original curve both answers are **above** the dot by $t-3t^2+t^3$. On the repaired one they're **below** by $3t^2/2-t^3/2$. Halve a small $t$ and the first gap roughly halves while the second falls to a quarter. That's why the corner survives a magnifying glass and the rounded top flattens out.
