@@ -1,0 +1,49 @@
+import Ledger from '../app/totals/Ledger'
+
+I had a quarter of daily sales figures and a much shorter column of costs. It had three rows. I wondered whether I could fill in the missing days by giving each day its share of the month's costs in proportion to sales.
+
+There's a quick way to see what would happen to one of the numbers I wanted to compare. Suppose materials took 40% of the month's sales. Under my rule, materials would take 40% of Tuesday's sales, 40% of Friday's sales and 40% of every other day's sales too. I could plot a beautifully level line for the percentage left over. I could have drawn it before looking at a single daily figure.
+
+Even a day with no sales gets a definite answer: zero cost. That would be quite a claim to make about a day spent preparing for tomorrow.
+
+## Two days with identical takings
+
+I've made up a print shop to see how far I could get without that rule. It sells four designs at £5 each. Every print is made on the day it's sold. Materials are the only variable cost, and each design uses a fixed amount at a constant price. Assume the bills give the exact cost of materials **used**, so there's no need to work out how much of last month's paper was still on the shelf.
+
+Here are the numbers of prints sold and the materials bill for each month.
+
+| Month | A | B | C | D | Bill |
+|:--|--:|--:|--:|--:|--:|
+| First | 100 | 100 | 100 | 100 | £1,000 |
+| Second | 200 | 100 | 100 | 100 | £1,200 |
+| Third | 100 | 200 | 100 | 100 | £1,400 |
+
+The second month is the first with 100 more copies of A. The extra £200 puts A at £2 a copy. Comparing the third month with the first puts B at £4. Take those two designs out of the first bill and there's £400 left for 100 copies each of C and D.
+
+That prices a **pair** at £4. There's no further information about how to split it. Every month contains exactly as many C's as D's, so adding a pound to one rate and taking it off the other changes none of the bills.
+
+Now open the daily sales book for the first month. On Tuesday the shop sold ten C's and nothing else. On Friday it sold ten D's and nothing else. Which day contributed more towards the rent?
+
+<Ledger />
+
+At £3 for C and £1 for D, Tuesday contributes £20 and Friday £40. Swap the rates and Friday comes off worse by exactly the same amount. My sales rule would have put both at £25: the first month took £2,000 and spent half of it on materials. Even the *sum* for those two days would be wrong. The pair price tells us they contributed £60 between them.
+
+## Which ten prints to measure
+
+Suppose I can track material use separately for one extra run of ten prints. My first instinct would be to include both designs in equal numbers. That's the one experiment guaranteed to tell me nothing about the split. Five pairs cost £20 under every proposal. A different result could call the model into question, but agreement wouldn't help me choose a rate.
+
+In the experiment above I generated the extra bills using £1 for C and £3 for D. Let $c$ be the proposed price of C in pounds of materials. Six C's and four D's would cost
+
+$$
+6c + 4(4-c) = 16 + 2c.
+$$
+
+Four pairs account for £16. Only the two spare C's do any work in measuring $c$. An exact £18 bill settles the question, but if the reading could be out by £1 either way, C could cost anywhere from 50p to £1.50.
+
+Run ten C's instead and the same £1 uncertainty spreads over all ten. The £10 reading puts C between 90p and £1.10. I'd choose that run if the total error bound really were the same and the cost per print didn't change when I printed a batch of one design.
+
+## What belongs in the daily column
+
+The original question had a complication I've deliberately left out. There were separate monthly amounts for different kinds of expenditure. It would be wasteful to add them all up and then try to guess the components. If I already knew the shop spent £100 on C alone in the first month, I could divide by 100 and dispense with the extra run. A bill for paper used across all four designs wouldn't give me that division. A bill for paper *bought* might even cover next month's work.
+
+I'd keep the daily comparisons I can make directly, such as sales per recorded staff hour, and report the contribution for the month where I can establish which costs varied with output and match them to that month's sales. For a daily estimate I'd want to say what priced the day. In the print shop, I can point to the two extra C's in a batch of ten.

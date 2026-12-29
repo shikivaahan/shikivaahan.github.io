@@ -109,6 +109,10 @@ export const notes = [
     summary: "An old network experiment, 57 binary choices and seven independent cycles. How much can one frozen pattern tell us about the process that produced it?", related: "shape",
   },
   {
+    slug: "totals", group: "records", field: "Inverse problems", title: "What did Tuesday cost?",
+    summary: "Three monthly bills agree to the penny with two opposite rankings of Tuesday and Friday. Which ten prints would I cost separately?", related: "thermometer",
+  },
+  {
     slug: "springs", field: "Dynamics", title: "The spring that shouldn't stretch",
     summary: "Two masses, three springs and a loop over objects. Updating them one at a time can conserve energy perfectly while exciting the wrong motion.", related: "stability",
   },
