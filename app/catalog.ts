@@ -49,6 +49,10 @@ export const notes = [
     summary: "Two ways to evaluate a straight line disagree at zero. The answer worth keeping depends on what the caller meant.", related: "contracts",
   },
   {
+    slug: "tyres", group: "mathematics", field: "Discrete calculus", title: "The lap that changes nothing",
+    summary: "Two cars set identical lap times when they’re furthest apart on the clock. Give one a three-second head start and a search for a tie runs forever.", related: "labels",
+  },
+  {
     slug: "contracts", field: "Compiled programs", title: "A proof the caller can use",
     summary: "What needs to cross a function boundary, from a loop that runs once to a compiled root finder that borrows its caller’s memory.", related: "certificates",
   },

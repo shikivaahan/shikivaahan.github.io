@@ -1,0 +1,38 @@
+.timing svg {
+  width: min(100%, 38rem);
+  margin: .5rem auto;
+  fill: var(--muted);
+  font-size: 17px;
+}
+.start, .controls, .actions {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  min-height: 2.75rem;
+}
+.start { width: fit-content; cursor: pointer; }
+.controls label { flex: 0 0 4rem; font-weight: 650; }
+.controls input { min-width: 0; }
+.times {
+  display: flex;
+  justify-content: space-between;
+  gap: .4rem;
+  margin-block: .8rem;
+}
+.times dt { color: var(--muted); }
+.times dd { font-weight: 620; }
+.actions { flex-wrap: wrap; gap: .5rem; }
+.actions button {
+  padding: .45rem .75rem;
+  color: var(--blue);
+  border: 1px solid currentColor;
+  background: white;
+}
+.actions button:enabled:hover { background: var(--blue); color: white; }
+.actions button:disabled { color: var(--muted); border-color: var(--line); background: transparent; }
+@media (max-width: 580px) {
+  .times { flex-direction: column; }
+  .times div { display: flex; flex-wrap: wrap; justify-content: space-between; }
+  .actions button { flex: 1 0 auto; }
+  .timing svg { font-size: 18px; }
+}

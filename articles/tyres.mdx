@@ -1,0 +1,32 @@
+import Timing from '../app/tyres/Timing'
+
+I asked for a plot of the total race time of two cars on different tyres. I'd now throw away nearly all the information in that plot. I don't even need to know how long it takes either car to get round the circuit.
+
+Here's the whole race, as far as the arithmetic is concerned. The cars start together. The one on soft tyres takes 0.40 seconds less to do the first lap. Each subsequent lap takes it 0.10 seconds longer than the last. The car on mediums loses only 0.06 seconds each time. No pit stops, no traffic, just those two rules for as long as we need them.
+
+## Read the laps in pairs
+
+Subtract the soft lap time from the medium one. The first few differences, in hundredths of a second, are 40, 36, 32, 28. Ten steps of four bring us to zero. Since we started counting on lap 1, the cars set identical times on **lap 11**.
+
+Where does that put them? The car on softs has already gained 40 hundredths, then 36, all the way down to 4. That's 2.20 seconds in hand at the end of lap 10. It still has every hundredth of it at the end of lap 11.
+
+Now fold the list about lap 11. Lap 12 gives back the four hundredths won on lap 10. Lap 13 pays for lap 9. Keep pairing them off and lap 21 finally cancels lap 1.
+
+<Timing />
+
+## Give the softs three seconds
+
+This was my follow-up. One answer I got was 75 laps: divide three seconds by four hundredths. Try that reasoning on the very first lap. The gap ought to shrink to 2.96 seconds. It actually **grows to 3.40**. Four hundredths is how much the gain *changes* each lap.
+
+The pairs still cancel. At the end of lap 21 the softs have their original three seconds back. The mediums then take 44, 48, 52, 56 and 60 hundredths out of that lead. There are 40 left. On lap 27 they take 64.
+
+That last subtraction matters if you write a program to find the answer. Let $G_n$ be the time the medium car crosses the line minus the time the soft car crosses it, after $n$ laps. In hundredths, starting with a lead $G_0$ for the softs,
+
+$$
+G_n = G_0 + \sum_{k=1}^n (40 - 4(k-1))
+    = G_0 + 2n(21-n).
+$$
+
+Start checking at lap 1. A loop waiting for $G_n = 0$ works beautifully for a level start. With the head start it steps straight from $+40$ to $-24$ and goes on getting more negative forever. I'd stop at the first $G_n \leq 0$: the first time the mediums finish a lap no later than the softs finish that same lap.
+
+It's tempting to put a pass five eighths of the way round lap 27, since $40/64 = 5/8$. That would spread the gain evenly over distance. For all the timing sheet tells us, the mediums could have made up the entire 0.64 seconds in the last few corners.
