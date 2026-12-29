@@ -1,0 +1,57 @@
+import Steer from '../app/saturn/Steer'
+
+I thought I could afford to be gentle. I wanted to steer a spinning solar sail by moving a small mass across it. Shift the centre of mass to one side of the line along which sunlight pushes, and the light will exert a torque. If I had a whole week to turn, I could ease the mass out and back rather than give the sail a sudden kick and leave it wobbling.
+
+Then I moved the calculation out to Saturn.
+
+## How far must the tip move?
+
+Here’s a specific test. Start in a steady spin. Finish in a steady spin at the **same speed**, with the axis pointing 30° away. I’ll use a spin moment of inertia of 10 kg m² and a spin rate of 0.1 rad/s. These are round numbers for a thought experiment. Their product gives an angular momentum of 1 N m s.
+
+Draw that momentum as an arrow along the spin axis. Draw the arrow I want beside it, from the same origin. A wobbling sail might briefly point in the right direction with the first arrow still in place. To *stay* there in steady spin, with the mass back home and no momentum stored in other moving parts, I need the second arrow.
+
+The distance between the two tips is the shortest trip I could possibly make:
+
+$$
+|\Delta\mathbf H|=2H\sin(15^\circ)\simeq 0.518\ \mathrm{N\,m\,s}.
+$$
+
+External torque is the velocity of the tip in this drawing. So even if I could steer it straight across the gap, I’d need at least 0.518 N m s of area under a graph of torque magnitude against time. This area is the available *angular impulse* before allowing for any changes of direction.
+
+<Steer />
+
+Try **Earth · 2 hours** with each ramp at zero. Now give the same command at Saturn. The blue dot barely clears its starting point. Give it a week instead, then increase the ramps from 14% to 15% each.
+
+## The last hour of the ramp
+
+I’ve given the sail 100 m² of perfect mirror and allowed the centre of mass to move up to 10 cm from the centre of pressure. That’s displacement of the *whole system’s* centre of mass, not the travel of the little weight. A weight containing a tenth of the total mass would have to move a metre relative to the sheet.
+
+At Earth’s distance I use [1361 watts of sunlight per square metre](/eclipse/). Reflection straight back doubles the incident momentum transfer. At a distance of $r$ astronomical units the same light spreads over $r^2$ times the area, so a generous limit on torque is
+
+$$
+\tau_{\max}=\frac{2(1361)}{c\,r^2}\,A\ell,
+$$
+
+where $c$ is the speed of light, $A$ the mirror area and $\ell$ the maximum offset. I’ve allowed continuous face-on illumination, a perpendicular lever arm and no shadow. I’m counting only sunlight as an external torque.
+
+At 1 AU that gives 90.8 micronewton metres. At 9.5 AU, my stand-in for Saturn’s distance, it gives just **1.01 micronewton metres**. A week at that limit buys 0.608 N m s. The shortest trip takes at least 5.96 days.
+
+That leaves about 25 hours. How long can I take to bring the torque up to full strength if I take just as long to bring it down?
+
+I can spend **25 hours on each ramp**. Each straight ramp costs only half its duration in lost area. Together the two missing triangles cost one ramp’s worth of full torque. With a deadline $T$ and each ramp lasting $t_r$, the most I get from that shape is
+
+$$
+J=\tau_{\max}(T-t_r).
+$$
+
+Stretch the ramps until they meet halfway and the available impulse falls to 0.304 N m s. Even perfect aim won’t rescue that command. Allow a fortnight and the triangle has exactly the area of the original week at full torque.
+
+## What arrives still wobbling?
+
+The straight crossing in the drawing cheats in a useful way. Halfway across, the momentum arrow is shorter. If I insist on keeping its length fixed throughout, the tip must travel at least the circular arc, $H\pi/6=0.524$ N m s. That alone costs another hour and forty minutes or so at Saturn. And a real mirror can’t generally stay face-on while it turns. An offset fixed in the spinning sheet can even spend half a revolution undoing the work of the other half.
+
+That’s why a shortfall rules a manoeuvre out, while a surplus only earns it a closer look. The [free flip](/flip/) asks what the body can do while its momentum stays put. Here I’ve moved the momentum and still haven’t established what the body does.
+
+My next question was whether I could simply radiate away the energy in any remaining wobble. Imagine a perfectly rigid sail spinning freely after the command, with no internal friction. Give it an excellent radiator. The radiator can cool the sail, but what turns the organised rocking motion into heat in the first place?
+
+I’d have to identify something that moves or strains as the sail wobbles, and work out how much energy it loses per cycle. Or I could shape the command to excite less wobble, which requires knowing the wobble period and how the torque drives it. Two commands with equal area can leave quite different motions behind. The week-long triangle fails before I need to know either of those things.

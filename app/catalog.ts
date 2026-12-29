@@ -149,6 +149,10 @@ export const notes = [
     summary: "Three monthly bills agree to the penny with two opposite rankings of Tuesday and Friday. Which ten prints would I cost separately?", related: "thermometer",
   },
   {
+    slug: "saturn", group: "physics", field: "Attitude control", title: "Can sunlight steer a gyroscope at Saturn?",
+    summary: "Give a spinning sail a week to turn through 30°. How much of that week can I spend easing the torque on and off?", related: "flip",
+  },
+  {
     slug: "springs", field: "Dynamics", title: "The spring that shouldn't stretch",
     summary: "Two masses, three springs and a loop over objects. Updating them one at a time can conserve energy perfectly while exciting the wrong motion.", related: "stability",
   },

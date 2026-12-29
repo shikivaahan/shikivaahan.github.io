@@ -1,0 +1,37 @@
+.figure {
+  container-type: inline-size;
+  font-variant-numeric: tabular-nums;
+}
+.windows, .pair, .playback {
+  display: grid;
+  align-items: center;
+  gap: .5rem;
+}
+.windows { grid-template-columns: repeat(4, 1fr); }
+.windows button, .playback button {
+  min-height: 2.8rem;
+  color: var(--blue);
+  font-weight: 600;
+  border-bottom: 2px solid var(--line);
+}
+.windows button:hover { border-color: var(--blue); }
+.windows button[aria-pressed=true], .playback button {
+  color: white;
+  background: var(--blue);
+  border-color: var(--blue);
+  border-radius: .2rem;
+}
+.playback button:hover { background: var(--ink); }
+.pair { grid-template-columns: 1fr 1fr; margin-block: 1rem; }
+.pair svg { display: block; width: 100%; font-size: 17px; fill: currentColor; }
+.pair label { display: block; padding-inline: 5.55%; }
+.pair strong { float: right; }
+.figure input { width: 100%; min-width: 0; min-height: 2.75rem; }
+.playback { grid-template-columns: 5rem minmax(0, 1fr) 4rem; text-align: right; }
+.result { border-top: 1px solid var(--line); margin-top: .8rem; padding-top: .8rem; }
+.result strong { color: var(--blue); }
+@container (max-width: 39rem) {
+  .windows { grid-template-columns: 1fr 1fr; gap: .2rem; }
+  .pair { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .pair > svg { max-width: 22rem; margin-inline: auto; }
+}
