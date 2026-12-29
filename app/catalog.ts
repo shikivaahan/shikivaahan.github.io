@@ -13,6 +13,10 @@ export const notes = [
     summary: "I could set the pointing direction once. Earth could switch off the light for part of every lap. The useful part of the shadow depends on which way the spacecraft is moving.", related: "propagator",
   },
   {
+    slug: "echo", group: "physics", field: "Acoustics", title: "Can a slowing source hear its own past?",
+    summary: "At Mach one the sound is as far behind as it will ever be. Follow a single pulse until it catches up, then ask how much of it survives.", related: "gauge",
+  },
+  {
     slug: "propagator", field: "Software design", title: "Why I built an orbital propagator",
     summary: "What STK already offered, how to enter a two-sided sail and why I wanted one calculation to supply both the push and the twist.", related: "atmosphere",
   },

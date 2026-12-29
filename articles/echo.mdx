@@ -1,0 +1,61 @@
+import Pulse from '../app/echo/Pulse'
+
+Suppose a projectile makes a sound, outruns it and then slows down. At what point does the sound reach it again?
+
+An obvious time to try is the instant the projectile slows to Mach one. That's a particularly bad time to listen. In the example below, it's the instant the sound is **furthest behind**.
+
+Replace the projectile by a moving point. Give it a microphone and let it set off a single weak pulse in still, uniform air. Nothing reflects the sound. The pulse spreads out in a sphere about the place where we set it off. The microphone keeps going to the right.
+
+<Pulse />
+
+## Two ways of losing a lead
+
+Leave the emission time at zero. The point starts at 510 m/s and loses 85 m/s every second. By the time it's down to the speed of sound, here taken as 340 m/s, two seconds have elapsed. The point has covered 850 metres. Sound has covered 680.
+
+Now there are 170 metres to make up. Keep the braking the same and the next two seconds are a mirror image of the first two. Sound gains exactly the 170 metres it lost. At four seconds the microphone is on the sphere again, moving at only half the speed of sound.
+
+Try reducing the braking to 20 m/s² after Mach one. The sound has twice as long to close the gap if we watch until six seconds. It's faster than the microphone all that time. It still falls ten metres short.
+
+You can read all three distances off the speed plot. The first triangle has base 2 seconds and height 170 m/s. In the gentler case the second triangle has base 4 seconds but height only 80 m/s. Its area is 160 metres.
+
+There's a nice way to state the test for any forward motion along a straight line. Let $x(t)$ be the position of the source, $U(t)$ its speed and $c$ the speed of sound. For a pulse emitted at time $\tau$, look for a **later** time $t$ at which
+
+$$
+\frac{x(t)-x(\tau)}{t-\tau}=c.
+$$
+
+It's the **average speed since emission** that has to be sonic. Multiplying through gives the rule for counting shaded areas:
+
+$$
+\int_\tau^t [U(s)-c]\,ds=0.
+$$
+
+That integral is the lead. At Mach one its rate of change is zero. That's how we managed to find the maximum lead by looking for a meeting.
+
+## The second pulse arrives first
+
+Restore the braking to 85 m/s² and move the emission time to one second. The centre of the sphere moves 467.5 metres down the track. The microphone now has only one second to build up a lead before it starts losing it again. The meeting shifts from four seconds to three.
+
+In fact, with constant deceleration, the two sides of the speed plot have the same slope. The triangles have equal area when their bases are equal. A pulse sent a second before Mach one catches up a second after it. A pulse sent half a second before catches up half a second after.
+
+So if I mark several successive emissions on the supersonic part of the flight, the microphone meets their fronts in **reverse order**. Every one of those fronts is moving forwards along the track. The later ones simply start further ahead, by more than the earlier ones have travelled in the meantime.
+
+## Would there be anything left to hear?
+
+This was my objection to treating the meeting as an aerodynamic event. Even if an old disturbance can reach the body, how weak has it become by then?
+
+For a rough calculation, give the sphere some thickness. Imagine an outgoing sound pulse occupying a shell 3.4 metres thick, with still air again behind it. This is a prescribed pulse centred on the emission site, rather than a source continuing to radiate as it moves. A stationary microphone sees the shell go by in 10 milliseconds. At the four-second meeting the front is gaining on our microphone at 170 m/s. It takes about **20 milliseconds** for the shell to go by, allowing for the fact that the microphone is still slowing down.
+
+We can also estimate the effect of spreading alone. In lossless linear acoustics an outgoing spherical pressure wave has the form
+
+$$
+p'(r,t)=\frac{F(t-r/c)}{r}.
+$$
+
+One way to see this is that the radial wave equation for pressure becomes the ordinary one-dimensional wave equation for $r p'$. So if we follow the same crest outwards, doubling the radius halves the pressure disturbance. The circle in the drawing is a section through a sphere, not a wave spreading in two dimensions.
+
+Suppose we knew the crest pressure at 34 metres from the centre. By the time the first shell reaches the microphone at about 1,360 metres, we'd have roughly **one fortieth** of that pressure. For the pulse sent a second later the travel distance is only 680 metres. With the same starting strength, we'd get twice as much pressure. Neither ratio tells us the starting strength, the background noise or what the microphone would pick up.
+
+And the air left in a projectile's wake doesn't travel out on that sphere. A parcel of air moves with the flow. A small sound disturbance travels *through* the air. A shock, in turn, can change the very flow through which it moves.
+
+There is a more direct way to investigate whether anything reaches the nose of a real body. [Mahomed and colleagues](https://doi.org/10.1017/aer.2021.77) simulated a cylinder with a conical nose slowing from Mach 1.2 to 0.6 at a prescribed 100 times gravitational acceleration. They tracked shocks travelling from the base towards the nose and related the changing flow to the drag. That's evidence for a particular body and a very rapid deceleration. I wouldn't use my expanding sphere to estimate the load on it. I can change the pressure in my shell by a factor of ten without moving the meeting point by a millimetre.
