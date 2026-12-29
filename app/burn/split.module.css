@@ -1,0 +1,34 @@
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 2rem;
+}
+.pair svg {
+  display: block;
+  width: 100%;
+  fill: var(--muted);
+  font-size: 15px;
+  margin-top: .4rem;
+}
+.figure label, .figure output {
+  display: block;
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+  margin-top: 1rem;
+}
+.figure output { margin-bottom: 1rem; }
+.actions {
+  display: flex;
+  gap: .5rem 1.25rem;
+  flex-wrap: wrap;
+}
+.actions button {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+.actions button:hover { color: var(--ink); }
+@media (max-width: 38rem) {
+  .pair { grid-template-columns: 1fr; }
+  .pair svg { max-width: 19rem; margin-inline: auto; }
+}

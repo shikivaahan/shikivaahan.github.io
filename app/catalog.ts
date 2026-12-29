@@ -254,6 +254,11 @@ export const notes = [
     summary: "Two tangents send the same guess back and forth forever. Squaring the error breaks the cycle, but where does it leave us?", related: "shape",
   },
   {
+    slug: "burn", field: "Orbital mechanics", title: "Why not do the whole plane change at apogee?",
+    group: "physics",
+    summary: "The satellite is travelling six times as fast at perigee. Give it one degree of the turn there and the trip to geostationary orbit gets cheaper.", related: "propagator",
+  },
+  {
     slug: "labels", field: "Language models", title: "Which word is false?",
     group: "records",
     summary: "Two pumps start half an hour apart. Three annotators agree on the facts and give the word ‘at’ different labels.", related: "sparse",

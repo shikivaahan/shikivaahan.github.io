@@ -1,0 +1,74 @@
+import Split from '../app/burn/Split'
+
+If I had to turn a satellite through 30° without changing its speed, I'd wait until it was going as slowly as possible. Draw two arrows of equal length with 30° between them. The distance between their tips is the change in velocity I have to supply. Halve the speed and that distance halves too.
+
+My question was about a trip to geostationary orbit. At the slowest point of that trip I have to **speed up**. What happens to the argument if the two arrows have different lengths?
+
+## Two ways to spend 30° at apogee
+
+Start in a circular orbit of radius 7,000 km, inclined at 30° to the equator. The destination is a prograde equatorial circle of radius 42,164 km. Both radii are measured from the centre of the Earth.
+
+Take half an ellipse between the circles, the usual Hohmann transfer. Leave at an equator crossing and arrive on the opposite side of the Earth, also at the equator. The line joining these two points is a hinge. I can tilt the transfer ellipse about it without moving either end or changing either speed.
+
+For the moment leave the ellipse in the starting plane. Here are the speeds in km/s, just before and just after each burn:
+
+- At perigee, the low end: **7.546 to 9.883**.
+- At apogee, the high end: **1.641 to 3.075**.
+
+I got an answer of **5.36 km/s** for the minimum. I can reproduce it by adding the two speed increases, then turning through 30° at 3.075 km/s. That's a curious way to take advantage of the slowest point. We've just sped up!
+
+Turn *before* speeding up and the total falls to 4.620 km/s. Even that takes a detour. In the velocity diagram we go from one tip to another of equal speed, then extend that arrow. An engine capable of firing in the required direction can take us straight from the first tip to the last.
+
+For speeds $u$ and $v$ separated by an angle $\theta$, the cosine rule gives that straight distance:
+
+$$
+D(u,v,\theta)=\sqrt{(v-u)^2+4uv\sin^2(\theta/2)}.
+$$
+
+The combined burn at apogee costs 1.846 km/s. Add the 2.337 km/s departure burn and we're down to **4.183 km/s**, still doing the entire turn at apogee.
+
+## Borrow one degree
+
+Try moving just one degree of the turn to departure. The first burn gets more expensive by 4.86 m/s. The second gets cheaper by 23.64 m/s. That's a saving of nearly 19 m/s, even though the satellite leaves the first burn travelling six times as fast as it enters the second.
+
+<Split />
+
+Look at the perigee triangle with the whole turn at apogee. It lies flat, but the two tips are already a long way apart. Swing the outer tip by a small angle and it moves almost at right angles to the line joining them. That line barely grows. At apogee the triangle is already wide open, and closing it a little shortens the burn immediately.
+
+This is where the equal-speed argument breaks down. For a pure turn the two tips start together and their separation grows like $u\theta$ for small positive angles in radians. With a speed increase, the extra cost above $v-u$ grows like
+
+$$
+\frac{uv}{2(v-u)}\,\theta^2.
+$$
+
+The first degree is cheap. The fifth costs considerably more.
+
+## Where the savings run out
+
+For the calculation I used a two-body Earth with $\mu=398600\ \mathrm{km^3/s^2}$. At radius $r$ the circular speed is $\sqrt{\mu/r}$. The transfer speeds come from $\sqrt{\mu(2/r-1/a)}$ with semimajor axis $a=24{,}582$ km. A check on which speed belongs at which end: radius times speed must be the same at both ends of the ellipse, by conservation of angular momentum.
+
+Write the two pairs of speeds as $(v_1,v_p)$ and $(v_a,v_2)$. If the first burn turns through $\alpha$ and the total inclination is $i$, the sum of the two velocity changes is
+
+$$
+C(\alpha)=D(v_1,v_p,\alpha)+D(v_a,v_2,i-\alpha).
+$$
+
+Differentiate one burn with respect to its own turn, in radians:
+
+$$
+D_\theta=\frac{uv\sin\theta}{D}.
+$$
+
+I want the two values of this derivative to agree. Then shifting a little more of the turn to departure costs just as much as it saves on arrival.
+
+There's only one crossing here. For $v>u$, differentiating again gives
+
+$$
+D_{\theta\theta}=\frac{uv(v\cos\theta-u)(v-u\cos\theta)}{D^3}.
+$$
+
+Both speed ratios $u/v$ are below $\cos 30^\circ$, so both burns get steeper throughout the allowed range of turns. As I move the turn from apogee to perigee, the marginal cost at departure rises from zero while the marginal saving at arrival falls to zero.
+
+Bisecting that interval gives **2.373° at perigee and 27.627° at apogee**. The burns cost 2.36401 and 1.79066 km/s, for a total of **4.15467 km/s**. Splitting the turn saves another 28.17 m/s. Most of the improvement over 5.36 km/s came earlier, just by drawing the straight line between the right two tips.
+
+This minimum is for two instantaneous burns on the specified transfer, with no target longitude or arrival time imposed. The quantity being minimised is total $\Delta v$. The change in orbital energy between the two circles is the same for every split. Allowing another ellipse, a higher apogee or an extended period of thrust would be a different optimisation problem.
