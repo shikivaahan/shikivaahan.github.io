@@ -305,6 +305,11 @@ export const notes = [
     summary: "Snow and pale rock can look alike from a distance. Follow two paths through a millimetre of ice to see what an infrared image could add.", related: "seasons",
   },
   {
+    slug: "fan", field: "Turbomachinery", title: "A subsonic fan tip meets supersonic air",
+    group: "physics",
+    summary: "A gearbox can slow a blade down. How slowly must it turn? Follow the incoming air from the hub to the tip before choosing a gear ratio.", related: "flight",
+  },
+  {
     slug: "signal", field: "Heat transfer", title: "Can heat carry a message faster than light?",
     group: "physics",
     summary: "The heat equation says the far end warms up immediately. Suppose I give you a thermometer with as many decimal places as you like.", related: "heat",

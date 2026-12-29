@@ -1,0 +1,50 @@
+import Velocity from '../app/fan/Velocity'
+
+I was trying to explain why a turboprop needs a reduction gearbox. A turbine spins fast. Put a big propeller straight on its shaft and the tips could easily exceed the speed of sound. So far, so good. Then I looked at the size of the fan on a turbofan. Why should *that* get away with it?
+
+There was a more basic problem with my test. I could choose a gear ratio that kept the tips below the speed of sound and still have supersonic air arriving at the blades.
+
+## A millisecond at the tip
+
+Take a fan two metres across, turning at 2,900 rpm. Each tip covers one circumference, $2\pi$ metres, nearly 49 times a second. That's 304 m/s. In air at 288 K the speed of sound is about 340 m/s. The tip passes my test.
+
+Now let the air enter the fan at 200 m/s, straight down the axis. Imagine unrolling the cylindrical surface traced by the tip onto a sheet of paper. Mark a blade tip and a speck of incoming air together at the origin. In one millisecond, at their incoming velocities:
+
+- The tip goes 304 mm to the right.
+- The speck goes 200 mm down the page.
+
+From the tip, the speck has gone **left and down**. The diagonal measures about 364 mm. In that same millisecond sound travels only 340 mm through the air. The incoming flow relative to the tip is at Mach 1.07.
+
+Leave the fan speed alone and bring the axial air speed down to 150 m/s. Watch which end of the diagonal moves. Then cool the air to 270 K.
+
+<Velocity />
+
+## Where the orange band starts
+
+Every section takes the same time to go round. A section halfway out from the axis has only half the circumference to cover. If the fan turns at $\Omega$ radians per second, the sideways speed at radius $r$ is $\Omega r$. With axial speed $V_x$ and sound speed $a$, the diagonal gives
+
+$$
+M_{\rm rel}(r)=\frac{\sqrt{(\Omega r)^2+V_x^2}}{a}.
+$$
+
+Set that equal to one and solve for the radius:
+
+$$
+r_* = \frac{\sqrt{a^2-V_x^2}}{\Omega}.
+$$
+
+At the original settings I get 90.6 cm. The outer 9.4 cm of each blade meets supersonic flow. To keep the *whole* inlet subsonic relative to this rotor, I'd have to keep the tip below $\sqrt{a^2-V_x^2}$, about **275 m/s**. My original limit was 340.
+
+The controls prescribe uniform conditions just ahead of the blades. The air speed there can differ from the aircraft's flight speed. The temperature is the local static temperature in kelvin, used in the dry-air approximation $a=\sqrt{1.4\times287\,T}$ in SI units. Cooling the air shrinks the arc without changing either arrow. A real intake couples speed and temperature; here you can change them separately to see what each does.
+
+There's another way to shorten the diagonal. Give the incoming air some rotation in the same direction as the fan. Its arrowhead moves right, towards the blade's. For tangential air speed $V_\theta$, replace $\Omega r$ in the Mach calculation by $\Omega r-V_\theta$. With swirl varying across the inlet, the simple formula for the edge of the band need no longer work.
+
+## What the gearbox buys
+
+A designer can accept supersonic relative flow. In [NASA's laser survey of Rotor 67](https://ntrs.nasa.gov/citations/19900001929), the authors give a **tip relative Mach number of 1.38**. That word *relative* matters. It doesn't tell us that the metal travels at 1.38 times the local speed of sound around the casing. The two-metre fan above is a separate calculation, not a reconstruction of that test.
+
+Nor is the orange band a picture of a shock. Air can accelerate over a blade even when it arrives subsonically. Sweep changes the component of the approach velocity normal to the leading edge. To locate shocks we'd need the blade geometry and the flow through the passages.
+
+Suppose I like the fan at 2,900 rpm but want to run its driving turbine at 8,700 rpm. A three-to-one reduction lets me have both. Since shaft power is torque times angular speed, an ideal gear delivers three times the torque at the fan. It doesn't hold the fan at constant rpm: speed up the turbine by ten per cent and the fan speeds up by ten per cent too.
+
+Now replace that turbine and gearbox with a turbine delivering the required torque directly at 2,900 rpm. Keep the inlet conditions the same. The entire diagram stays put. That's why I can't work backwards from even a perfectly measured tip Mach number to tell you whether there's a gearbox behind the fan.

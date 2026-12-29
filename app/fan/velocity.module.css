@@ -1,0 +1,17 @@
+.views, .controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: .5rem 1.6rem;
+}
+.views { text-align: center; }
+.views svg { width: min(100%, 21rem); margin: 0 auto .65rem; font-size: 15px; }
+.controls { margin: 1.25rem 0 .25rem; }
+.controls b { float: right; font-weight: 600; }
+.lab button { color: var(--blue); text-decoration: underline; text-underline-offset: .2em; padding-inline: .25rem; margin-right: 1rem; }
+.lab button:hover { color: var(--ink); }
+@media (max-width: 38rem) {
+  .views > div:first-child { display: flex; align-items: center; text-align: left; gap: .75rem; }
+  .views > div:first-child svg { width: 43%; flex: none; margin: 0; }
+  .views > div:first-child text { display: none; }
+  .views > div:last-child svg { width: min(100%, 17rem); }
+}
