@@ -1,0 +1,57 @@
+import { Cut, Scan } from '../app/bars/Sweep'
+
+I could follow the arithmetic right up to the point where two adjacent bars of heights 5 and 6 gave a width of two, and two adjacent bars of heights 2 and 1 gave a width of one.
+
+The explanation that each bar was one unit wide only made this worse. Surely that settled it. Both pairs were two units wide.
+
+## A missing height
+
+The problem was to fit the largest possible rectangle under the outline of a histogram. The bars touch, their bottoms line up, and the rectangle has its sides parallel to the axes. We can slide it down to the baseline without losing any area.
+
+Try drawing a rectangle **as tall as the first bar** of each pair. The 5 fits under the 6 with a unit to spare. The 2 sticks out above the 1. That second calculation stopped after one bar because it was measuring the width available *at height 2*.
+
+That seemed a peculiar choice. Why not lower the rectangle to 1 and extend it to the right? In the row below, try heights 2 and 1 in succession. Watch the leftmost rectangle.
+
+<Cut />
+
+At height 2 there are two separate runs. The first is just one bar wide. At height 1 the gap closes and the rectangle goes all the way across. Stopping after two bars would give a perfectly good rectangle of area 2, when we could have 8 for the same height.
+
+Now try 6, then 5. Giving up one square at the top buys fifteen squares along the sides.
+
+## Three ways of counting
+
+Number the bars from zero. The bar at index 2 covers the interval from 2 to 3. Its neighbour covers 3 to 4. Their indices differ by one, but together they cover the interval from 2 to 4.
+
+At height 5 we can go further. The whole run is **5, 6, 5, 5**, at indices 2 through 5. The first bars too short to admit are at indices 1 and 6. So the same width has three descriptions:
+
+- Count the included bars, both ends included: $5-2+1=4$.
+- Subtract the coordinates of the two edges: $6-2=4$.
+- Count strictly between the two excluded bars: $6-1-1=4$.
+
+In general, if the nearest shorter bars are at $L$ and $R$, the width is $R-L-1$. At a missing boundary use $-1$ on the left or $n$ on the right for a row of $n$ bars. These are index conventions. No bar has had its height set to zero.
+
+## Waiting for a shorter bar
+
+Imagine reading the heights one at a time. When the 6 arrives, the rectangle of height 5 is still growing. We also have a new possibility, height 6, beginning one bar later. There is no reason yet to choose between them.
+
+Keep a stack of these unfinished calculations. Each entry says how high the rectangle is and where it started. Put taller entries on top. An incoming bar too short for the top entry ends that rectangle just before the bar. Take the entry off, score its area and **look at the same incoming bar again**.
+
+Step through bar 4 twice. It ends one rectangle and extends another.
+
+<Scan />
+
+Bar 4 has height 5. The 6 comes off the stack, leaving a 5 that started at bar 2. Another 5 starting at bar 4 could never beat it: whatever fits to the right of the new 5 also fits to the right of the old one. Keep the old start. The adjacent 5 at bar 5 gets the same treatment.
+
+At bar 6 the height drops to 2. Now we can score the four bars at height 5, for an area of 20. Where should the new 2 begin? It fits under everything the 5 just covered, so it **inherits the start at bar 2**. It can't go back to bar 0, despite the matching height there. Bar 1 is too short.
+
+If several entries come off together, inherit the start of the last one removed. Each removal uncovers a wider run. Once the top is shorter than the incoming bar, that shorter height blocks any further extension to the left. If the heights match, keep the entry already there. At the end of the row, score everything still on the stack using $n$ as the right edge. Otherwise even a steadily rising histogram would finish without scoring a single rectangle.
+
+## Why these rectangles suffice
+
+Take any rectangle that fits. Extend it sideways to the edges of the bars it overlaps, then raise its roof until it meets the shortest of those bars. Neither operation loses area. At that height extend it both ways until the next shorter bar or the end of the row.
+
+The resulting run contains at least one bar exactly as high as the roof. When the scan first meets such a bar in that run, it takes over the entire taller stretch to its left. From then on, taller bars can only add entries above it, and equal bars leave it alone. The first shorter bar on the right, or the end of the row, forces the scan to score precisely this run.
+
+So every rectangle we might have drawn is matched or beaten by one the scan scores. Each bar adds at most one entry and each entry comes off once. Even if one short bar empties the entire stack, the work over the whole row is $O(n)$, with $O(n)$ space in the worst case.
+
+The width of one that bothered me was correct. It belonged to the rectangle we had just finished. The wider one I wanted to draw was still growing.

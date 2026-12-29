@@ -93,6 +93,10 @@ export const notes = [
     summary: "Four receipts in five mornings. The average comes out as two, and every row in the spreadsheet has the right label.", related: "joins",
   },
   {
+    slug: "bars", group: "mathematics", field: "Algorithms", title: "How wide are two adjacent bars?",
+    summary: "A rectangle five units high can run under a six. Follow a stack of unfinished rectangles to see exactly when each one has to stop.", related: "axes",
+  },
+  {
     slug: "quadrature", field: "Numerical integration", title: "The wrong rule that converged at fourth order",
     summary: "A routine returns nothing but zeros and passes a family of tests. Even a working heat solver can hide a scale error.", related: "bessel",
   },
