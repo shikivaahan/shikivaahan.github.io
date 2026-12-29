@@ -23,12 +23,12 @@ const pinned = trace(0, 180, 1) + trace(180, 540, -1) + trace(540, 720, 1);
 export default function TwoTurns() {
   const figure = useRef<HTMLElement>(null);
   const clock = usePlayback(figure, 14, { poster: .5 });
-  const angle = 720 * clock.progress;
+  const angle = Math.round(720 * clock.progress);
   const { x, y, w, z, pinnedZ, chord, separation } = spin(angle);
   const summary = `${angle.toFixed(0)}° turned. Orientation ${separation.toFixed(0)}° from start. Quaternion w ${fixed(w)}, z ${fixed(z)}. Pinned z ${fixed(pinnedZ)}.`;
 
   return <figure ref={figure} data-animation="quaternion-two-turns" className={styles.turns}>
-    <svg viewBox="0 0 408 340" role="img" aria-label={summary}>
+    <svg viewBox="-7 0 415 340" role="img" aria-label={summary}>
       <g textAnchor="middle">
         <text x="102" y="16">Marked sail</text>
         <text x="306" y="16">Quaternion (w, z)</text>
