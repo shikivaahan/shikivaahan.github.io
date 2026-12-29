@@ -57,12 +57,12 @@ function Lane({ z, shared, step }: { z: number; shared: boolean; step: number })
         </g>
       </g>}
       {!transfer && <g fill={color}>
-        <text y="102" fontSize="20">{index === 7 ? `d ${approx} ${show(result)}` :
+        <text x="147" y="102" fontSize="20">{index === 7 ? `d ${approx} ${show(result)}` :
           index === 1 ? '−2zP₂ + 2P₁' : index === 4 ? '1 − z²' : 'd / (1 − z²)'}</text>
         <path d={`M${147 - phase * 96} 118h${192 * phase}`} stroke={color} strokeWidth="2" />
       </g>}
-      <text y="155" fontSize="14">{lines[index]}</text>
-      <text y="176" fontSize="14" fill={color}>{index === 7 ? (shared ? 'Outside the contract' : 'Permitted layout') :
+      <text x="147" y="155" fontSize="14">{lines[index]}</text>
+      <text x="147" y="176" fontSize="14" fill={color}>{index === 7 ? (shared ? 'Outside the contract' : 'Permitted layout') :
         index >= 4 ? `Reloaded z = ${show(trace.reload)}` : `Entry z = ${show(z)}`}</text>
     </svg>
     <span className="sr-only">Coordinate cell {show(coordinate)}. Derivative cell {d === null ? 'empty' : show(d)}. {lines[index]}. {read !== null && `Reloaded ${show(read)}.`}</span>
