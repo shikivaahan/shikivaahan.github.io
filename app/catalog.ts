@@ -168,6 +168,11 @@ export const notes = [
     summary: "The heat equation says the far end warms up immediately. Suppose I give you a thermometer with as many decimal places as you like.", related: "heat",
   },
   {
+    slug: "pyramid", field: "Interpolation", title: "The fifth test for a square pyramid",
+    group: "mathematics",
+    summary: "A table gives the right slope for every plane. Put alternating signs on the four corners of the base and it misses a slope you can read off the sides.", related: "quadrature",
+  },
+  {
     slug: "duct", field: "Gas dynamics", title: "Acceleration in a pipe with friction",
     group: "physics",
     summary: "The wall always pulls backwards. Work out what the air on either side of a section does and the net force changes sign at the speed of sound.", related: "gauge",

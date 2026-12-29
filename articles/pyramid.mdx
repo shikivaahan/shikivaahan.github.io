@@ -1,0 +1,60 @@
+import Section from '../app/pyramid/Section'
+
+Put a number at each corner of a square, going round in order: $+1,-1,+1,-1$. Lift a fifth point above the centre to make a pyramid and give it the value zero.
+
+Halfway up the pyramid, walk from left to right along the back face. The value falls from $+1/2$ to $-1/2$. Do the same on the front face and it rises by exactly as much. Somewhere between the two walks there's a level crossing.
+
+Suppose a calculation tells you **every** crossing is level. You check it on a constant field, on a ramp rising to the right, on one rising towards the back, even on every possible tilt and offset. It passes the lot.
+
+Here's how to make such a calculation deliberately, and how to check it without trusting any of its arithmetic.
+
+## Read the slope off the sides
+
+Take a base two units wide, with corners at $x=\pm1$, $y=\pm1$ and height $z=0$. The tip is at $(0,0,1)$. Positive $y$ points towards the back. At height $z$ the square has shrunk by a factor $q=1-z$, so the walk from left to right is $2q$ units long.
+
+Five numbers alone don't say what happens between the vertices. Here are the rules for filling in the gaps:
+
+- On each triangular face, fit a plane to the three values. Along any straight line on that face the value changes at a constant rate.
+- Across the interior, join the left and right face values by a straight line at each fixed $y$ and $z$.
+
+That second rule makes the slope particularly easy to check. Subtract the value on the left from the value on the right and divide by the width. You get the derivative with respect to $x$ **everywhere along the walk**. At half height the width is one, so you can even skip the division.
+
+<Section />
+
+For the alternating pattern, the central crossing runs from zero to zero. Move halfway from there to the back face. On the left, you're halfway from zero to $+1/2$. On the right, you're halfway from zero to $-1/2$. The slope must be $-1/2$. That's a check using just two midpoints on the sides.
+
+## A table that remembers only the middle
+
+Imagine doing this for many sets of vertex values at the same places. You could prepare a table with a row for each walk and five columns, one per vertex. Each entry tells you the slope if that vertex alone carries a one and all the others carry zeros. Multiply the entries by the actual vertex values and add.
+
+To work out a row, write $v=y/q$ for how far back you are as a fraction of the half-width. It runs from $-1$ at the front to $+1$ at the back. Stop short of the apex, where there's no width left to cross.
+
+Start with a one at the back right corner. Along the right edge of the base, the value at fraction $(1+v)/2$ of the way back is $(1+v)/2$. Follow the line from there towards the tip until you reach height $z$. Its horizontal coordinates are now $(q,qv)$, exactly the right endpoint of our walk. Its value has shrunk to $q(1+v)/2$. The left endpoint is zero. Divide by $2q$ and the slope is $(1+v)/4$.
+
+The left corners contribute with opposite sign. The front corners use $-v$ in place of $v$. Raising the tip adds the same amount at both ends. In order **back left, back right, front left, front right, tip**, the row is
+
+$$
+D(v)=\tfrac14\bigl(-(1+v),\ 1+v,\ -(1-v),\ 1-v,\ 0\bigr).
+$$
+
+Now fill the whole table with copies of its middle row $D(0)$. Every entry is a perfectly good derivative, just taken on the wrong walk whenever $v\ne0$ and the entry varies with $v$. The dashed estimate in the figure uses this table.
+
+A plane rising to the right has the same slope at the back and the front. So does any field of the form $a+bx+cy+dz$. On either side, the values at the endpoints differ by $2qb$ from left to right. Looking up the middle row always returns $b$, exactly as requested. Even an exhaustive test over these fields would approve the replacement.
+
+## What the fifth test buys
+
+Subtract the rows. The entire discrepancy points in one direction:
+
+$$
+D(v)-D(0)=-\tfrac v4(1,-1,-1,1,0).
+$$
+
+Read those signs in the table's order and you recover the alternating pattern we started with. Feed that pattern back in and the four contributions reinforce one another. The true slope is $-v$ and the copied row gives zero. Test only at the centre and even this pattern won't help.
+
+There's a geometric reason four tests leave exactly this much freedom. Pick three base corners and the tip. An affine field $a+bx+cy+dz$ can match any values at those four points: the three base values fix the tilt and offset on the base, then the tip fixes the vertical rate. But on a square the two diagonals share a midpoint. For an affine field the average of the two end values must be the same on both diagonals. That fixes the fourth base value. Our alternating pattern gives one diagonal an average of $+1$ and the other $-1$.
+
+So the vertex samples of $1,x,y,z$ and the alternating pattern form a basis of all five-number inputs. For a fixed row acting linearly in exact arithmetic, agreement on these five tests implies agreement on **every** set of vertex values. You still have to check each row you intend to use. Nothing here bounds roundoff or certifies a different interpolation rule.
+
+In [the quadrature example](/quadrature/), a missing constant test left the overall scale undetermined. Here the constant is already in the test set. The missing information is how much the left-to-right slope changes as you move towards the back.
+
+And if all you've proved is that the multiplication routine returns the dot product with the supplied row, it will keep that promise for both tables. The separate promise worth asking of the table maker is that each row gives the slope **at the place written beside it**.
