@@ -146,7 +146,7 @@ export const notes = [
   },
   {
     slug: "twins", group: "records", field: "Program verification", title: "Which subtraction did I prove correct?",
-    summary: "Move a whole journey north. The distance travelled east changes. Repair one byte in a running WebAssembly function and see which part of the proof survives.", related: "contracts",
+    summary: "Moving the whole journey north changes the program’s answer for the eastward displacement. Change one byte, recompile and test the result.", related: "contracts",
   },
   {
     slug: "flight", field: "Flight testing", title: "The contour map I threw away",
