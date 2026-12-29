@@ -1,0 +1,79 @@
+import Projection from '../app/shear/Projection'
+
+I wanted to know why positive eigenvalues would make a quadratic form positive. Somewhere in the argument I found myself diagonalising a shear. That felt like cheating. I'd just worked out that the shear had only one direction of eigenvectors. Where had I found a second one?
+
+## Moving half a coefficient
+
+Take a point $(u,v)$ on a sheet of graph paper. Slide its row sideways by $kv$, leaving the horizontal axis alone. The matrix for this shear, and the one I proposed to use instead, are
+
+$$
+A=\begin{pmatrix}1&k\\0&1\end{pmatrix},\qquad
+S=\begin{pmatrix}1&k/2\\k/2&1\end{pmatrix}.
+$$
+
+At $k=1$, the point at the top of the unit circle goes to $(1,1)$ under $A$ and to $(1/2,1)$ under $S$. I'd moved half a coefficient across the diagonal and lost half the horizontal movement. But suppose I only had a ruler pointing straight up. I'd read **one** in both cases.
+
+Turn the ruler to any unit vector $x=(u,v)^T$. The signed distance along it to the foot of the perpendicular from $Ax$ is the dot product $x^TAx$. The reason for splitting the coefficient was that I could write the reading either way:
+
+$$
+\begin{aligned}
+x^TAx &= u^2+kuv+v^2,\\
+x^TSx &= u^2+\tfrac{k}{2}uv+\tfrac{k}{2}vu+v^2.
+\end{aligned}
+$$
+
+The two cross terms add up to the old one. I could have split the coefficient in any proportions. Equal halves buy me a symmetric matrix.
+
+Try pointing the ruler at **135°**, then increase $k$ through **2**. Watch where the blue arrow is pointing when the rust one disappears. Can you put the diamond behind the origin while both eigenvalues of $A$ are positive?
+
+<Projection />
+
+At $k=2$ the point $(-1,1)$ would go to $(1,1)$ under the shear and to the origin under $S$. One arrow has turned through a right angle, the other has shrunk to nothing. Both score zero. Dividing the input by $\sqrt 2$, as in the drawing, makes it a unit vector without changing that verdict.
+
+The dashed construction works because the difference between the two tips is
+
+$$
+Ax-Sx=\tfrac{k}{2}(v,-u)^T.
+$$
+
+That's the input turned clockwise through a right angle and scaled. However I turn the ruler, the part I'm throwing away turns with it.
+
+## Where the second axis came from
+
+The shear has 1 twice on its diagonal and zero below it, so its characteristic polynomial is $(1-\lambda)^2$. An eigenvector therefore has to come back unchanged. For $k\ne0$ that requires $v=0$. I can't make a basis for the plane out of horizontal arrows.
+
+I wondered whether the two coordinate axes somehow merged after enough applications of the shear. The vertical unit vector goes to $(nk,1)$ after $n$ applications. Its direction does approach the horizontal for positive $k$, but the parallelogram it makes with $(1,0)$ still has area one at every step. The missing eigenvector was missing on the first application.
+
+The shear is also *nonnormal*: $AA^T$ and $A^TA$ differ. Their top left entries are $1+k^2$ and $1$. Averaging $A$ with its transpose changes the map before we do any change of axes.
+
+For $S$ the two diagonals of the square are eigenvector directions. Measure distances along them using
+
+$$
+p=\frac{u+v}{\sqrt 2},\qquad q=\frac{v-u}{\sqrt 2}.
+$$
+
+Now $u^2+v^2=p^2+q^2$ and $uv=(p^2-q^2)/2$. So
+
+$$
+x^TAx=(1+k/2)p^2+(1-k/2)q^2.
+$$
+
+There are my two squares, weighted by the eigenvalues **of $S$**. With $k$ nonnegative as in the drawing, the second weight reaches zero at 2. Beyond that, directions close enough to the $q$ axis give negative readings. At $k=3$ the minimum on the unit circle is $-1/2$, although the shear still has eigenvalues 1 and 1.
+
+This works in any real dimension. Write $S=(A+A^T)/2$ and $K=A-S$. Since $K^T=-K$, transposing the single number $x^TKx$ gives its negative. It must be zero. The spectral theorem gives an orthonormal eigenbasis for $S$, so the quadratic form is positive for every nonzero input exactly when all the eigenvalues of $S$ are positive.
+
+## A way to measure the missing half
+
+Suppose $Ax$ is a force at position $x$. Push a bead from the origin straight out to $x$. At fraction $t$ of the trip the force is $tAx$, so the work done by the field is
+
+$$
+\int_0^1 (tAx)\cdot x\,dt=\tfrac12 x^TAx.
+$$
+
+Even if I measure that work for **every** endpoint, I can't tell which matrix I was given.
+
+Now go to $(1,1)$ by two different routes along the edges of the unit square. For the shear field the force is $(u+kv,v)$. Along the bottom edge the horizontal component is $u$; along the top it's $u+k$. The vertical component is $v$ on either side. Going up first and then right earns me an extra $k$ in work compared with going right first and then up.
+
+For the symmetric field, going up first earns an extra $k/2$ on the horizontal leg. Going right first earns exactly the same extra $k/2$ on the vertical leg. The routes tie.
+
+On a straight trip out of the origin I used the same direction twice, once to choose the position and once to measure the force. All it took to tell the two matrices apart was to turn a corner.

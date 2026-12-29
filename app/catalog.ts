@@ -45,6 +45,10 @@ export const notes = [
     summary: "The spacecraft never interact. The programs simulating them still have to queue. A timing study of 64 flights, three ways of running them and the cost of sharing memory.", related: "horizon",
   },
   {
+    slug: "shear", group: "mathematics", field: "Linear algebra", title: "Did I just diagonalise a shear?",
+    summary: "A shear has only one line of eigenvectors. Splitting a coefficient in half gave me two. A rotating ruler shows what I lost in the exchange.", related: "shape",
+  },
+  {
     slug: "horizon", field: "Validation", title: "How far can I trust a simulated orbit?",
     summary: "A tiny change to the position of the Sun sent two predictions apart. Removing the shortcut under test left a harder problem: the reference calculation failed its own check.", related: "precision",
   },
