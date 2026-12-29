@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { usePlayback } from "../usePlayback";
-import { duration, exactPressure, simulate, targetDrag } from "./pipe";
+import { duration, exactPressure, simulate, targetDrag } from "./characteristics";
 import styles from "./Pipe.module.css";
 
 function path(segments: number, sample: (fraction: number) => number) {

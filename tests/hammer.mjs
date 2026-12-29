@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { simulate, exactPressure } from '../app/hammer/pipe.ts';
+import { simulate, exactPressure } from '../app/hammer/characteristics.ts';
 
 test('lossless, aligned characteristics return the initial velocity after four crossings', () => {
   for (const harmonic of [1, 3]) {
