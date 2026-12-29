@@ -77,6 +77,10 @@ export const notes = [
     summary: "Two gauges agree perfectly. Move the outlet, replace the missing water with a spring, then find a place to sample dye that can tell the difference.", related: "shape",
   },
   {
+    slug: "heap", group: "records", field: "Shortest paths", title: "The same node came out of the heap twice",
+    summary: "One arrival at A costs five, the other ten. Watch which one Dijkstra throws away, then give the last edge into A a negative cost.", related: "replay",
+  },
+  {
     slug: "recurrence", field: "Polynomial evaluation", title: "How a roundoff bound grew to 637",
     summary: "A rounding error travels down two paths. Keeping track of its sign on both turns a useless estimate into a bound you can work out by hand.", related: "heat",
   },

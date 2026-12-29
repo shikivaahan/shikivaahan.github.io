@@ -1,0 +1,55 @@
+import Execution from '../app/heap/Execution'
+
+I wanted to see the heap. I could follow the instruction to visit the nearest vertex next, but I couldn't see what happened to the old entry when a shorter route turned up. Did I have to go looking for it?
+
+In the version of Dijkstra's algorithm I was working through, I could leave it there. That meant the same vertex could come out twice. I reasoned that the second arrival would have to be more expensive. The heap always gives me the smallest number first, after all.
+
+There's a missing word in that argument: the smallest number **currently** in the heap.
+
+## Two entries for A
+
+Start at S. Going straight to A costs 10. Going to B costs 2, and from B to A costs another 3. Beyond A there's one more stop, T, which costs 1 to reach from A.
+
+I need two places to keep numbers. On the graph I write the cheapest cost I've found so far beside each vertex. In the heap I put pairs like `(10, A)`. That's an instruction to come back and try the routes out of A starting with a bill of 10. The heap keeps the cheapest instruction at the top.
+
+Out comes `(2, B)`. Now I can see a way of getting to A for 5. I change the number beside A and put `(5, A)` into the heap. Here's the state I wanted to see.
+
+<Execution />
+
+The two entries share a destination, but each carries its own copy of the cost. Changing the number beside A had no effect on the 10. In fact, by the time the 10 comes out, even T has had its turn.
+
+If I followed the last edge again, I'd get $10+1=11$ instead of $5+1=6$. I can skip the whole instruction. Whatever continuation I could buy from A with the first route, I could buy for five less with the second. Even a rebate on the next edge would go to **both** routes.
+
+That's the test for a *stale* entry: the cost I popped exceeds the best cost I already know for that vertex. I only push strict improvements, so an equal-cost alternative doesn't add a second copy. This is a search for distances, not a count of all the ways to achieve them.
+
+## What infinity buys me
+
+When I tried to extend the method to negative costs, my suggestion was to start every unknown distance at infinity. Then any real route would beat the initial value and get its proper place in the heap.
+
+Select **Negative edge · finalise**. I've given myself exactly that initialisation. Think of the numbers as charges and credits rather than travel times. There's no loop in the graph, so nobody can keep collecting the credit.
+
+The direct route to A now costs 2 and the first leg to B costs 5. Both beat infinity. The program takes A first, makes the 2 permanent and gets to T for 3. It even takes T out of the heap before it tries B.
+
+Then B offers a credit of 4 on the way to A. The arithmetic is $5-4=1$. We've found a better route to a vertex we promised never to change. The answer at T should be 2.
+
+Notice when infinity disappeared from the argument. By the time we had to choose between A and B, both had perfectly ordinary numbers beside them. It was the **order in which we learnt about the credit** that mattered.
+
+## When can I make the number permanent?
+
+Suppose we've been right about every vertex we've made final so far. The next non-stale entry comes out with cost $d$. Imagine someone claims to have a route to that vertex costing less than $d$.
+
+Trace their route from S and stop at the first vertex we haven't made final. Its predecessor was final, so we've already tried the edge into it from a cheapest route to that predecessor. The heap must therefore have an offer for this first unfinished vertex at least as good as the cost of getting that far along the claimed route. And we just took the minimum. So the route has already cost at least $d$ by the time we stop tracing.
+
+If every edge costs zero or more, the rest of the route can't bring the bill below $d$. That proves the next decision is safe, starting with S at zero. In the counterexample, the first unfinished vertex on the rival route to A was B. We'd spent 5 by then. The proof works right up to the point where we try to say what happens to that 5.
+
+## Let A come out twice again
+
+Choose **Negative edge · reopen**. This time the program accepts the 1, puts A back in the heap and tries its outgoing edge again. Changing A's number alone would have left T wrong. Stopping the first time T came out would have done the same.
+
+In the opening run, A came out at 5 and then 10. In this one it comes out at 2 and then 1. The heap kept its promise both times. In the second run the 1 hadn't been inserted when we removed the 2.
+
+Allowing repeated work like this gives up Dijkstra's guarantee of processing each reachable vertex just once. For a general graph with negative edges, Bellman–Ford gives a different way to budget the work. Start with the same zeros and infinities, then scan all the edges, lowering a destination's cost whenever the route through the source of that edge is cheaper.
+
+After one pass we've accounted for every route of one edge from S. After two, every route of up to two edges, even if the edges came in the least helpful order. With $V$ vertices and no reachable negative cycle, a cheapest route to any reachable vertex can be chosen without repeated vertices: cutting out a loop can't increase its cost. So $V-1$ passes suffice. A further improvement on the next pass signals a reachable negative cycle.
+
+On this little graph, try scanning A to T **before** B to A, and both before the two edges out of S. The first pass gets us to A for 2. The second gets us to T for 3 and then corrects A to 1. It takes the third pass to carry that one-unit saving the last step home.
