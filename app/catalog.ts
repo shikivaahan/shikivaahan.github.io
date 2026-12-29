@@ -165,6 +165,10 @@ export const notes = [
     summary: "Release a chain of pendulums from the horizontal. Every bob starts falling, but only one rod starts turning. A test for a simulation with any number of links.", related: "springs",
   },
   {
+    slug: "damping", group: "mathematics", field: "Numerical integration", title: "The damped spring that gains energy",
+    summary: "A tenth of a second gives over thirty steps per oscillation. Forward Euler still turns a damper into a source of energy. How small a step would make the motion believable?", related: "springs",
+  },
+  {
     slug: "shape", field: "Orbit determination", title: "The orbit fit that forgot the shape",
     summary: "Recovering an ellipse from ten positions without predicting where the satellite was at any particular time. A comparison with my discarded least-squares fit.", related: "thermometer",
   },

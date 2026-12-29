@@ -1,0 +1,32 @@
+.figure {
+  font: .93rem/1.55 var(--sans);
+  font-variant-numeric: tabular-nums;
+  border-block: 1px solid var(--line);
+  padding-block: 1.2rem;
+  margin-block: 2rem;
+}
+.row, .plots {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+}
+.plots { margin-block: 1.25rem; gap: 1rem; align-items: flex-start; }
+.plots > div { flex: 1 1 16rem; text-align: center; }
+.plots svg { display: block; width: 100%; max-width: 23rem; margin: auto; fill: var(--ink); font-size: 14px; }
+.row button {
+  border: 1px solid var(--line);
+  color: var(--blue);
+  background: white;
+  min-height: 44px;
+  padding-inline: .65rem;
+  cursor: pointer;
+}
+.row button:hover { border-color: var(--blue); }
+.row button[aria-pressed="true"] { background: var(--blue); color: white; }
+.row input { min-width: 4rem; flex: 1; height: 44px; accent-color: var(--blue); }
+.figure table { width: 100%; margin-block: .85rem; font-size: clamp(.79rem, 3.5vw, .95rem); }
+.figure :is(th, td) { padding: .4rem 0; text-align: right; border-bottom: 1px solid var(--line); }
+.figure th:first-child { text-align: left; }
+.figure figcaption { color: var(--muted); }

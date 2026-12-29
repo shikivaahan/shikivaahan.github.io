@@ -1,0 +1,71 @@
+import Portrait from '../app/damping/Portrait'
+
+Pull a spring two metres out from equilibrium and let go. A tenth of a second later, the mass is moving back at 0.8 metres per second. How much shorter is the spring?
+
+According to forward Euler, **it hasn't shortened at all**. The spring still holds all eight joules you put into it. The moving mass has another 0.32 joules. And there's a damper fitted.
+
+## Where the extra energy comes from
+
+The numbers come from a comparison of numerical methods I worked through for a one-kilogram mass. The spring stiffness is $4\,\mathrm{N/m}$ and the damper opposes the motion with $0.25$ newtons per metre per second. With displacement $x$ and velocity $v$, in SI units,
+
+$$
+\dot x=v,\qquad \dot v=-4x-0.25v.
+$$
+
+The mechanical energy is $E=2x^2+v^2/2$. Differentiating gives $\dot E=-0.25v^2$. The spring can trade energy with the mass, but the pair can only lose energy to the damper.
+
+Forward Euler uses the **old** state for both changes over a step of length $h$:
+
+$$
+\begin{aligned}
+x_{n+1}&=x_n+h v_n,\\
+v_{n+1}&=v_n-h(4x_n+0.25v_n).
+\end{aligned}
+$$
+
+At release the velocity is zero and the acceleration is $-8\,\mathrm{m/s^2}$. So the first line leaves the spring stretched while the second sets the mass moving. Even a tiny step adds energy on release. Whether that gain survives a whole swing is a different question.
+
+Try **0.1**, then **0.05**. Look for the return to the right of the plot after one revolution. Each complete turn is one oscillation. At **0.0625** the numerical path nearly retraces itself.
+
+<Portrait />
+
+The vertical coordinate is velocity divided by the undamped angular frequency, $2\,\mathrm{s^{-1}}$. That gives both axes units of length and makes squared distance from the centre proportional to mechanical energy.
+
+## The short chord of the disk
+
+I wanted the largest step I could use. One answer I got was a full second. It's worth seeing how a calculation with the right eigenvalues can miss the limit by a factor of sixteen.
+
+The two solutions of the characteristic equation $\lambda^2+0.25\lambda+4=0$ are
+
+$$
+\lambda_\pm=-1/8\pm i\omega,\qquad \omega=\sqrt{255}/8.
+$$
+
+Each exponential mode advances by a factor $e^{h\lambda}$ in the exact motion. Euler uses $1+h\lambda$ instead. Plot those two Euler factors as points in the complex plane. If their distance from zero is less than one, repeated multiplication shrinks both modes. That's the shaded side of the rim in the figure.
+
+For a **negative real** eigenvalue, the point starts at $+1$ and heads straight across the disk to $-1$. It can travel two units. Dividing that diameter by $|\lambda|=2$ gives the spurious one-second answer here. Our points head almost vertically, cutting two very short chords instead:
+
+$$
+|1+h\lambda_\pm|^2=1-0.25h+4h^2.
+$$
+
+For positive steps the factors lie inside the disk only when $h<0.25/4=0.0625$ seconds. At equality the modes neither grow nor decay. Mechanical energy can still fluctuate: the numerical orbit is slightly elliptical in the plotted coordinates.
+
+## How much damping is left?
+
+To check the answer I need a reference motion with the right initial velocity as well as the right initial position. A decaying cosine alone starts moving too soon. The sine term below contributes just enough initial velocity to cancel the derivative of the exponential:
+
+$$
+\begin{aligned}
+x(t)&=2e^{-t/8}\left(\cos\omega t+\frac{\sin\omega t}{8\omega}\right),\\
+v(t)&=-\frac{8}{\omega}e^{-t/8}\sin\omega t.
+\end{aligned}
+$$
+
+At ten seconds the exact motion has **0.694 J** left. Euler with a tenth-second step has **37.484 J**. Halving the step gets us safely inside the disk, yet leaves **5.100 J**, more than seven times the correct energy.
+
+The problem is visible in the multiplier. With $h=0.05$ the magnitude of each mode after 200 steps is $0.9975^{100}$, about **78%** of its starting value. The exact fraction is $e^{-10/8}$, about **29%**. Even if the peaks arrived on time, they'd be much too high.
+
+My follow-up question was why more iterations seemed to improve the answer. There are two experiments hiding in that wording. Keep the step at 0.05 seconds and wait long enough and both motions approach rest. The absolute displacement error then goes to zero even as the ratio of their envelopes grows without bound.
+
+Instead, leave the clock at ten seconds. Switch from **0.01** to **0.005**. Doubling the number of steps now cuts the energy error from about 0.34 J to 0.15 J. That's the comparison I'd use to choose a step: specify what I need to measure, when I need it, and how much error I can afford.
