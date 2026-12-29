@@ -276,6 +276,10 @@ export const notes = [
     summary: "Two loads ask for 50.4 kWh each. A flow battery can supply one of them and leave the other short, with charge to spare at sunrise.", related: "eclipse",
   },
   {
+    slug: "diffuser", group: "physics", field: "Aerodynamics", title: "Where does a diffuser speed up the air?",
+    summary: "Fit a ramp at the back of a flat floor. The air slows down along the ramp, yet more of it can pass under the floor each second. The distinction shows up on two pressure gauges.", related: "duct",
+  },
+  {
     slug: "replay", field: "Data engineering", title: "The first snapshot wins",
     group: "records",
     summary: "A change to one field in a data feed turns a passing unit test into a recipe for discarding every later snapshot.", related: "joins",

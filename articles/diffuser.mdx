@@ -1,0 +1,51 @@
+import Ramp from '../app/diffuser/Ramp'
+
+I wanted to know how the diffuser on a Formula One car accelerates the air. I could see why the air might speed up on its way into the narrow gap under the floor. But the diffuser is the bit at the back where the floor rises away from the road. The gap gets **bigger**.
+
+I'd put a speed probe just before the floor starts to rise and another at the back. In a simple passage with twice as much room at the back, I'd expect the second probe to read half as much as the first. To find the increase in speed I'd leave the first probe where it was and **take the diffuser off**.
+
+## Count the air crossing the throat
+
+Imagine a test rig a metre wide, closed at the sides. The first metre of floor is flat, 10 cm above the ground. Call the last section of that narrow gap the throat. The next two metres can either stay flat or slope upwards. Take the air density as constant at 1.2 kg/m³ and let the probes stand for averages of the forward velocity across each section.
+
+Start with the pressure difference fixed. Play the flow and follow one of the heavy marks. Then set the area ratio to 1 and the loss to zero for an ideal straight passage. Watch how often a heavy mark gets past the throat.
+
+<Ramp />
+
+At the opening settings, air enters the ramp at 31.6 m/s and leaves at 15.8 m/s. The ideal straight passage manages 20 m/s throughout. So the ramp has **slower air at the exit and faster air under the flat floor** than the straight passage. It passes 3.79 kg of air each second instead of 2.40 kg.
+
+Switch to fixed flow. Now even the best diffuser you can make with the controls won't get the throat speed above 20 m/s. The difference shows up in how much pressure the rig needs to drive that flow.
+
+The marks are cuts across a moving volume of air. That's why they get closer together as the passage gets taller. If I were looking at streamlines in a simulation instead, I could crowd them together just by starting more of them in one place. I'd want to know how much flow each strip represented before reading speed from the spacing.
+
+## What the pressure gauges measure
+
+Suppose the rig draws air from a large chamber. In the chamber the air is nearly stationary. Its pressure gives us the inlet **total pressure** $p_0$, the pressure we'd get by bringing the air to rest without loss. At the exit we measure **static pressure** $p_e$ through a hole flush with the wall. Here the air is still moving.
+
+For a volume flow $Q$, the throat speed is $u_t=Q/A_t$. The same volume has to pass the exit each second, so if the area ratio is $r=A_e/A_t$, the exit speed is $u_t/r$. That's all continuity tells us. We still need to find $Q$.
+
+Assume uniform speeds at our two stations, negligible height effects and no loss up to the throat. Write $q_t=\rho u_t^2/2$ for the throat's dynamic pressure. Of the available pressure difference, some goes into the kinetic energy per unit volume still leaving the rig. The rest is a loss of total pressure, which we'll specify as a fraction $K$ of $q_t$:
+
+$$
+p_0-p_e = \underbrace{q_t/r^2}_{\text{exit motion}} + \underbrace{Kq_t}_{\text{loss}}.
+$$
+
+At the original settings, $r=2$ and $K=0.15$. To pass 2 m³/s we'd need just $60+36=96$ Pa. With 240 Pa available instead, the flow increases by a factor of $\sqrt{240/96}$, since both terms grow with the square of flow at fixed $K$.
+
+Now put a third pressure tap in the wall at the throat. It reads $p_t=p_0-q_t$. Subtracting gives the **static pressure recovery**:
+
+$$
+p_e-p_t=q_t\left(1-\frac{1}{r^2}-K\right).
+$$
+
+In the 240 Pa experiment the static pressure rises by 360 Pa along the ramp. How can we recover more than we put in? The throat pressure started **600 Pa below** the chamber. We recover only part of that drop. The pressure rise opposes the forward motion of the air. It's called an adverse pressure gradient for precisely that reason.
+
+Set $K$ to 0.75 with the area ratio still at 2. The speed still halves along the ramp. But all the kinetic energy shed per unit volume now goes into losses. There's no static pressure rise and no throughput advantage over the ideal straight passage.
+
+## What reaches the tyres
+
+A lower pressure over a broad patch of the underside reduces the upward push on the car. If the pressures elsewhere stay the same, that adds downforce. The appeal of doing it this way rather than adding ballast is that the tyres carry extra normal load without having to turn any extra mass through the corner. How much lateral force that buys depends on the tyres.
+
+One throat reading won't give me that load. I'd need the pressure distribution over the car. Nor can I freely choose $K$ on a real floor. Air close to the surface has little forward momentum and can reverse direction as the pressure rises. If the flow separates, a pocket of recirculating air can occupy much of the extra space I've drawn. Even a turbulent boundary layer can stay attached; turbulence and separation are different things.
+
+The rig assigns the loss rather than predicting separation. It also seals the sides and lets me prescribe the exit pressure independently of the ramp. A car exchanges air around the edges of its floor, and the diffuser discharges into a wake that changes with the car. Those are reasons to measure the flow again after changing the ramp, rather than treating a larger exit as a guarantee of more downforce.
