@@ -4,7 +4,8 @@ import { useMemo, useState } from "react";
 import { height, section } from "./model";
 
 const number = (v: number) => (Math.abs(v) < 1e-10 ? 0 : v).toFixed(2).replace("-", "−");
-const project = (x: number, y: number, z: number) => `${132 * x},${-70 * y - 52 * z}`;
+const horizontal = (x: number, y: number) => 124 * x + 45 * y;
+const project = (x: number, y: number, z: number) => `${horizontal(x,y)},${-70 * y - 52 * z}`;
 
 // A quadratic Bézier through the two ends and the midpoint of a chord.
 function wire(x: number, y: number, dx: number, dy: number, tilt: number, saddle: boolean) {
@@ -53,10 +54,10 @@ export default function Cuts() {
           <path d={plane} stroke="var(--blue)" strokeWidth="1.2" fill="var(--blue)" fillOpacity=".14" />
           <path d={cut} stroke="white" strokeWidth="7" fill="none" />
           <path d={cut} stroke="var(--blue)" strokeWidth="4" fill="none" />
-          <path d="M-86 205H-134V167" stroke="var(--ink)" fill="none" />
-          <circle cx={132 * x} cy={-70 * y - 52 * end} r="6" fill="var(--blue)" stroke="white" strokeWidth="1.5" />
+          <path d="M-86 205H-134l24.43 -38" stroke="var(--ink)" fill="none" />
+          <circle cx={horizontal(x,y)} cy={-70 * y - 52 * end} r="6" fill="var(--blue)" stroke="white" strokeWidth="1.5" />
           <circle r="5" fill="white" stroke="var(--ink)" strokeWidth="2" />
-          <g fill="var(--ink)" fontSize="15"><text x="-79" y="210">x</text><text x="-138" y="159">y</text></g>
+          <g fill="var(--ink)" fontSize="15"><text x="-79" y="210">x</text><text x="-113" y="159">y</text></g>
         </svg>
         <div className="text-center">
           <strong>Cut seen face on</strong>
