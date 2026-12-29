@@ -1,0 +1,70 @@
+import { Hinges, Cantilever } from '../app/buckling/Mechanisms'
+
+I wanted to take weight out of a structure. The first buckling multiplier was negative and a whole region of the plot was blue. I wasn't expecting the load to reverse. Was that the place to start cutting?
+
+The colours showed displacement. That detail ought to have stopped me even if the multiplier had been positive. Clamp a ruler at one end and bend it. The one place you can be sure hasn't moved is right at the clamp. Try making a notch there.
+
+## Which way did the load go?
+
+Here's a small structure designed to give both signs in the same calculation. Stand two rigid links, A and B, upright on separate spring hinges. Each is a metre long. Pull up on A with one kilonewton and push down on B with one kilonewton. Call that load pattern $\lambda=1$. Keep the forces vertical as the links tilt.
+
+Tip the links a little to the right. The pull on A helps its spring stand it back up. The push on B helps it fall over. Turn both forces round and the links exchange jobs.
+
+Give A a spring stiffness of 8 and B a stiffness of 12, in kilonewton metres per radian. Start at $-8$ in the drawing. Then go back to the reference load and increase it. Watch which hinge runs out of restoring moment.
+
+<Hinges />
+
+To get the numbers under the hinges, let $\theta$ be the rotation from upright, $k$ the spring stiffness and $F$ the signed **upward** force. The horizontal lever arm of that force is $L\sin\theta$. The moment required to hold the tilt is
+
+$$
+M=k\theta+FL\sin\theta.
+$$
+
+Its slope at zero is $k+FL$. This is the tangent stiffness: how much extra moment it takes to tilt the link a little further, starting upright. For the two links, the small rotations that cost no holding moment to first order satisfy
+
+$$
+\begin{pmatrix}8+\lambda&0\\0&12-\lambda\end{pmatrix}
+\begin{pmatrix}\theta_A\\\theta_B\end{pmatrix}=0.
+$$
+
+At $-8$, A can rotate to first order while B stays put. At $+12$, B can rotate while A stays put. A solver listing the smaller absolute multiplier first would show me **no motion at all in the very link that limits the forward load**.
+
+If I only increase the load from zero in the reference direction, I want the first positive critical multiplier. Taking the absolute value of the negative one would send me to $+8$, where both hinges still resist rotation. And knowing only the negative one tells me nothing about how soon B gives way. I could replace B's spring with one a tenth as stiff without changing A's result.
+
+I'd check what the solver scales before applying that reasoning. With a fixed preload and a variable load pattern, the total load is $P_0+\lambda Q$. A minus sign reverses the increment $Q$, leaving $P_0$ in place. It needn't reverse the total load.
+
+## Which way did the shape go?
+
+Leave the load at $+12$ and reverse the dashed drawings. B now leans the other way. The push is still downwards.
+
+There are two signs here. Changing the sign of $\lambda$ changes the matrix. Changing the sign of the rotation vector merely gives another solution of the **same** equation. At $+12$, every vector $(0,c)$ with $c\ne0$ works. There's no equation left to determine $c$.
+
+That's also why two designs can each have a displacement legend running from 0 to 1. Divide each mode by its own largest displacement and the peak will be 1 even if one design buckles at twice the load. To compare deflections in millimetres I'd have to specify a load, account for any initial crookedness or eccentricity and solve for the actual deformed equilibrium.
+
+## Where would a little extra material help?
+
+Replace the hinged link with a uniform slender column, clamped at one end and pushed axially at the free end by a force of fixed direction. Lay it sideways on the page. Now the bending stiffness is spread along the length, so we can ask what we gain by stiffening one fifth of it.
+
+<Cantilever />
+
+The fifth next to the clamp moves by less than 5% of the tip motion. It accounts for **38.7% of the bending energy**. The fifth nearest the free tip accounts for about 1.3%.
+
+Here's why those percentages answer a design question. Write $w(x)$ for sideways displacement and $EI$ for bending stiffness. In small-slope elastic beam theory the bending energy is $\tfrac12\int EI(w'')^2\,dx$. The tip moves towards the clamp by about $\tfrac12\int(w')^2\,dx$, since a tilted segment loses a fraction $1-\cos\theta\simeq\theta^2/2$ of its axial projection. At buckling, the work of the compressive force just balances the bending energy to this order. The lowest such force is
+
+$$
+P_{\rm cr}=\min_w\frac{\int_0^L EI(w'')^2\,dx}{\int_0^L(w')^2\,dx},
+$$
+
+with $w(0)=w'(0)=0$ and the zero shape excluded. The unknown scale cancels.
+
+For constant $EI$, set $v=w'$. Making the quotient stationary gives $EI v''+P v=0$, with $v(0)=0$ and zero tip moment, $v'(L)=0$. The first sine that fits spans a quarter wave. Integrating it and setting the tip displacement to one gives the upper curve:
+
+$$
+w(x)=1-\cos\frac{\pi x}{2L}.
+$$
+
+The lower curve is proportional to the square of its curvature, $\cos^2(\pi x/2L)$. Integrate that over the first fifth and divide by its integral over the full length to get $1/5+\sin(\pi/5)/\pi$.
+
+The shape will change if I stiffen the column. But at the minimum, a small change in shape makes **no first-order change** to the quotient. So to first order I can use the old shape and change just $EI$ in the numerator. Raise $EI$ by 1% over the first fifth and the predicted critical load rises by about 0.39%. Spend the same stiffness increase over the last fifth and the gain is about 0.013%.
+
+For a rectangular strip I could make that an equal-mass comparison by increasing the width, keeping the depth in the bending plane fixed. Both mass per length and $I$ then grow in proportion to width. That's a specific edit with a calculable benefit. A cut in a more complicated structure can redistribute the compressive forces, create a stress concentration or bring another mode below the one I was watching. I'd recompute the load path and competing modes after the edit, and check strength and imperfection-sensitive nonlinear behaviour before treating any linear multiplier as a capacity.

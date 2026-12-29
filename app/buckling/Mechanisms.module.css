@@ -1,0 +1,29 @@
+.diagram svg {
+  width: min(100%, 30rem);
+  margin: .85rem auto;
+  fill: var(--ink);
+  font-size: 17px;
+}
+.diagram text:not([text-anchor]) { text-anchor: middle; }
+.row, .buttons, .flip {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+}
+.row label { flex: 0 0 10rem; font-weight: 610; }
+.row input { min-width: 0; }
+.buttons { flex-wrap: wrap; }
+.buttons button {
+  padding: .4rem .85rem;
+  border: 1px solid currentColor;
+  color: var(--blue);
+  background: white;
+}
+.buttons button:hover { background: var(--blue); color: white; }
+.flip { min-height: 2.75rem; cursor: pointer; width: fit-content; }
+.diagram output { display: block; margin-top: .5rem; }
+@media (max-width: 520px) {
+  .row { display: block; }
+  .diagram svg { font-size: 18px; }
+  .buttons button { flex: 1 0 auto; }
+}

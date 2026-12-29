@@ -274,6 +274,11 @@ export const notes = [
     summary: "A fog alert got the night right. The low edge of the field looked clear. How much of the difference could come from looking down instead of across?", related: "thermometer",
   },
   {
+    slug: "buckling", field: "Structural mechanics", title: "The minus sign in a buckling mode",
+    group: "physics",
+    summary: "The first load multiplier is negative. Can I cut material from the part that barely moves? Two spring hinges and a cantilever give different reasons to put the saw down.", related: "springs",
+  },
+  {
     slug: "seasons", field: "Solar geometry", title: "Where two summers become one",
     group: "physics",
     summary: "At 20° north the Sun passes overhead twice a year. Neither day gets the most sunlight. Noon, daily energy and temperature give three different boundaries.", related: "signal",
