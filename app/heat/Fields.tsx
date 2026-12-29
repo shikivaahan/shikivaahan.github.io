@@ -212,12 +212,12 @@ export default function Fields() {
         <input type="range" min={64} max={256} value={step} aria-label="Time step"
           onChange={e => seek(+e.target.value)} />
       </div>
-      <Snapshot run={run} step={step} smooth={smooth} />
       <div className={styles.controls}>
         <span>Jump to</span>
         {[64, 86, 96, 121, 256].map(n => <button type="button" key={n}
           aria-label={`Jump to step ${n}`} onClick={() => seek(n)}>{n}</button>)}
       </div>
+      <Snapshot run={run} step={step} smooth={smooth} />
       <figcaption>
         Play advances four binary64 steps per second, starting at 64 on first play.
         The temperature scale expands beyond ±1. The rods share a separate
