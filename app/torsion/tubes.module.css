@@ -1,0 +1,33 @@
+.pair, .controls {
+  display: flex;
+  justify-content: space-evenly;
+  gap: .5rem;
+}
+.tube {
+  width: min(48%, 244px);
+  text-align: center;
+}
+.tube strong { font-size: 1.1rem; }
+.tube svg { display: block; margin: .25rem auto .5rem; }
+.reading { text-align: center; margin: 1rem 0; }
+.controls {
+  flex-wrap: wrap;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding: 1rem 0 .5rem;
+  gap: .75rem 1.25rem;
+}
+.controls label { flex: 1 1 10rem; }
+.controls button {
+  min-width: 8rem;
+  background: var(--blue);
+  color: white;
+  border-radius: .3rem;
+}
+.controls button:hover { background: var(--ink); }
+.demo p { text-align: center; }
+@media (max-width: 580px) {
+  .controls { display: grid; grid-template-columns: 1fr; gap: .35rem; }
+  .controls button { margin-bottom: .5rem; }
+  .tube { font-size: .85rem; }
+}

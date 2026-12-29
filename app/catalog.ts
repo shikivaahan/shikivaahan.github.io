@@ -162,6 +162,11 @@ export const notes = [
     summary: "Two pumps start half an hour apart. Three annotators agree on the facts and give the word ‘at’ different labels.", related: "sparse",
   },
   {
+    slug: "torsion", field: "Solid mechanics", title: "What a slit does to a tube",
+    group: "physics",
+    summary: "A cut along the length of a tube leaves the metal just as far from the axis. Why does the same torque now twist it 1,200 times as far?", related: "springs",
+  },
+  {
     slug: "sparse", field: "Machine reasoning", title: "How much reasoning do I need to see?",
     group: "records",
     summary: "An explanation took 196 tokens. My shorthand took 6,078. Looking back at the cost of SparseIR and two wrong answers its checker accepted.", related: "labels",

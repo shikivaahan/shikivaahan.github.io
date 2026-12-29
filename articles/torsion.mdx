@@ -1,0 +1,87 @@
+import Tubes from '../app/torsion/Tubes'
+
+I asked twice where the parallel-axis term had gone. I was adding up the contributions of the walls of a beam to its resistance to twisting. One wall was a long way from the centre. Surely that ought to count for something?
+
+The first answer I got from an AI assistant said to add the term. The worked solution left it out. When I asked again, the explanation treated two different quantities as equivalent. Both go by the letter $J$, both have units of length to the fourth power, and for the round shafts used to introduce torsion they even have the same value.
+
+Here's a comparison I put together to separate them. It takes one cut, and in the idealisation the saw removes no metal at all.
+
+## Two marks on a rim
+
+Draw a line along a thin circular tube. Put a dot on either side of the line at one end, level with each other. Now cut along the line from end to end. As you twist the tube, the dots can slide past one another *along the length* of the tube. Try to get that movement out of the intact tube and you'd have to tear the wall between the dots.
+
+Watch the front of the upper rim below. The dots start so close together they look like one. The intact tube gets exactly the same torque as the slit one. Its rotation is too small to see, so I've given the angles as well.
+
+<Tubes />
+
+At full load with a 1 mm wall, the dots slip by about 0.4 mm. The slit tube twists through 9.12°, the intact one through 0.0076°. Double the wall thickness, keeping the middle of the wall at a radius of 20 mm. The intact tube twists half as far. The slit one twists **an eighth** as far.
+
+## What the parallel-axis theorem can see
+
+Imagine colouring in the cross-section, weighing each little patch of ink by the square of its distance $r$ from a chosen axis. The result is the **polar second moment of area**,
+
+$$
+I_p=\int_A r^2\,dA.
+$$
+
+If I know this integral about a parallel axis through a patch's centroid, I can add $A_{\rm patch}d^2$ to move to an axis a distance $d$ away. That's exactly the term I was looking for. Do this for every patch and sum. The slit has zero area, so both drawings give the same answer.
+
+The **torsion constant** $J$ is defined by a different experiment. Apply a pure torque $T$ and measure the angle $\theta$ in radians over a length $L$ with uniform twist. For an elastic material of shear modulus $G$,
+
+$$
+T=GJ\,k,\qquad k=\theta/L.
+$$
+
+For the intact circular tube, each slice can rotate without leaving its plane. At radius $r$ the shear strain is $rk$, so the shear stress is $Grk$. Multiply by area to get force, and by $r$ again to get torque. The integral is precisely $GkI_p$. This is why the two calculations agree so beautifully on a round shaft.
+
+Now imagine making the cut while keeping that stress field. On a cross-section the shear points along the circumference. By the symmetry of shear stress, on the new cut faces there would have to be a matching shear **along the tube**. What's applying it? There's only air on the other side. The old solution fails a boundary condition.
+
+## Where the cube belongs
+
+In a thin intact tube the shear points the same way through the wall. Add it across the thickness $t$ to get the force per unit length of perimeter, called the shear flow $q$. With every bit of the circumference pulling at a lever arm $R$,
+
+$$
+T\simeq (2\pi R)qR,\qquad q\simeq GkRt.
+$$
+
+That's the familiar $q=T/(2A_m)$ for a single closed cell, here with midline area $A_m=\pi R^2$. An uninterrupted circuit lets the tube sustain that flow.
+
+With a slit, unwrap the wall in your imagination. The two ends of the circumference are now independent. Advance a distance $ds$ around the rim. An axial displacement change $dw$ contributes $dw/ds$ to the shear strain, on top of the $Rk$ from rotation. The open wall can cancel the latter at its midline by taking $dw/ds\simeq -Rk$. That's *warping*. Over a lap the two lips end up $2\pi R^2 k$ apart axially. A closed rim would have to arrive back at the starting height.
+
+The cancellation doesn't work through the entire thickness. At radius $R+n$ the rotation contributes more strain as you move outwards, while the same axial change is spread over a longer arc. To leading order away from the lips, the strain is
+
+$$
+\gamma\simeq k\left(R+n-\frac{R^2}{R+n}\right)\simeq 2kn.
+$$
+
+The shear reverses across the wall, as the arrows show. Its average vanishes to this order, but twisting still costs energy. Squaring the strain makes both halves count. Equate the stored energy per unit length to the work per unit length of winding up from zero torque:
+
+$$
+\frac{1}{2}GJk^2\simeq
+\frac{G}{2}(2\pi R)\int_{-t/2}^{t/2}(2kn)^2\,dn.
+$$
+
+So it's the **thickness** that gets cubed in the open wall. Side by side, the thin-wall estimates are
+
+$$
+J_{\rm slit}\simeq \frac{2\pi R t^3}{3},\qquad
+J_{\rm intact}\simeq 2\pi R^3t.
+$$
+
+Their stiffness ratio, intact over slit, is about $3(R/t)^2$. No shift of axes can tell me whether the two ends of that integral round the rim are joined.
+
+## Back to the beam
+
+The drawing that prompted my question had a 120 mm top flange, a 120 mm vertical web dropping from its middle and a 60 mm bottom flange extending to one side. Their thicknesses were 3, 2 and 6 mm respectively. The worked answer had introduced an extra wall and cubed the *lengths*. There's a quick way to catch the second mistake: divide the top flange into two pieces on paper. Summing cubes of lengths makes its contribution fall to a quarter, even though nothing happened to the beam.
+
+Using the actual midline lengths and adding the thin strips' energies at a common twist rate gives, in mm⁴,
+
+$$
+J\simeq\frac{120(3^3)+120(2^3)+60(6^3)}{3}=5720.
+$$
+
+For the exercise's 20 N m and $G=45$ GPa (also the modulus in the illustration), that's about 0.0777 radians per metre. The nominal peak stress in each strip is $Gkt=Tt/J$. The short, thick bottom flange accounts for three quarters of the estimated stiffness and has the **largest** face stress, about 21 MPa. The thin web reaches only 7 MPa. Those are strip estimates, not predictions of the stress at a sharp corner or junction.
+
+There is a lever arm worth keeping track of when loading this beam. A transverse force applied off the *shear centre* adds a torque equal to the force times its perpendicular offset from that point. Moving a pure couple across the end face doesn't do that: its two forces cancel and their separation stays fixed. The distinction matters if you try to repeat the comparison with a weight hanging from a handle instead of a pure torque.
+
+All these comparisons assume a long, uniform member, small strains, isotropic linear elasticity and free warping under Saint-Venant torsion. The illustration compares sections away from the grips. A rigid end plate that forces the dots to stay level can make a short slit tube much harder to twist. And a slit whose faces transfer shear by friction, fasteners or a weld is a different experiment again.
