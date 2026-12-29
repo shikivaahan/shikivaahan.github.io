@@ -1,0 +1,28 @@
+.figure { font-variant-numeric: tabular-nums; }
+.line, .actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .3rem .8rem;
+}
+.line { justify-content: space-between; }
+.actions button {
+  font: inherit;
+  color: var(--blue);
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: .25rem;
+  padding: .4rem .7rem;
+  min-height: 44px;
+}
+.actions button:hover { background: var(--blue); color: white; }
+.actions button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.probe {
+  border-top: 1px solid var(--line);
+  margin-top: 1rem;
+  padding-top: .65rem;
+}
+.probe svg { display: block; width: 100%; height: auto; max-width: 30rem; margin: .25rem auto; }
+.probe .line:last-child { font-size: .875rem; }
+.probe .line:last-child span:first-child { color: var(--blue); }
+.probe .line:last-child span:last-child { color: #ad482a; }

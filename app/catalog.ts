@@ -121,6 +121,10 @@ export const notes = [
     summary: "I kept expecting to hear a woodpecker. Four walks without a sound can cut the odds of its being there by a factor of sixteen, or barely two.", related: "flight",
   },
   {
+    slug: "residual", group: "mathematics", field: "Galerkin methods", title: "Where does the residual vanish?",
+    summary: "A parabola satisfies the equation at just one point. Balance the areas on either side, then give the right end more say.", related: "quadrature",
+  },
+  {
     slug: "gauge", field: "Wind tunnel", title: "A second reduction of the wind tunnel readings",
     summary: "My report put 85% of the drag down to friction. Reworking the pressure readings gives a negative number. A plan for a repeat test, starting with an empty tunnel.", related: "thermometer",
   },
