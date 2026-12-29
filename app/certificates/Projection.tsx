@@ -90,7 +90,7 @@ export default function Projection() {
         </svg>
       </div>
       <div>Subtract {Number((t * 100).toFixed(1))}% of 1.5A from B</div>
-      <Playback clock={clock} stages={["Original slope error", "Subtract 25%", "Subtract 50%", "Subtract 75%", "Subtract 100%"]} label="Fraction of 1.5A subtracted" />
+      <Playback clock={clock} stages={["Original", "Quarter", "Half", "Three quarters", "Full"]} label="Fraction of 1.5A subtracted" valueText={`Subtract ${Number((t*100).toFixed(1))}%`} />
       <div aria-live={clock.playing ? "off" : "polite"} aria-atomic="true" className="grid gap-1 border-t border-(--line) mt-3 pt-3">
         <div className="flex flex-wrap justify-between gap-x-2">
           <span>Errors taken apart</span><strong>|{residual}| ≤ {units(independent)}</strong>
