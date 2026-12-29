@@ -7,7 +7,8 @@ import css from "./Bench.module.css";
 const px = (x: number) => 300 + 50 * x;
 const position = (x: number) => `${px(x) / 6}%`;
 const percent = (fraction: number) => `${Math.round(fraction * 100)}%`;
-const grey = (ratio: number) => `hsl(0 0% ${50 * ratio}%)`;
+// Reserve headroom for focusing. Interpolate irradiance, not gamma-encoded grey.
+const grey = (ratio: number) => `color(srgb-linear ${ratio/2} ${ratio/2} ${ratio/2})`;
 
 export default function Bench() {
   const [profile, setProfile] = useState<Profile>("Ramp");
@@ -48,9 +49,9 @@ export default function Bench() {
         <path d={`M${px(x)} 90V122L${px(screen)} 238`} fill="none" stroke={tilt ? "var(--blue)" : "var(--muted)"} strokeWidth={x === probe.x ? 4 : 1.5} />
       </g>)}
     </svg>
-    <div className={css.strip} style={{ background: `linear-gradient(to right, ${shadow.join(",")})` }} />
+    <div className={css.strip} style={{ background: `linear-gradient(to right in srgb-linear, ${shadow.join(",")})` }} />
     <div className={css.row}><b>Shadowgraph above</b><span>Centre: {percent(bands[2].intensity)} of reference</span></div>
-    <div className={css.strip} style={{ background: `linear-gradient(to right, ${schlieren.join(",")})` }} />
+    <div className={css.strip} style={{ background: `linear-gradient(to right in srgb-linear, ${schlieren.join(",")})` }} />
     <div className={css.row}><b>Schlieren above</b><span>Centre: {percent(2 * centre.transmission)} of reference</span></div>
     <div className={css.knife}>
       <svg viewBox="0 0 120 90" role="img" aria-label={`Square source image shifted across a ${vertical ? "vertical" : "horizontal"} knife edge`}>
@@ -60,6 +61,6 @@ export default function Bench() {
       </svg>
       <span aria-live="polite">At the heavy ray ({probe.x} mm), the knife lets through <b>{percent(probe.transmission)}</b> of the source.</span>
     </div>
-    <figcaption>Light travels down from the thin layer at the horizontal line. Grey columns mark the shoulders of the profile. The dashed lines show where the rays would go without it. Angles are exaggerated. The first strip sits at the ray endpoints; the second images the layer itself. Mid-grey is each instrument’s undisturbed reading.</figcaption>
+    <figcaption>Light travels down from the thin layer at the horizontal line. Grey columns mark the shoulders of the profile. The dashed lines show where the rays would go without it. Angles are exaggerated. The first strip sits at the ray endpoints; the second images the layer itself. Each undisturbed strip uses half the display’s linear intensity.</figcaption>
   </figure>;
 }
