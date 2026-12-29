@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { usePlayback } from "../usePlayback";
+import Playback from "../contracts/Playback";
 import { projection } from "./bounds";
 
 function units(value: number) {
@@ -11,7 +13,10 @@ export default function Projection() {
   const [e, setE] = useState(1);
   const [radius, setRadius] = useState(4);
   const [rounding, setRounding] = useState(1);
-  const [t, setT] = useState(1);
+  const figure = useRef<HTMLElement>(null);
+  const clock = usePlayback(figure, 8, { poster: 1 });
+  // A half-percent frame gives exact decimal labels for these dyadic budgets.
+  const t = Math.round(clock.progress * 200) / 200;
   const { p, w, shear, independent, shared } = projection(e, radius, rounding, t);
   const x = p ? 84 : 0;
   const scale = 104 / (w + 1.5 * p || 1);
@@ -19,9 +24,9 @@ export default function Projection() {
   const band = scale * shared;
   const right = scale * (w - shear * p);
   const inner = right - 2 * scale * rounding;
-  const residual = t === 0 ? "B" : "B − " + Number(shear.toFixed(3)) + "A";
+  const residual = t === 0 ? "B" : "B − " + Number(shear.toFixed(4)) + "A";
   return (
-    <figure>
+    <figure ref={figure} data-animation="shared-line-error">
       <div className="flex flex-wrap gap-3">
         <label className="grid gap-1">
           Input radius e
@@ -83,14 +88,10 @@ export default function Projection() {
             </g>
           </g>
         </svg>
-        <label className="block mt-3">
-          Subtract {Math.round(t * 100)}% of 1.5A from B
-          <input type="range" min="0" max="1" step="0.05" value={t}
-            aria-valuetext={Math.round(t * 100) + " percent"}
-            onChange={event => setT(+event.target.value)} />
-        </label>
       </div>
-      <div aria-live="polite" aria-atomic="true" className="grid gap-1 border-t border-(--line) pt-3">
+      <div>Subtract {Number((t * 100).toFixed(1))}% of 1.5A from B</div>
+      <Playback clock={clock} stages={["Original slope error", "Subtract 25%", "Subtract 50%", "Subtract 75%", "Subtract 100%"]} label="Fraction of 1.5A subtracted" />
+      <div aria-live={clock.playing ? "off" : "polite"} aria-atomic="true" className="grid gap-1 border-t border-(--line) mt-3 pt-3">
         <div className="flex flex-wrap justify-between gap-x-2">
           <span>Errors taken apart</span><strong>|{residual}| ≤ {units(independent)}</strong>
         </div>
@@ -99,8 +100,8 @@ export default function Projection() {
         </div>
       </div>
       <figcaption>
-        Slide left to see the original rectangle and the blue strip it encloses.
-        Slide right to subtract the error carried through from the line. Read the
+        Play from the start to see the original rectangle and the blue strip it encloses.
+        As each column shifts, it loses the error carried through from the line. Read the
         vertical spans on the right: at 100%, only the last rounding remains in blue.
         The shapes show what the bounds allow, not which errors occur. Each axis
         fits the chosen budgets and stays fixed as you slide.

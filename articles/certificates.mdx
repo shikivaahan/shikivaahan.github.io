@@ -1,3 +1,4 @@
+import Handoff from '../app/certificates/Handoff'
 import Projection from '../app/certificates/Projection'
 
 For the slope of a particular quadratic, I have two error bounds on exactly the same calculation. In both, the coordinate supplied to the routine may differ from the intended coordinate by at most $e$. The answers are
@@ -104,6 +105,18 @@ The caller gets $|w-3x|\le D+\tfrac32R+3e$. The general result supplies $R=4D$, 
 For **every** call this particular client makes in the stated domain, the line evaluator forms $1-1=0$, computes $1+1+2=4$, multiplies by $z$, adds zero and halves. Four times a stored point in this range is representable, and so is the final $2z$, even for the smallest subnormal with gradual underflow. So $R=0$ works. The same caller proof now gives $D+3e$. Exactness here means equality as real numbers. Adding positive zero can change the sign bit of negative zero.
 
 The tighter theorem has a smaller domain for the routine being called, but loses nothing from the domain of the caller. Here I'm keeping the same execution contract and changing just one input to the scaling proof: the radius $R$. A smaller radius alone wouldn't entitle me to replace a whole contract. The caller could also rely on which bytes are left alone, or how two errors are related.
+
+## Would you use the answer?
+
+Imagine two people reading the same slope. One wants to draw a short line and can tolerate an error of $8D$. The other wants to decide whether the curve is rising or falling. How many digits does the second person need? It depends on where they're standing.
+
+Take a point just to the right of the bottom of the parabola: $z=D$. The number in the returned cell is $p=2D$. The caller multiplies by $1.5$ and gets $w=3D$. All three numbers are exact multiples of a power of two. You can work out the slope yourself here. Try instead to make the two decisions **using only the bound**.
+
+<Handoff />
+
+With the general certificate and exact input, the slope could be anywhere from $-4D$ to $10D$ **as far as the bound tells us**. That's good enough to draw the line. To settle the sign, leave the calculation alone and replace the certificate. Now even the lower end is positive: $2D$. Give the coordinate an uncertainty of $D$ and the interval crosses zero again. This time even the intended point could be the bottom of the parabola.
+
+The distinction between *which* points a result covers and *how tightly* it covers them matters when collecting several such results.
 
 A separate exact case covers $a=b=0$ out to half the largest finite double. The two cases can be joined by “or”. Combining their parameter ranges and coordinate ranges independently would incorrectly promise safe multiplication by four at half the largest double.
 
