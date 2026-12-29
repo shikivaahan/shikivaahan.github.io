@@ -1,0 +1,25 @@
+.sheet { container-type: inline-size; }
+.options, .options label, .controls, .reading {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+}
+.options { flex-wrap: wrap; gap: 0 1.5rem; margin-bottom: .6rem; }
+.options label { cursor: pointer; min-height: 2.75rem; }
+.sheet input { accent-color: var(--blue); cursor: pointer; }
+.scene { display: grid; grid-template-columns: 1.3fr 1fr; gap: 1.4rem; align-items: center; }
+.scene svg { width: 100%; display: block; fill: var(--ink); }
+.reading { margin-top: .35rem; }
+.reading b { margin-left: auto; }
+.reading::before { content: ''; width: .72rem; height: .72rem; border-radius: 50%; background: var(--ink); }
+.reading:last-child { color: var(--blue); }
+.reading:last-child::before { background: white; border: 2px solid; border-radius: 0; }
+.controls { margin-top: 1rem; }
+.controls button { background: var(--blue); color: white; min-width: 5rem; font-weight: 600; }
+.controls button:hover { background: var(--ink); }
+.controls input { flex: 1; min-width: 0; height: 2.75rem; }
+.controls span { min-width: 4.3rem; text-align: right; }
+@container (max-width: 34rem) {
+  .scene { grid-template-columns: 1fr; gap: .85rem; }
+  .scene > div { width: min(100%, 20rem); margin-inline: auto; }
+}

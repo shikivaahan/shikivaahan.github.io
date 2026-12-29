@@ -29,6 +29,10 @@ export const notes = [
     summary: "The pressure oscillations lasted too long when I refined the calculation. In a pipe with a known answer, I can give the same trace two quite different marks.", related: "horizon",
   },
   {
+    slug: "fluid", group: "physics", field: "Fluid mechanics", title: "A particle follows Hamilton’s equations. Does the fluid?",
+    summary: "Give two flows the same starting velocity. In one, a speck of dye keeps its vorticity. In the other it changes sign, even though the total kinetic energy stays put.", related: "spike",
+  },
+  {
     slug: "atmosphere", field: "Atmospheric drag", title: "How much air is there at 400 km?",
     summary: "Two estimates during a geomagnetic storm, an ambiguity in the word altitude and a shortcut that worked better than remembering the density.", related: "parallel",
   },

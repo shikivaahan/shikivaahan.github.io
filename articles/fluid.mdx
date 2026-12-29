@@ -1,0 +1,113 @@
+import Current from '../app/fluid/Current'
+
+I can give you a perfectly good Hamiltonian for a speck of dye in water, and still get the motion of the water wrong. All I have to do is take a picture of the velocity field and insist that it stays that way.
+
+Sometimes the water will oblige. Here's a case where it won't.
+
+## A current with a sideways motion
+
+Everybody moves to the right at the same speed. There is also a vertical component of velocity. Look along a horizontal line and the arrows tilt up, straighten out, tilt down and straighten out again. Imagine this pattern repeating indefinitely in a flat sheet of ideal fluid.
+
+Put a tiny paddle wheel in the sheet. Even where an arrow points due right, the wheel can turn. The water on its right might be going up and the water on its left going down. Twice the local angular velocity of rotation is called *vorticity*. Anticlockwise counts as positive.
+
+I want to measure that rotation twice. Leave one instrument at the release point and let the other go with the dye. Which one should give a constant reading?
+
+<Current />
+
+At release both instruments read $+1/2$. When the pattern goes with the current, the dye stays between the same neighbours to its left and right. They keep their vertical velocities. The instrument left behind eventually reads $-1/2$, while the one on the dye still reads $+1/2$.
+
+Hold the pattern fixed and the readings at the finish exchange places. The dye has crossed into water with the opposite sense of rotation. Something would have to keep changing the rotation of the moving parcels to make this picture work. An unforced, inviscid, two-dimensional fluid of constant density has no such mechanism.
+
+## Where Hamilton's equations come in
+
+Write the velocity as $(u,v)$. In two dimensions I can enforce incompressibility by deriving both components from a single *stream function* $\psi$:
+
+$$
+  u=\psi_y,\qquad v=-\psi_x.
+$$
+
+Subscripts denote derivatives. The divergence $u_x+v_y$ vanishes because the two mixed derivatives cancel. For a speck carried passively by the flow this says
+
+$$
+  \dot x=\frac{\partial\psi}{\partial y},\qquad
+  \dot y=-\frac{\partial\psi}{\partial x}.
+$$
+
+Those are Hamilton's equations. The two coordinates of the speck play the parts of position and momentum. The second coordinate is still a distance. There is no need to weigh the speck, and its Hamiltonian $\psi$ needn't be its energy.
+
+Both settings in the figure pass this test. In dimensionless units I used
+
+$$
+  \psi=y+\cos(x-ct),\qquad
+  (u,v)=(1,\sin(x-ct)).
+$$
+
+Set $c=1$ to carry the pattern along or $c=0$ to hold it fixed. Starting at $(a,0)$ with $a=\pi/3$, the dye always has $x=a+t$. Substituting this in the vertical velocity and integrating gives the two trails:
+
+$$
+ y(t)=\begin{cases}
+ t\sin a & c=1,\\
+ \cos a-\cos(a+t) & c=0.
+ \end{cases}
+$$
+
+A curious feature of the correct solution is that the dye goes in a straight line even though a snapshot shows a field of curved streamlines. A streamline follows the arrows in *one* snapshot. The dye gets a new snapshot at every instant.
+
+## Who moves the arrows?
+
+My follow-up question was about the evolution of the vorticity itself. It's a much stronger demand. For the fluid described above, Euler's momentum equation says that a parcel accelerates under a pressure gradient. Taking the curl removes that gradient. In two dimensions the extra terms from differentiating the advecting velocity add up to $(u_x+v_y)\omega$, which vanishes. What remains is
+
+$$
+ \omega=v_x-u_y=-\Delta\psi,\qquad
+ \omega_t+u\omega_x+v\omega_y=0.
+$$
+
+The last equation says precisely that the instrument on the dye must give a constant reading. With viscosity there would be a diffusion term on the right. In three dimensions stretching of vortex lines can change the reading even without viscosity.
+
+For the pattern in the picture, $\omega=\cos(x-ct)$. The rate of change seen by a moving parcel is
+
+$$
+  \omega_t+u\omega_x+v\omega_y=(c-1)\sin(x-ct).
+$$
+
+So the current picks the speed of the pattern. For $c=1$ we can even check the momentum equation directly: every parcel keeps both velocity components, and a spatially uniform pressure suffices. For $c=0$ no pressure field can supply the required acceleration. Its curl would have to be nonzero.
+
+Total kinetic energy wouldn't have caught the mistake. The mean kinetic energy per unit mass over a full repeat is $\tfrac12(1+\langle\sin^2(x-ct)\rangle)=3/4$ in **both** movies, throughout.
+
+## The Hamiltonian of the whole sheet
+
+Here is where the two calculations meet. Suppose I know the vorticity everywhere. I can solve $-\Delta\psi=\omega$ and differentiate $\psi$ to get the velocity that transports that very vorticity. But the uniform current in the picture has zero curl. How could I possibly recover its speed this way?
+
+I have to supply it separately. Take a square with period $2\pi$ in both directions, and work in a frame travelling with the constant mean velocity. The $y$ term above disappears in this frame. From now on $\psi$ is periodic with zero mean, and the coordinates refer to this moving frame. For any smooth periodic velocity with zero mean, the inversion is now unique: divide each nonzero Fourier component of $\omega$ by the squared length of its wave vector.
+
+The fluid's Hamiltonian in these coordinates is the kinetic energy of the relative motion at unit density. It's a *functional*: it takes a whole field and returns one number. Integrating by parts, with opposite edges cancelling, gives
+
+$$
+ E[\omega]=\tfrac12\int |\nabla\psi|^2\,dA
+ =\tfrac12\int\psi\omega\,dA.
+$$
+
+Change the vorticity a little. Both factors in that last integral change, and their contributions are equal: $\int\omega\,\delta\psi\,dA=\int\psi\,\delta\omega\,dA$ by moving the Laplacian across twice. Hence
+
+$$
+ \delta E=\int\psi\,\delta\omega\,dA,
+ \qquad \frac{\delta E}{\delta\omega}=\psi.
+$$
+
+That's the connection I was looking for. The Hamiltonian for a speck is the **derivative** of the Hamiltonian for the fluid with respect to its vorticity, here with the zero-mean convention.
+
+To see it generate the actual evolution, write $[f,g]=f_xg_y-f_yg_x$. The order matters: advection of $f$ is $[f,\psi]$. For two observables $F,G$ of the field, abbreviate their functional derivatives by $F_\omega,G_\omega$. The fluid's Lie–Poisson bracket is
+
+$$
+ \{F,G\}=\int\omega[F_\omega,G_\omega]\,dA.
+$$
+
+It is noncanonical: the bracket itself depends on the state $\omega$. Test Hamilton's law $\dot F=\{F,E\}$ with a weighted reading $F=\int f\omega\,dA$, where $f$ is any fixed smooth periodic function. Another integration by parts gives
+
+$$
+ \int f\omega_t\,dA
+ =\int\omega[f,\psi]\,dA
+ =-\int f[\omega,\psi]\,dA.
+$$
+
+Since the weight can pick out any part of the sheet, this gives $\omega_t+[\omega,\psi]=0$. It's the transport equation again, now with the velocity determined by the field it transports. In the frame of the current the correct bands stand still and the dye slides along them. Switch back to the laboratory and the whole pattern has to come along with the dye.
