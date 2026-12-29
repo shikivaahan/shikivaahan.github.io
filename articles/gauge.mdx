@@ -46,7 +46,9 @@ I allowed half a 2 mm division **at each reading**, and a full degree for the aw
 
 ## The area between two pressure curves
 
-The high pressure at the nose acts downstream. Suction just behind it pulls forward. Suction farther back pulls aft. The turning point for that last change of sign is the widest part of the section, not necessarily the point of strongest suction.
+Why was the pressure already rising at the thickest part of the wing? On the upper surface, $C_p$ went from −0.75 at tap 10 to −0.61 at tap 8. Both readings are below tunnel static pressure. The rise tells us that some pressure had been recovered between those holes. It doesn't locate the suction peak.
+
+The **geometry** tells us something different. The 00 in NACA 0015 means zero camber. The 15 means a maximum thickness of 15% of the chord. Ahead of the widest point, suction pulls forward. Behind it, suction pulls aft. The pressure needn't change sign for the force to turn around.
 
 For a clockwise walk round the profile with $x$ downstream and $y$ upwards, the outward normal times arc length is $(-dy,dx)$. Pressure acts inward, so the axial and normal coefficients are
 
@@ -64,7 +66,11 @@ $$
 
 <Survey />
 
+Move from the first strip out towards the skin. Near the centreline the nose pressure wins. By the strip between front taps 10 and 9, the front suction is stronger than the rear suction, so this strip *subtracts* from drag. The holes in each pair lie on opposite sides of the wing: only the symmetry assumption makes them neighbours.
+
 Straight lines between neighbouring readings give contributions of −0.02048 from the front and +0.03649 from the rear. Their sum, **0.01601**, corresponds to 1.31 N per metre of span. There is no trailing-edge tap. Holding the last rear pressure constant over the gap gives the number above; taking it linearly to $C_p=0$ instead gives 0.01580.
+
+Now choose **Keep both surfaces** and find panel 5, from tap 7 to tap 9. It spans more than a third of the chord and both taps register suction, yet its axial contribution is exactly zero. The two holes have the same height. Joining them directly has replaced the whole lower bulge between them with a horizontal line.
 
 An early December calculation gave a much smaller answer. It passed each list of heights to the trapezoidal rule in the order the tubes were connected. On folding the lower surface up, some heights then ran *backwards*. It also omitted the widest station. Replaying that expression gives 0.00244. The trapezoidal rule computed the signed area of exactly the path it was given.
 

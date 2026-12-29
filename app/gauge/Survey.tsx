@@ -1,22 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import data from "../../public/gauge/curves.json";
 import { wake } from "./wake";
+import { surface, type Point, type Tap } from "./surface";
 
 const blue = "var(--blue)",
   rust = "#a24421";
-type Point = [number, number];
-
-function area(points: Point[]) {
-  let sum = 0;
-  for (let i = 1; i < points.length; i++) {
-    const [x, y] = points[i],
-      [a, b] = points[i - 1];
-    sum += ((x - a) * (y + b)) / 2;
-  }
-  return sum;
-}
 
 function Chart({
   lines,
@@ -24,12 +14,14 @@ function Chart({
   xTicks,
   yTicks,
   description,
+  highlight,
 }: {
   lines: Point[][];
   label: string;
   xTicks: number[];
   yTicks: number[];
   description: string;
+  highlight?: Point[];
 }) {
   const X = (x: number) => 54 + (392 * x) / xTicks[xTicks.length - 1];
   const Y = (y: number) =>
@@ -68,6 +60,14 @@ function Chart({
       <text x="250" y="256" textAnchor="middle">
         {label}
       </text>
+      {highlight && highlight.length === 4 && (
+        <>
+          <polyline points={coords([[0, lines[1][0][1]], lines[1][0]])}
+            stroke={rust} strokeWidth="2" strokeDasharray="2 4" />
+          <polygon points={coords(highlight)} fill={blue} fillOpacity=".18"
+            stroke="currentColor" strokeWidth="1.6" />
+        </>
+      )}
       {lines.map((line, i) => (
         <g key={i} fill={i ? rust : blue}>
           <polyline
@@ -92,44 +92,66 @@ function Chart({
           )}
         </g>
       ))}
+      {highlight && highlight.length === 2 && (
+        <polyline points={coords(highlight)} fill="none" stroke="currentColor" strokeWidth="4" />
+      )}
+      {highlight?.map(([x, y], i) => (
+        <circle key={i} cx={X(x)} cy={Y(y)} r="7" fill="none" stroke="currentColor" strokeWidth="2" />
+      ))}
     </svg>
   );
 }
 
-function pressure(cp: number[], folded: boolean) {
-  const first: Point[] = [],
-    second: Point[] = [];
-  data.x.forEach((x, i) => {
-    if (folded) {
-      const p: Point = [Math.abs(data.y[i]), cp[i]];
-      if (x <= 0.303) first.push(p);
-      if (x >= 0.303) second.push(p);
-    } else {
-      if (data.y[i] <= 0) first.push([x, cp[i]]);
-      if (data.y[i] >= 0) second.push([x, cp[i]]);
-    }
-  });
-  // Synthetic closing points belong to the integral only, not the tap markers.
-  const edge: Point = [folded ? 0 : 1, cp[0]];
-  if (folded) {
-    first.sort((a, b) => a[0] - b[0]);
-    second.sort((a, b) => a[0] - b[0]);
-    return {
-      lines: [first, second],
-      force: 2 * (area(first) - area([edge, ...second])),
-    };
-  }
-  const loop: Point[] = data.y.map((y, i) => [y, cp[i]]);
-  const tail: Point = [0, cp[0]];
-  return { lines: [first, second], force: area([tail, ...loop, tail]) };
-}
+const measuredDrag = surface(data, data.measured, true).force;
 
-const measuredDrag = pressure(data.measured, true).force;
+function Profile({ model, ends, folded }: {
+  model: ReturnType<typeof surface>;
+  ends: Tap[];
+  folded: boolean;
+}) {
+  const X = (p: Tap) => 24 + 432 * p.x;
+  const Y = (p: Tap) => 64 - 432 * (folded ? Math.abs(p.y) : p.y);
+  const coords = (points: Tap[]) => points.map(p => `${X(p)},${Y(p)}`).join(" ");
+  const [a, b, c, d] = ends;
+  return (
+    <svg viewBox="0 0 480 126" className="mx-auto block w-full max-w-xl" role="img"
+      aria-label={`Section to scale. Selected ${folded ? "strips" : "panel"} at ${ends.map(p => p.hole ?? "trailing edge").join(", ")}.`}
+      fontSize="18" fill="currentColor">
+      <text x="24" y="19">Nose</text>
+      <text x="456" y="19" textAnchor="end">Trailing edge</text>
+      <path d="M14 64H466" stroke="var(--muted)" strokeDasharray="4 4" />
+      {(folded ? [1, -1] : [1]).map(side => (
+        <g key={side} transform={side === 1 ? undefined : "translate(0 128) scale(1 -1)"}>
+          <polyline points={coords(model.outline)} fill="none" stroke="var(--muted)" strokeWidth="1.5" />
+          {folded && <polygon points={coords([a, b, d, c])} fill={blue} fillOpacity=".22" />}
+          <polyline points={coords([a, b])} stroke={folded ? blue : "currentColor"} strokeWidth="5" />
+          {folded && <polyline points={coords([c, d])} stroke={rust} strokeWidth="5" />}
+        </g>
+      ))}
+      {model.taps.map(p => {
+        const rear = folded ? p.x >= 0.303 : p.y >= 0;
+        return <g key={p.hole} transform={`translate(${X(p)} ${64 - 432 * p.y})`}
+          fill={rear ? rust : blue}>
+          {rear ? <rect x="-3" y="-3" width="6" height="6" /> : <circle r="3.2" />}
+          {ends.includes(p) && <circle r="6.5" stroke="currentColor" strokeWidth="2" fill="none" />}
+        </g>;
+      })}
+      <text x="240" y="122" textAnchor="middle">{folded ? "Reflected strips" : "Clockwise contour"}</text>
+    </svg>
+  );
+}
 
 function Surface() {
   const [folded, setFolded] = useState(true);
   const [ideal, setIdeal] = useState(false);
-  const { lines, force } = pressure(ideal ? data.ideal : data.measured, folded);
+  const [index, setIndex] = useState(0);
+  const model = useMemo(() => surface(data, ideal ? data.ideal : data.measured, folded), [ideal, folded]);
+  const { lines, force, pieces } = model;
+  const piece = pieces[index];
+  const names = piece.ends.map(p => p.hole ?? "edge");
+  const selection = folded
+    ? `Front ${names[0]}–${names[1]} · rear ${names[2]}–${names[3]}`
+    : `${names[0]} to ${names[1]}`;
   return (
     <figure>
       <div className="flex flex-wrap gap-3">
@@ -149,7 +171,10 @@ function Surface() {
           <select
             className="block"
             value={folded ? "fold" : "loop"}
-            onChange={(e) => setFolded(e.target.value === "fold")}
+            onChange={(e) => {
+              setFolded(e.target.value === "fold");
+              setIndex(0);
+            }}
           >
             <option value="fold">Fold by thickness</option>
             <option value="loop">Keep both surfaces</option>
@@ -166,8 +191,10 @@ function Surface() {
           {folded ? "Rear" : "Upper"} (dashed)
         </span>
       </div>
+      <Profile model={model} ends={piece.ends} folded={folded} />
       <Chart
         lines={lines}
+        highlight={piece.highlight}
         yTicks={[-1, -0.5, 0, 0.5, 1]}
         xTicks={folded ? [0, 0.025, 0.05, 0.075] : [0, 0.25, 0.5, 0.75, 1]}
         label={folded ? "Half-thickness |y| / c" : "Chord position x / c"}
@@ -177,14 +204,24 @@ function Surface() {
             : "Staggered upper and lower taps trace rapid acceleration at the nose and slower recovery aft."
         }
       />
+      <label>
+        {folded ? "Strip" : "Panel"} {index + 1} of {pieces.length} · {selection}
+        <input type="range" min="0" max={pieces.length - 1} value={index}
+          aria-valuetext={selection} onChange={e => setIndex(+e.target.value)} />
+      </label>
+      <output className="block">
+        {folded ? "Twice the strip height × mean difference in Cp" : "Signed rise × mean Cp"}
+        <br />
+        {folded && "2 × "}{piece.width.toFixed(5)} × {piece.mean.toFixed(4)} = {piece.force.toFixed(5)}
+      </output>
       <output className="font-semibold">
         Axial pressure coefficient: {force.toFixed(5)}
       </output>
       <figcaption>
-        Markers show the 16 stations.{" "}
+        Dots and squares locate the taps. Rings pick out the readings in one term of the sum.{" "}
         {folded
-          ? "Double the signed area between the curves, holding the first rear value back to zero thickness."
-          : "Use the signed height change between taps around the section, not the area in this chordwise plot."}{" "}
+          ? "Each strip counts twice. The dotted extension holds tap 1’s pressure to the unmeasured edge."
+          : "Each straight panel counts once. Its change in height sets its weight, not its length on the chordwise plot. Both ends of the walk use tap 1’s pressure at the edge."}{" "}
         {ideal && "The exact inviscid drag is zero."}
       </figcaption>
     </figure>
