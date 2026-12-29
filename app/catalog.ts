@@ -178,6 +178,11 @@ export const notes = [
     summary: "At 20° north the Sun passes overhead twice a year. Neither day gets the most sunlight. Noon, daily energy and temperature give three different boundaries.", related: "signal",
   },
   {
+    slug: "snow", field: "Remote sensing", title: "A white patch on a ridge",
+    group: "field",
+    summary: "Snow and pale rock can look alike from a distance. Follow two paths through a millimetre of ice to see what an infrared image could add.", related: "seasons",
+  },
+  {
     slug: "signal", field: "Heat transfer", title: "Can heat carry a message faster than light?",
     group: "physics",
     summary: "The heat equation says the far end warms up immediately. Suppose I give you a thermometer with as many decimal places as you like.", related: "heat",

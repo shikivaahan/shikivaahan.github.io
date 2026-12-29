@@ -1,0 +1,55 @@
+import Paths from '../app/snow/Paths'
+
+I asked why a mountain had snow on it. A few minutes later I was asking whether the white part was actually marble. Both questions gave the material a name before I'd established which bit of hillside I was looking at.
+
+Suppose a map shows a quarry on exactly the right ridge. That would explain how there could be a large patch of bare white rock. It would be quite a leap from there to saying what was on top of the rock that day.
+
+There's a neat experiment I'd like to do with two photographs. Take one after a snowfall and one after a thaw. Line them up on the rock faces. If the same patch stays white in both, has the snow gone?
+
+## White on white
+
+A layer of snow can come and go over a pale surface with very little change in the visible picture. I'd keep the two dates and add a second picture on *each* date, taken in shortwave infrared. This is still reflected sunlight. I'm not trying to measure how cold the slope is.
+
+The reason for choosing that part of the spectrum is something I can calculate without knowing anything about the ridge. Send light through a millimetre of pure ice. How much escapes absorption?
+
+At a green wavelength of 560 nanometres, **99.994%** gets through the journey. At 1,613 nanometres, in the shortwave infrared, **12.6%** survives. Same ice, same distance.
+
+These are my calculations from [Warren and Brandt's optical constants for ice](https://doi.org/10.1029/2007JD009744). The quantity to look up in the [numerical table](https://raw.githubusercontent.com/polyanskiy/refractiveindex.info-database/master/database/data/main/H2O/nk/Warren-2008.yml) is the last column, the imaginary part $k$ of the refractive index. For those wavelengths it gives $2.839\times10^{-9}$ and $2.659\times10^{-4}$ respectively. The fraction of light power left after travelling a distance $L$ in ice is
+
+$$
+T(L)=\exp\left(-\frac{4\pi k L}{\lambda}\right),
+$$
+
+with distance and vacuum wavelength in the same units. This counts absorption alone. It says nothing yet about how much light comes *back*.
+
+## Which millimetre?
+
+Snow is full of boundaries between ice and air. Light changes direction at those boundaries. Some returns towards the sky almost immediately. Some takes a long detour through many grains. Add up only the parts of a journey spent inside ice. That's the length that belongs in the exponent. A ruler pushed into the snow measures something else.
+
+I tried replacing all that complicated geometry by two routes. Give each half the incoming power. Start them both at one millimetre by moving the control all the way left. Now shorten one route by exactly as much as you lengthen the other.
+
+<Paths />
+
+At the right end, the paths are 0.1 and 1.9 mm. The average distance is still one millimetre. Yet **41.6%** of the infrared power survives, more than three times the original amount. The short route alone brings through half of 81.3%, while the long route contributes half of just 2.0%.
+
+You can see why the arithmetic favours shortcuts. On the steep part of the curve, taking a little ice away saves a lot of light. Further down, adding the same amount of ice costs very little. There isn't much light left to lose.
+
+Those two routes are a thought experiment, not a measured distribution of paths in snow. Even if I knew the mean path through ice, plugging it into the formula could make the snow look much too dark in the infrared. A [study comparing snow reflectance with X-ray scans of the grains](https://tc.copernicus.org/articles/15/3921/2021/) gives a sense of the work involved in getting from one to the other.
+
+## What I'd compare on the ridge
+
+For a real test I'd use [Landsat 8 or 9 surface reflectance](https://www.usgs.gov/landsat-missions/landsat-normalized-difference-snow-index). Band 3 measures green light and band 6 measures shortwave infrared. Each spans a range of wavelengths. The numbers above are for two individual wavelengths and can't stand in for either band reading.
+
+Call the two reflectances $G$ and $S$. The normalised difference snow index is
+
+$$
+\mathrm{NDSI}=\frac{G-S}{G+S}.
+$$
+
+If a change in illumination halves both readings, the index stays put. If green stays bright while infrared falls, the index rises. It doesn't take snow to make that happen. Anything that cuts one reading more than the other can shift the index. Even snow needn't stay white: [Saharan dust deposited on mountain snow](https://tc.copernicus.org/articles/13/1147/2019/) can darken it and hasten melting.
+
+I'd first need a sight line that pins the patch to the map. Then I'd align the two clear scenes on fixed landmarks, exclude cloud and shadow, and pick three areas well inside their boundaries: the disputed patch, independently confirmed snow nearby and known exposed pale rock. I'd compare the actual band readings as well as the index. A large ratio made from two nearly black pixels would be poor evidence.
+
+The interesting result would be a patch that stays bright in green while its infrared reading moves from the snow reference towards the bare rock reference after the thaw. That would support a change of cover even if the ordinary photographs looked identical. If the references overlap, or moving the sampling window by one pixel reverses the result, I'd leave it undecided.
+
+I don't have that matched pair of observations for the original view. Even a good match to the exposed rock would leave the question of *marble* open. For that I'd want a geological map or a sample from the face itself.
