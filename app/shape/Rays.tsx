@@ -1,88 +1,127 @@
 "use client";
 
-import { useState } from "react";
-import { compare } from "./orbit";
+import { useMemo, useRef, useState } from "react";
+import { usePlayback } from "../usePlayback";
+import { compare, project, sample } from "./orbit";
+import { Transport, blue, rust } from "./Transport";
+import css from "./shape.module.css";
 
-const blue = "var(--blue)", rust = "#a24421";
+const angle = (p: { ux: number; uy: number }) =>
+  ((360 + Math.atan2(p.uy, p.ux) * 180 / Math.PI) % 360).toFixed(1);
 
 export default function Rays() {
+  const figure = useRef<HTMLElement>(null);
+  const clock = usePlayback(figure, 15, { poster: .6 });
   const [a, setA] = useState(1.25);
-  const [e, setE] = useState(0.6);
+  const [e, setE] = useState(.6);
   const [timed, setTimed] = useState(false);
-  const { rows, rms } = compare(a, e, timed);
-  const second = rows[1];
-  const angle = Math.atan2(second.uy, second.ux) * 180 / Math.PI;
+  const [selected, select] = useState(1);
+  const { rows, rms } = useMemo(() => compare(a, e, timed), [a, e, timed]);
+  const seconds = clock.progress * 15;
+  const tracing = seconds < 9;
+  const fraction = Math.max(0, (seconds - 10) / 5);
+  const index = tracing ? Math.floor(seconds) : selected;
+  const trial = tracing ? sample(a, e, timed, seconds) : rows[index];
+  const actual = tracing ? sample(1, .2, true, seconds) : rows[index].observed;
+  const dot = project(trial, fraction), ring = project(actual, fraction);
+  const phase = tracing ? `${index + 1} of 10 marked` : fraction === 0 ? "Ten positions"
+    : fraction === 1 ? "Unit directions" : `Normalising · ${Math.round(100 * fraction)}%`;
+  const status = timed ? rms === 0 ? "All ten directions agree." : "Try matching the period and the shape."
+    : a === 1 && e === .2 ? "The shape is right. The timetable is still wrong. Try equal times."
+    : "Change either slider. Only the lengths respond.";
 
   return (
-    <figure>
-      <div className="flex flex-wrap justify-center gap-x-6 font-medium">
-        {[false, true].map((value) => (
-          <label key={String(value)} className="flex min-h-11 cursor-pointer items-center gap-2">
-            <input type="radio" name="sampling" className="size-5" checked={timed === value}
-              onChange={() => setTimed(value)} />
+    <figure ref={figure} className={css.sheet} data-animation="orbit-rays">
+      <div className={css.row}>
+        <div className={css.rule} role="radiogroup" aria-label="Trial sampling">
+          {[false, true].map(value => <label key={String(value)}>
+            <input type="radio" name="sampling" checked={timed === value}
+              onChange={() => { clock.pause(); setTimed(value); }} />
             {value ? "Equal times" : "Equal angles"}
-          </label>
-        ))}
+          </label>)}
+        </div>
+        <strong>{phase}</strong>
       </div>
-      <div className="grid grid-cols-2 items-end gap-x-2 text-center font-medium">
-        <span>Trial orbit</span><span>Unit directions</span>
-        <svg viewBox="-203 -130 326 260" role="img" className="w-full"
-          aria-label={`Ten positions on the trial ellipse, with Earth at the cross. The second is ${second.radius.toFixed(3)} units from Earth.`}>
-          <g transform="scale(76 -76)">
-            <circle r="1" fill="none" stroke="var(--muted)" strokeDasharray="0.04 0.05" strokeWidth="0.016" />
-            <ellipse cx={-a * e} rx={a} ry={a * Math.sqrt(1 - e * e)} fill={blue} fillOpacity="0.045" stroke={blue} strokeWidth="0.026" />
-            {rows.map(({ x, y, ux, uy, radius }, i) => (
-              <g key={i}>
-                <line x2={ux * Math.max(1, radius)} y2={uy * Math.max(1, radius)}
-                  stroke={i === 1 ? blue : "var(--muted)"} strokeWidth={i === 1 ? 0.06 : 0.014} />
-                <circle cx={ux} cy={uy} r="0.052" fill="var(--wash)" stroke={blue} strokeWidth="0.021" />
-                <circle cx={x} cy={y} r={i === 1 ? 0.09 : 0.064} fill={blue} />
-              </g>
-            ))}
-            <path d="M-.08 0H.08M0 -.08V.08" stroke="currentColor" strokeWidth="0.042" />
-          </g>
-        </svg>
-        <svg viewBox="-163 -130 326 260" className="w-full" role="img"
-          aria-label={`Each segment connects a unit prediction to its observation. Root mean square length ${rms.toFixed(4)}.`}>
-          <g transform="scale(113 -113)">
-            <circle r="1" fill="none" stroke="var(--muted)" strokeWidth="0.012" />
-            {rows.map(({ ux, uy, observed }, i) => (
-              <g key={i}>
-                <line x2={ux} y2={uy} stroke={i === 1 ? blue : "var(--line)"} strokeWidth={i === 1 ? 0.038 : 0.012} />
-                <line x1={ux} y1={uy} x2={observed.ux} y2={observed.uy} stroke={rust}
-                  strokeWidth={i === 1 ? 0.045 : 0.015} strokeOpacity={i === 1 ? 1 : 0.45} />
-              </g>
-            ))}
-            {rows.map(({ observed }, i) => (
-              <circle key={i} cx={observed.ux} cy={observed.uy} r="0.069" fill="var(--wash)" stroke={rust} strokeWidth="0.02" />
-            ))}
-            {rows.map(({ ux, uy }, i) => <circle key={i} cx={ux} cy={uy} r={i === 1 ? 0.06 : 0.042} fill={blue} />)}
-          </g>
-        </svg>
+      <div className={css.pair}>
+        <div>
+          <svg viewBox="-260 -154 418 308" role="img" className={css.orbit}
+            aria-label={`${phase}. Earth at the cross. Trial radius ${dot.radius.toFixed(3)}, observed radius ${ring.radius.toFixed(3)}.`}>
+            <g transform="scale(100 -100)" fill="none">
+              <circle r="1" stroke="var(--muted)" strokeDasharray=".042 .04" strokeWidth=".014"/>
+              <ellipse cx={-a*e} rx={a} ry={a*Math.sqrt(1-e*e)} stroke={blue} fill={blue}
+                fillOpacity=".04" strokeWidth=".021" opacity={1-.55*fraction}/>
+              {rows.map((p, i) => {
+                if (tracing && i > index) return null;
+                const u = project(p, fraction), v = project(p.observed, fraction);
+                return <g key={i}>
+                  <path d={`M0 0L${p.x} ${p.y}L${u.x} ${u.y}`} stroke={blue} opacity=".23" strokeWidth=".012"/>
+                  <path d={`M0 0L${v.x} ${v.y}`} stroke={rust} opacity=".19" strokeWidth=".012"/>
+                  <circle cx={v.x} cy={v.y} r=".066" stroke={rust} strokeWidth=".019"/>
+                  <circle cx={u.x} cy={u.y} r=".04" fill={blue}/>
+                </g>;
+              })}
+              <path d={`M0 0L${ring.x} ${ring.y}`} stroke={rust} strokeWidth=".023"/>
+              <path d={`M0 0L${dot.x} ${dot.y}`} stroke={blue} strokeWidth=".032"/>
+              {!tracing && <path d={`M${dot.x} ${dot.y}L${ring.x} ${ring.y}`} stroke="currentColor"
+                strokeDasharray=".04 .035" strokeWidth=".023" opacity={fraction}/>}
+              <circle cx={ring.x} cy={ring.y} r=".095" stroke={rust} strokeWidth=".029" fill="var(--wash)"/>
+              <circle cx={dot.x} cy={dot.y} r=".059" fill={blue}/>
+              <path d="M-.075 0H.075M0 -.075V.075" stroke="currentColor" strokeWidth=".035"/>
+            </g>
+          </svg>
+          <div className={css.key}>
+            <span className={css.dot}>Trial {angle(trial)}°</span>
+            <span className={css.ring}>Observed {angle(actual)}°</span>
+          </div>
+        </div>
+        <div className={css.inspector}>
+          <strong>{tracing ? "Moving trial point" : `Row ${index + 1} · trial radius`}</strong>
+          <div className={css.gauge} aria-hidden="true">
+            <span style={{ width: `${dot.radius * 40}%` }}/>
+            <i style={{ left: `${trial.radius * 40}%` }}/>
+          </div>
+          <div className={css.row}>
+            <span>Orbit {trial.radius.toFixed(3)}</span>
+            <b style={{ color: blue }}>Now {dot.radius.toFixed(3)}</b>
+          </div>
+          <div className={css.score}>
+            <span>Unit gaps</span>
+            <strong>RMS gap {rms.toFixed(4)}</strong>
+          </div>
+          <div className={css.gaps} role="group" aria-label="Inspect each row’s unit gap">
+            {rows.map((p, i) => <button type="button" key={i}
+              aria-label={`Row ${i + 1}, unit gap ${p.gap.toFixed(4)}`} aria-pressed={!tracing && selected === i}
+              onClick={() => { select(i); clock.seek(1); }}>
+              <span style={{ height: `${p.gap * 1.8}rem` }}/>{i + 1}
+            </button>)}
+          </div>
+          <p>{tracing ? "Select a bar to jump to its final gap." : `Row ${index + 1} · gap ${rows[index].gap.toFixed(4)}`}</p>
+        </div>
       </div>
-      <output className="block text-center">
-        <strong>RMS gap {rms.toFixed(4)}</strong>
-        <span className="block">Second ray: {angle.toFixed(1)}° at radius {second.radius.toFixed(3)}</span>
-      </output>
-      <div className="mt-4 grid gap-x-8 sm:grid-cols-2">
-        <label>Size, <i>a</i> <b className="float-right">{a.toFixed(2)}</b>
-          <input type="range" min="0.8" max="1.4" step="0.01" value={a} onChange={(event) => setA(event.target.valueAsNumber)} />
+      <Transport clock={clock} label="Sampling and normalisation" value={phase}
+        stops={[["Positions", .6], ["Unit rays", 1]]}/>
+      <div className={css.parameters}>
+        <label>Size, <i>a</i> <b>{a.toFixed(2)}</b>
+          <input type="range" min="0.8" max="1.4" step="0.01" value={a}
+            onChange={event => { clock.pause(); setA(event.target.valueAsNumber); }}/>
         </label>
-        <label>Eccentricity, <i>e</i> <b className="float-right">{e.toFixed(2)}</b>
-          <input type="range" min="0" max="0.75" step="0.01" value={e} onChange={(event) => setE(event.target.valueAsNumber)} />
+        <label>Eccentricity, <i>e</i> <b>{e.toFixed(2)}</b>
+          <input type="range" min="0" max="0.75" step="0.01" value={e}
+            onChange={event => { clock.pause(); setE(event.target.valueAsNumber); }}/>
         </label>
       </div>
-      <button type="button" className="min-h-11 cursor-pointer text-[var(--blue)] underline underline-offset-4 hover:no-underline"
-        onClick={() => { setA(1); setE(0.2); }}>Restore size and eccentricity only</button>
-      {a === 1 && e === .2 && <p role="status">{timed
-        ? "The original orbit and times put each dot inside its ring."
-        : "The shape is right. The timetable is still wrong. Try equal times."}</p>}
+      <div className={css.row}>
+        <button type="button" className={css.link} onClick={() => {
+          setA(1); setE(.2); clock.seek(1);
+        }}>Restore size and eccentricity only</button>
+        <span role="status">{status}</span>
+      </div>
       <figcaption>
-        Project the blue dots onto the dashed unit circle about Earth. On the right,
-        each line joins a prediction to its <span style={{ color: rust }}>observed ring</span> on that circle, enlarged.
-        The gap is the root mean square of the ten line lengths. The heavier ray follows row two.
-        These are synthetic observations, 48° apart in mean anomaly on the original orbit.
-        Both orbits start at closest approach, facing right, with the same gravity and orientation.
+        The cross marks Earth’s centre. Each second of playback marks another pair of points;
+        only the timed paths represent flight. Then both sets slide to the dashed circle.
+        The gauge marks the trial’s starting radius with a tick and unit length with a dashed line.
+        Each bar gives the final straight-line gap on the unit circle, from zero to two.
+        Select a row to see that gap. RMS is the square root of the mean of the ten squared gaps.
       </figcaption>
     </figure>
   );

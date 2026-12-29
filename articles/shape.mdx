@@ -1,4 +1,5 @@
 import Rays from '../app/shape/Rays'
+import Recovery from '../app/shape/Recovery'
 
 One revision of my orbit determination program survived for a single commit. It asked a least-squares solver for five numbers. Two of them could have been set to almost anything in their permitted ranges without making the fit any worse.
 
@@ -29,11 +30,17 @@ The second choice is easier to see with tracing paper. Put the Earth at a pinhol
 
 That's the entire prediction my solver got to see.
 
-Try changing the size and eccentricity below. With **equal angles**, watch the second blue dot move along its ray. Can you make the gap on the right any smaller? Now keep the same ten observations but predict where the satellite will be at **equal times**. Try the original orbit under both rules.
+## Follow the second dot
+
+I made a fresh set of ten observations for this experiment. The satellite starts at closest approach, on the right. Its orbit has size 1 and eccentricity 0.2. I take a reading every $48/360$ of a lap **by the clock**, so the last reading comes a fifth of a lap into the next revolution. The brown rings are those readings. The blue dots are my predictions. I've fixed the orientation, starting point in the cycle and strength of gravity so that only size and eccentricity are up for debate.
+
+Press **Play**. At the second reading the satellite has already gone about 68° round the Earth. The program gives it 36°. After the tenth reading, watch the blue dots: some have to move *outwards* to reach unit length.
 
 <Rays />
 
-Even the orbit that generated these observations gets a poor score under the first rule. Under the second, changing the size changes how long a lap takes. Changing the eccentricity changes how much of each lap the satellite spends near the far end. Both changes are visible in the directions alone.
+Leave the dots on **Unit rays** and change the size of the ellipse. The blue curve still moves. The dots stay put. Try the same thing with eccentricity. Every bar of the score stays exactly where it was. Even restoring the original size and eccentricity leaves the second dot 32° short.
+
+Now switch to **Equal times**. Each prediction has to answer a different question: how far round this particular ellipse would the satellite have travelled by the time of the reading? A larger orbit takes longer to complete. A more eccentric one puts a greater fraction of the lap time near the far end. Change either slider and the blue rays turn. At the original settings, every dot lands in its own ring.
 
 ### The cancellation
 
@@ -47,7 +54,7 @@ For $a>0$ and $0\le e<1$, the fraction is positive. Dividing by the length remov
 
 I reported a negative eccentricity and asked for bounds. The version I saved restricted eccentricity to between 0 and 0.99. That makes every returned value look respectable. It doesn't give the program a reason to prefer 0.2 to 0.9. Even a little movement away from the starting guess is inconclusive: a numerical derivative can amplify the last few bits left by the division.
 
-The generic explanation I got for the disagreement was that three-point methods are sensitive to noise while least squares smooths data. On perfect data this fit would still fail. The next revision dropped it.
+When I asked why the results disagreed, the answer did flag the equal spacing and the use of directions. It also suggested trying least squares on just the three Gibbs observations to bring the answers closer. That would leave exactly the same cancellation, even on perfect data. The next revision dropped the fit.
 
 ## A fit that really can forget the time
 
@@ -65,7 +72,15 @@ $$
 e=\frac{\sqrt{d^2+g^2}}c,\qquad a=\frac{1}{c(1-e^2)}.
 $$
 
-Shuffling the rows changes nothing. With the fitted plane and all ten radii, my new calculation gives $a$ about 28,378 km and $e$ about 0.2, matching the values used in my later orbit plot. Even the largest radial discrepancy is under a tenth of a metre. The last digits say more about the construction of this example than about orbit determination in practice.
+The highest point of that wave marks the *shortest* radius. I can read the direction of closest approach from its location, without knowing when the satellite passed through it.
+
+Start with **Directions** below. We still know where each observation belongs along the horizontal axis. We have no measurements for the vertical axis until we go back to the original lengths. Play the reconstruction to return them one at a time.
+
+<Recovery />
+
+Three distinct directions with their radii already pin down the wave in this noiseless example. To see what the other seven can do, select **Three** and give the first radius a 5% error. An ellipse still goes exactly through all three points. Shuffle the rows and a different pair of points keeps the bad reading company. The answer moves. Select **All ten** and shuffle again: the order no longer matters, though the bad measurement still does.
+
+With the fitted plane and all ten radii from the original exercise, my new calculation gives $a$ about 28,378 km and $e$ about 0.2, matching the values used in my later orbit plot. Even the largest radial discrepancy is under a tenth of a metre. The last digits say more about the construction of this example than about orbit determination in practice.
 
 <details>
 <summary>Choosing three out of ten, and what measurement noise would change</summary>
