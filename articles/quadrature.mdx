@@ -92,7 +92,9 @@ Even the intended rule does not integrate the entire mass matrix exactly. A prod
 
 **Second alteration: preserve mass and symmetry.** Give each end weight $w$ and the middle whatever is left out of two. Change $w$ from $1/3$ to $1/2$. The flat roof and the line still pass, but the area of the bowl becomes 1. With a single element only the midpoint temperature is free; its decay rate is $16w/((1-w)h^2)$. On the unit interval that moves the rate from 8 to 16. Does refining the mesh expose the change or wash it out?
 
-Try **Neither matrix** under doubling, then compare the three endpoint weights. Double the element count a few times. A fourth-order method divides the error by about sixteen each time you do that. How many of these rules would pass that test?
+Choose **Neither matrix** and keep 16 elements. Compare $1/3$ with $3/5$. The slow decay rates agree to several decimal places. Now drag the step counter from zero to eight. Both calculations start with the same small ripple on the arch. In one it nearly disappears. In the other it gets large enough to see from across the room.
+
+The plot takes actual forward Euler steps: evaluate $Ku$, divide each interior entry by its diagonal mass, then subtract that rate times $\Delta t$ from the old temperature. The table asks a separate question. Before taking any time steps, how well does the spatial mesh predict the slow decay rate? Double the element count. Fourth-order convergence should cut the error by about sixteen.
 
 <Spectrum />
 
@@ -111,6 +113,14 @@ Here are the absolute errors in the slowest decay rate from direct assembly. I c
 </tbody></table>
 
 The half-weight rule converges to the right value at about second order. Check only the sign of improvement and it passes. The more surprising case is $3/5$. It gets the second moment even more wrong, yet the error falls by a factor of about sixteen per refinement, just as it does for the intended rule.
+
+To see why even a wrong rule can converge, take one element with temperatures $L,C,R$ at the left end, centre and right end. Multiply out the stiffness matrix. Its contribution to the rate of loss of $\tfrac12 u^T M u$ is
+
+$$
+u_e^T K_e u_e = \frac{(R-L)^2 + 4w(L-2C+R)^2}{h}.
+$$
+
+The first term measures the slope across the element. **Only the bend depends on the endpoint weight.** Sample a smooth arch on successively shorter elements: the end difference is $O(h)$, the second difference is $O(h^2)$. Summed over $1/h$ elements, the part that depends on $w$ is only $O(h^2)$. The storage calculation has a similar safeguard: every undoubled rule here integrates constants and lines exactly, so its error on a smooth squared temperature is also $O(h^2)$ over the rod. This explains why the mistake becomes hard to see on smooth data. A ripple alternating between vertices and midpoints has no such small second difference.
 
 The extra weight at the ends changes both the stored heat and the flow of heat. For endpoint weight $w$ the leading error in the slowest rate contains the factor $(3w-1)(5w-3)$. It vanishes twice: once for the intended rule and again at $3/5$. The second rule still gives the wrong area for the bowl. A measure of how quickly the whole rod cools has failed to identify the local integration rule.
 
