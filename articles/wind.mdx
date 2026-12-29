@@ -1,0 +1,61 @@
+import DragWork from '../app/wind/DragWork'
+
+What caught my eye on a weather map was how much faster the wind was over the sea. Trees and buildings put up more resistance than open water in many conditions. I could see how that might explain the slower wind inland. What bothered me was the temperature. If the ground takes that much energy out of the wind, shouldn't the air just above it be hotter?
+
+## Give the air every joule
+
+Suppose a kilogram of air crosses the coast at 15 m/s and slows to 5 m/s. I picked those speeds to make the contrast large. The kilogram has lost eight ninths of its kinetic energy.
+
+$$
+\frac{15^2}{2}-\frac{5^2}{2}=112.5-12.5=100\ \mathrm{J/kg}.
+$$
+
+Spend all 100 joules warming that same kilogram at constant pressure. Dry air needs about 1,005 joules per kilogram per degree under ordinary surface conditions. That includes the work of expanding as it warms. So the temperature rise we can buy with the lost motion is **just under a tenth of a degree**.
+
+Even stopping the remaining wind altogether buys only another 0.012 degrees. For a whole degree from a single stop you'd need to start at about 45 m/s.
+
+There was a fairly expensive assumption in the first sentence of that calculation. I took two wind speeds and gave them to the same kilogram of air. Even if the map gives both speeds at exactly ten metres above the surface, the air that passes ten metres above the beach needn't pass ten metres above a field inland. Roughness changes the whole profile of speed with height. The two arrows might not even point along the coast-crossing route I've imagined.
+
+## What if the wind blows all afternoon?
+
+A steady wind can dissipate energy for hours **without slowing down at all**. A pressure difference can keep doing work on the air. Drag can remove energy from the mean motion at precisely the same rate.
+
+Think of a slab of air sliding over a square metre of ground. Give the slab a single speed $U$ and represent the opposing force per unit area by a drag stress $\tau$. In one second the slab travels $U$ metres, so the power removed per square metre is $\tau U$. With a dimensionless drag coefficient $C_D$ defined by the first equation,
+
+$$
+\tau=\rho C_D U^2,\qquad P=\rho C_D U^3.
+$$
+
+Here $\rho$ is air density. The speed in that product belongs to the moving slab. The ground itself doesn't travel those $U$ metres. In a real wind, shear feeds turbulent eddies, which can carry energy away before viscosity converts their motion into internal energy.
+
+Take $\rho=1.2$ kg/m³, $C_D=0.005$ and $U=5$ m/s as an example. The drag takes **0.75 watts** out of the wind above each square metre. In an hour that's 2,700 joules. If all of it dissipates locally and mixes through the bottom 100 metres, it warms 120 kilograms of air. The contribution to the temperature change is
+
+$$
+\frac{2700}{120\times1005}\ \mathrm{K}\approx 0.022\ \mathrm{K}.
+$$
+
+That's one hour's contribution from dissipation alone, at nearly constant pressure. An air parcel travelling at 5 m/s covers 18 km in that hour. A thermometer in a field doesn't get to keep the heat from every parcel that goes past it.
+
+## Which surface generates more heat?
+
+Try increasing the drag coefficient from 0.005. In the first experiment, supply whatever force it takes to keep the wind blowing at the reference speed. In the second, leave the driving force alone and let the wind settle to a new speed. Watch which rectangle grows.
+
+<DragWork />
+
+At fixed speed, doubling the drag doubles the power. That's easy to arrange on paper. It requires doubling the driving force as well.
+
+At fixed driving force per unit area $F$, the new steady wind has to satisfy $\rho C_D U^2=F$. Now
+
+$$
+U=\sqrt{\frac{F}{\rho C_D}},\qquad P=FU.
+$$
+
+Double the drag coefficient and the power **falls** to about 71% of its old value. The force does less work each second because the air doesn't go as far. Changing the mixing depth in the drawing leaves both areas alone: it changes only the mass sharing the heat. These are controlled comparisons, not two forecasts for a real coastline.
+
+## What the thermometer gets
+
+The direct contribution of local dissipation can be written down even when the slab picture fails. If viscosity dissipates $\varepsilon$ watts per kilogram of air, the corresponding dry-air heating rate at constant pressure is $\varepsilon/c_p$, where $c_p$ is the specific heat used above. A wind map gives me neither $\varepsilon$ nor the depth through which to average it.
+
+For scale, go back to the 0.75 W/m² example. If the air gives up just 1 W/m² of sensible heat to cooler ground, those two terms together **cool** the layer at about 0.0075 K per hour. The dissipation still warms it relative to what it would have been without that source. And if the air overhead is warmer, turbulence can bring some of that warmth down without having to generate it from the wind's kinetic energy.
+
+I'd therefore want more than matched wind and temperature readings on either side of the shore. I'd want the upwind temperature profile, the time the air spent over land, the surface heat flux and an estimate of turbulent dissipation through the layer. Otherwise even a warmer thermometer inland wouldn't tell me how much of the wind's energy had turned into heat there.

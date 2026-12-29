@@ -182,6 +182,10 @@ export const notes = [
     summary: "Six forecasts arrive one at a time. Checking them against the finished file gives the same number of warnings, but sends a different question to the supplier.", related: "replay",
   },
   {
+    slug: "wind", group: "field", field: "Atmospheric physics", title: "Where does the wind’s energy go over land?",
+    summary: "If rough ground slows the wind, shouldn’t it warm the air? The answer depends on how much air shares the heat and what keeps the wind blowing.", related: "atmosphere",
+  },
+  {
     slug: "bessel", field: "Numerical integration", title: "Two trapezoidal rules and a backwards sum",
     summary: "Reconstructing two MATLAB integration errors. The comparison turns on how frequently a circle is sampled and the order in which the program visits its points.", related: "quadrature",
   },
