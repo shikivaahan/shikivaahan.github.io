@@ -72,7 +72,8 @@ export default function Rounding() {
       <label className="py-2"><input type="radio" name="reference" checked={stored} onChange={() => setStored(true)} /> Stored x</label>
     </fieldset>
     <div className="text-center">Stored x = −{String(-data.numerator)} / {small ? '16' : '2⁵⁴'}</div>
-    <svg viewBox="0 0 300 327" className="mx-auto w-full max-w-[23rem]" fontSize="13" fill="currentColor" aria-hidden="true">
+    <div className="mx-auto max-w-[23rem]">
+    <svg viewBox="0 0 300 327" className="w-full" fontSize="13" fill="currentColor" aria-hidden="true">
       <polyline points={[...waypoints.slice(0, i + 1), [mx, my]].map(point => point.join(',')).join(' ')}
         stroke={blue} strokeWidth="2" fill="none" strokeDasharray="4 3" />
       {rows.map(([label, left, right], j) => <g key={j} transform={`translate(0 ${36 + j * 85})`}>
@@ -86,6 +87,7 @@ export default function Rounding() {
       <circle cx={target} cy="291" r="10" fill="none" stroke={copper} strokeWidth="2.5" />
       <circle cx={mx} cy={my} r="6" fill={blue} stroke="white" strokeWidth="1.5" />
     </svg>
+    </div>
     <div aria-live={clock.playing ? 'off' : 'polite'}>
       <div className="min-h-[3em]">{note[i]}</div>
       <div className="flex flex-wrap justify-between gap-x-3 font-semibold">
