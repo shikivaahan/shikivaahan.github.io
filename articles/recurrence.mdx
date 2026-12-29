@@ -1,4 +1,5 @@
 import Routes from '../app/recurrence/ErrorRoutes'
+import Growth from '../app/recurrence/Growth'
 
 At $x=3/4$, the Legendre polynomial of degree 64 has magnitude less than one. Here are three numbers from an experiment with the routine that evaluates it:
 
@@ -7,6 +8,8 @@ Absolute error in the compiled calculation   8.26330 × 10⁻¹⁸
 First estimate of the error allowed        637.194
 Second estimate                             5.59820 × 10⁻¹⁵
 ```
+
+Suppose the next routine can tolerate an error of $10^{-12}$. The measurement tells me this run would have been fine. But I want an allowance I can pass to the caller *before* running the code. The first estimate doesn't even guarantee the first digit. The second would leave most of the caller's budget intact.
 
 The two estimates use the same rounding rules. Neither gets to see the computed answer. The expensive one remembers where each error came from; the cheap one forgets almost immediately.
 
@@ -23,7 +26,7 @@ $$
 
 I'm interested in the [implementation in Nektar++](https://doc.nektar.info/doxygen/5.0.0/_polylib_8cpp_source.html#l01077). It handles a larger family, the Jacobi polynomials. Setting both parameters to zero gives this case. The program divides to obtain the coefficients before multiplying by the points and previous values. Over the reals you could just as well divide the whole expression at the end. In a computer that would be a different experiment.
 
-Let a single error $h$ slip into $P_2$. For the next two steps assume perfect arithmetic. At degree three the resulting error is $A_3h$. At degree four it is
+Let's deliberately put a single error $h$ into $P_2$. In fact the program gets $P_2(3/4)=11/32$ exactly. I'm putting the error here so we can follow it with small fractions. For the next two steps assume perfect arithmetic. At degree three the resulting error is $A_3h$. At degree four it is
 
 $$
 A_4 A_3h-d_4h.
@@ -34,6 +37,8 @@ The first copy travelled through degree three. The second sat in the other slot 
 No assumption about random rounding is involved. Whatever sign $h$ has, the two copies have to agree on it.
 
 <Routes />
+
+Change $x$ from $3/4$ to $-3/4$. The error in the middle changes sign. At the end nothing changes: the long route multiplied by $x$ **twice**. At $x=0$ it disappears altogether and the two estimates of the magnitude coincide.
 
 ## Let every step make a mistake
 
@@ -67,7 +72,17 @@ $$
 
 The error is exactly $\sum_{j=2}^k G_{k,j}h_j$. Only now take absolute values, giving $E_k=\sum_{j=2}^k |G_{k,j}|H_j$. This still lets *different* defects conspire against us. It just won't let one defect disagree with itself. The price is a growing row of coefficients to carry along and quadratic work to reach degree $n$.
 
-Here's a second point from the same experiment, $1-2^{-53}$, the last double below one. All entries are absolute, rounded for display.
+## Where the first error goes
+
+At $3/4$ the stored polynomial values are exact all the way through degree eight. The divisions needn't be exact for that to happen. At degree nine the program first misses: the stored result is too small by $2^{-54}$. That's one gap between adjacent floating-point numbers at this magnitude.
+
+Select **Only h₉** below. Keep that one error and turn off all subsequent rounding. The two paths now meet at degree eleven, then their sum branches out again. By degree 64, the immediate bound for this *single* disturbance is about $0.61$. Its actual contribution has magnitude only $1.11\times 10^{-17}$.
+
+<Growth />
+
+Return to **x = 3/4** to let every step round. At degree 55 the immediate bound crosses one, the largest magnitude the exact polynomial can have anywhere on the interval. By degree 64 it reaches 637. The signed estimate still exceeds the measured error by a factor of about 677. It has no way of knowing, for example, that those first seven steps would leave the stored values exactly right.
+
+The second point, $1-2^{-53}$, is the last double below one. Here are the corresponding results from the compiled experiment. All entries are absolute, rounded for display.
 
 ```text
 degree    measured      immediate       signed

@@ -1,0 +1,84 @@
+figure.sheet[data-animation] {
+  --copper: #9b4018;
+  font-variant-numeric: tabular-nums;
+}
+.controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem;
+}
+.controls label { display: grid; gap: .3rem; }
+.graph, .plot {
+  display: block;
+  width: 100%;
+  max-width: 29rem;
+  margin: 1.45rem auto 1rem;
+  font-size: 14px;
+}
+.plot { max-width: 34rem; font-size: 13px; }
+.transport {
+  display: grid;
+  grid-template-columns: 6.2rem minmax(0, 1fr) 5.2rem;
+  align-items: center;
+  gap: .65rem;
+}
+.transport span { text-align: right; }
+.transport button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+  background: var(--blue);
+  color: white;
+  border-radius: .25rem;
+  font-weight: 550;
+}
+.results, .readout {
+  display: grid;
+  gap: .25rem;
+  margin: 1rem auto 0;
+}
+.results { text-align: center; }
+.results strong { font-size: 1.08em; }
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-evenly;
+  border-bottom: 1px solid var(--line);
+}
+.choices button { padding: .4rem .5rem; color: var(--blue); }
+.choices button[aria-pressed=true] {
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: inset 0 -2px var(--blue);
+}
+.readout {
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  max-width: 26rem;
+}
+.readout strong { text-align: right; white-space: nowrap; }
+.readout span { display: flex; align-items: center; gap: .5em; }
+.early, .early + strong { color: var(--copper); }
+.late, .late + strong { color: var(--blue); }
+.early::before, .late::before, .actual::before {
+  content: "";
+  width: 1.4em;
+  flex-shrink: 0;
+  border-top: 3px solid;
+}
+.early::before { border-top-style: dashed; }
+.actual::before { border-top-style: dotted; }
+@media (hover: hover) {
+  .transport button:hover { background: #17398d; }
+  .choices button:hover { text-decoration: underline; text-underline-offset: .25em; }
+}
+@media (max-width: 380px) {
+  .choices button { padding-inline: .2rem; }
+  .controls, .transport { gap: .4rem; }
+  .readout span { gap: .25em; }
+  .readout { font-size: .82rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .traveller { display: none; }
+}
