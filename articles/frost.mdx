@@ -1,0 +1,41 @@
+import Calendar from '../app/frost/Calendar'
+
+On 14 May 2020 the minimum temperature at De Bilt in the Netherlands was −1.0 °C. On the 15th it was −1.2 °C. If I wanted to make a case for the Ice Saints, a spell of cold weather supposed to arrive on particular days in May, I could hardly ask for a better pair of readings.
+
+Except that I could have made much the same case for 2 and 3 May by choosing 1967.
+
+## Which days get to count?
+
+I wanted to know whether the named days carry an **extra** risk of frost. Comparing them with the rest of May gives the later, usually warmer part of the month more say than the earlier part. So I put five days on either side of the dates in question.
+
+For this calculation I chose 11–15 May. The [Dutch weather service, KNMI](https://www.knmi.nl/over-het-knmi/nieuws/knmi-klimaatbericht-ijsheiligen-latest-frost-in-the-netherlands-climate-change), gives 11–14 May for the Dutch tradition. I'll check that shorter version too. The longer one keeps both days of that 2020 frost.
+
+Take one May at a time. Mark each of the three stretches if the daily air minimum fell **strictly below 0 °C** at least once. Two consecutive freezing days in the same stretch earn one mark between them. A cold spell crossing a boundary can mark both sides.
+
+Now imagine the chance of a mark falls steadily by one percentage point a day as we move the start date forward. The first stretch would have five points more risk than the middle, the last five points less. Their average gives exactly the risk in the middle. Subtracting that average removes any straight-line seasonal change. It won't remove a bend in the curve, and a long cold spell can make all three stretches look alike.
+
+## Give the calendar a head start
+
+I fixed the station, periods, five-day comparison and search rule before inspecting the station readings. The search is deliberately unfair. Give the first forty years every chance to suggest a better date. Try to get as many years with frost in the middle as possible **relative to the two sides**. Then keep your dates and open the next forty years.
+
+<Calendar />
+
+The best result in 1941–1980 comes from moving the Ice Saints exactly one stretch later. On **16–20 May**, four years had frost. On either side the counts were three and zero. That's an excess of 2½ years out of 40, or 6.25 percentage points.
+
+Look at the 1973 row. It has a dot on the 15th and another on the 16th. Sliding the band forward by just one day, from a start on the 16th to the 17th, leaves both dots behind. Two other years also had frost on the 16th. The middle count falls from four to one.
+
+There were 17 possible starts, from 6 to 22 May, all with room for both neighbours. They overlap heavily. Picking the biggest excess rewards chance alignments like those three dots, even though the search never looks outside May. The rule was to take the earliest start in a tie and make **no further adjustment** for the later years. In 1981–2020 the winning dates recorded no frost at all. The one year with frost in the preceding stretch was 2020.
+
+## Back to the named days
+
+For 11–15 May the first forty years give counts of **4, 3, 4**. The next forty give **4, 1, 0**. In each period the middle comes out one year short of the average of its neighbours. That's −2.5 percentage points both times.
+
+One year is a small difference here. To get a sense of scale, score each May separately: one point for frost in the middle, minus half a point for each marked side. The sample standard deviation of those scores divided by the square root of 40 gives a standard error of about 4.0 percentage points in the first period and 3.6 in the second. This treats years as independent, keeps days within a year together and is only a rough guide with so few events. I wouldn't conclude that the dates offer protection.
+
+For the four-day Dutch version, comparing 7–10, 11–14 and 15–18 May gives **4, 2, 3** and **3, 1, 1**. Still no excess. That's a supplementary check, not another independent experiment.
+
+Perhaps a cold spell needn't freeze anything. Going back to five days, I averaged the daily minima instead of counting frosts. Relative to its neighbours, 11–15 May was **0.51 °C warmer** in the early period and **0.05 °C cooler** in the later one. There's little here to recommend those dates as a recurring dip either.
+
+This is an exploratory comparison at one station. The later years were kept out of the date search, not collected prospectively. A different place could give a different answer. Even here the air minimum doesn't tell us the temperature of a leaf. A gardener deciding whether to put plants out on 15 May might reasonably ask how often it freezes *at any time after that date*. The frost on 28 May 1961 belongs in that calculation. It gets no vote at all in my comparison of 6–20 May.
+
+**Record.** I used the Royal Netherlands Meteorological Institute's [daily series](https://www.knmi.nl/nederland-nu/klimatologie/daggegevens) for [De Bilt, station 260 (ZIP)](https://cdn.knmi.nl/knmi/map/page/klimatologie/gegevens/daggegevens/etmgeg_260.zip). The field is TN, in tenths of a degree Celsius, on the dates as published. All 2,480 May values for 1941–2020 were present. KNMI describes the De Bilt temperature series as adjusted for changes in measurement conditions and notes that gaps can be filled. These are published daily values, not a claim of uninterrupted raw measurements. The two periods test a choice of dates; I haven't used their difference to estimate a climate trend.

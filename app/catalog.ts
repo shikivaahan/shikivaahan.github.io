@@ -138,6 +138,11 @@ export const notes = [
     summary: "A spacecraft loses speed over a day. Divide the day into enough steps and the calculated loss vanishes.", related: "horizon",
   },
   {
+    slug: "frost", field: "Weather records", title: "Do the Ice Saints bring frost?",
+    group: "field",
+    summary: "Two freezing days in May fit the calendar perfectly. Slide the dates across eighty years of Dutch weather records and see what else fits.", related: "seasons",
+  },
+  {
     slug: "stability", field: "Control theory", title: "A clearance calculation for a stable system",
     summary: "One bound allows a disturbance of 1% of the clearance. The exact answer is closer to 3%. An accounting of the missing margin.", related: "springs",
   },
