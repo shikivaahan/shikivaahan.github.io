@@ -1,4 +1,5 @@
 import Clocks from '../app/parallel/Clocks'
+import Execution from '../app/parallel/Execution'
 
 The files were coming out in the wrong order.
 
@@ -75,8 +76,22 @@ I didn't turn the C++ library into a system for shipping arbitrary spacecraft mo
 
 For gravity alone, threads won. And eight copies of a program have to find room for eight sets of data. I didn't measure how that memory cost grows on a larger machine or whether keeping workers alive between batches would pay for itself. For a single short job the default is still one worker, on the calling thread.
 
+## How much waiting would make the threads lose?
+
+Here's a trap in my explanation. Give four threads a single lock and let three of them spend most of their time waiting. As long as the fourth keeps doing useful work at the usual rate, how can the batch take *longer* than the serial loop?
+
+Try eight little flights. Each needs two visits to the Sun routine. Before each visit the worker does one unit of arithmetic on its own, then needs one unit inside SPICE. The threads take the next unclaimed flight. The four processes get two consecutive flights apiece. Watch who starts flight 2.
+
+<Execution />
+
+With equal flights and no transfer delay, the threads finish in **17 units**. After one unit of preparation the lock stays busy for sixteen calls. While one thread is inside, another can prepare its next request. The waiting is real, but the serial loop takes **32 units**.
+
+Now charge one unit to pass the lock to a waiting thread. During that transfer nobody can use the library. There are fifteen such transfers, just enough to wipe out the advantage. Charge two and the threads lose. This is one way to make the arithmetic work, **not a measurement of the cost of passing this mutex**. The example admits requests in arrival order, breaking ties from the top row down. A real mutex needn't do that. I've left out startup, output and any change in the speed of the arithmetic itself.
+
+Set the delay back to zero and lengthen flights 1 and 2. Each now needs five visits and the other six need one apiece. That's still sixteen visits. Look at the first process: both long jobs belong to it. The other processes finish in four units and can't help it with flight 2. That's a cost of dividing the list in advance, quite apart from the cost of sharing a library.
+
 <details>
-<summary>What the clocks include and how to repeat the comparison</summary>
+<summary>What the measured times include and how to repeat the C++ comparison</summary>
 
 The [end-to-end protocol and commands](https://github.com/shikivaahan/leo-dynamics/blob/e070382f1560df6fbdb1842bf7ae80dc626f42f9/docs/multithreading/MT002.md) use one Ryzen 7 5800H laptop under WSL2 with eight physical cores available. Each entry is the median of three timed batches after one warm-up. The serial reference is an explicit loop. All routes include executable startup and output, even for gravity alone. The outer Python interpreter's startup is excluded throughout. Don't compare these speed ratios to the separate solver-only experiment.
 
