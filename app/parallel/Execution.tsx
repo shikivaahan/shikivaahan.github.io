@@ -56,7 +56,8 @@ export default function Execution() {
   const [serial, threads, processes] = runs;
   const span = Math.max(serial.elapsed, threads.elapsed, processes.elapsed);
   const { play, pause, playing, seek, progress } = usePlayback(figure, span * 0.42, { poster: 6 / 32 });
-  const time = progress * span;
+  const elapsed = progress * span;
+  const time = Math.abs(elapsed - Math.round(elapsed)) < 1e-10 ? Math.round(elapsed) : elapsed;
   const unit = Math.floor(time);
   const delta = threads.elapsed - serial.elapsed;
   return <figure ref={figure} data-animation="batch-execution" className={styles.figure}>
