@@ -85,6 +85,10 @@ export const notes = [
     summary: "Subtract a mean from every entry. The shape is right, the grand total is zero and every diagonal entry is correct. Try looking one place to the right.", related: "quadrature",
   },
   {
+    slug: "committee", group: "mathematics", field: "Combinatorics", title: "The committee I counted eighteen times",
+    summary: "Pick one student from each class, then fill the remaining seats. Every class gets represented, but some committees are easier to pick than others.", related: "joins",
+  },
+  {
     slug: "flight", field: "Flight testing", title: "The contour map I threw away",
     summary: "I had six simulator climbs and gaps in a performance map. The most useful extra flight would have put a new line right on top of an old one.", related: "gauge",
   },

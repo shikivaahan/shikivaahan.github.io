@@ -1,0 +1,64 @@
+.figure {
+  text-align: center;
+}
+
+.figure select {
+  margin-left: .5rem;
+}
+
+.roster {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  margin: 1.5rem auto;
+  max-width: 31rem;
+  gap: .2rem;
+}
+
+.roster span {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 1px solid var(--muted);
+  border-radius: 50%;
+  font-size: clamp(.8rem, 3vw, 1.15rem);
+}
+
+.roster [data-badge="true"] {
+  background: var(--blue);
+  color: white;
+  border: 3px double white;
+  font-weight: 700;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: .25rem;
+  margin: 1rem auto;
+  max-width: 38rem;
+}
+
+.choices button {
+  font-size: clamp(.8125rem, 3.5vw, 1rem);
+  word-spacing: .2em;
+  border: 1px solid var(--line);
+  background: white;
+}
+
+.choices button:hover {
+  border-color: var(--blue);
+}
+
+.choices button[aria-pressed="true"] {
+  color: white;
+  background: var(--blue);
+  font-weight: 700;
+}
+
+.figure figcaption {
+  margin-inline: auto;
+}
+
+@media (min-width: 680px) {
+  .choices { grid-template-columns: repeat(6, 1fr); }
+}

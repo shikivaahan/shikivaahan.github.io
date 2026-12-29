@@ -1,0 +1,25 @@
+import Badges from '../app/committee/Badges'
+
+I wanted eight students on a committee. Class A had three students, B had four and C had five. Every class had to have a seat. My suggestion was to pick one student from each class first, then fill the other five seats from the nine students left.
+
+$$
+3\times4\times5\times\binom{9}{5}=7{,}560.
+$$
+
+Even if I drop the rule about classes, there are only $\binom{12}{8}=495$ committees. Yet every choice I made was legal.
+
+## Put a badge on the first three
+
+Take a finished committee with three students from A, three from B and two from C. Give a badge to each student who came in through the first round. If I swap the badge on A1 for one on A2, A1 now comes in through the last five places instead. Both students still get a seat.
+
+<Badges />
+
+With the eight names fixed, any of the three A students could have worn the badge, independently of the three choices in B and the two in C. Once I've placed the badges, the other five names are forced. So this committee occurs $3\times3\times2=18$ times in my count.
+
+Try the split $1,2,5$. The single student from A *must* have come in first for that class. This committee occurs only $1\times2\times5=10$ times. Dividing by eighteen would give it just $10/18$ of a vote in the total.
+
+## Count the four left out
+
+To miss A, the four left out must be all three A students and any one of the other nine. To miss B, they must be exactly the four B students. There isn't room to leave out C, or to miss two classes at once. That leaves **495 − 9 − 1 = 485** committees.
+
+My original calculation does answer a slightly different question. If each class needs a named spokesperson on the committee, all 7,560 choices count. And if I draw the spokespeople uniformly and then draw five more students uniformly, taking off the badges afterwards won't make the draw fair. A particular committee with the first split is $18/10$ times as likely as a particular one with the second.
