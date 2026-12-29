@@ -153,6 +153,11 @@ export const notes = [
     summary: "An explanation took 196 tokens. My shorthand took 6,078. Looking back at the cost of SparseIR and two wrong answers its checker accepted.", related: "labels",
   },
   {
+    slug: "encoder", field: "Instrumentation", title: "How many pulses measure 40,000 RPM?",
+    group: "physics",
+    summary: "A shaft turns twice in the time it takes to ask for three speed readings. Count the pulses or time the gap between them?", related: "gauge",
+  },
+  {
     slug: "joins", field: "Data engineering", title: "An outer join in pieces",
     group: "records",
     summary: "Three ways to split two large tables give three wrong answers. The deciding question is when you can call a row unmatched.", related: "replay",

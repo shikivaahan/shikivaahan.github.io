@@ -1,0 +1,49 @@
+import Gate from '../app/encoder/Gate'
+
+At 40,000 RPM a shaft takes a millisecond and a half to go round. The brief asked for a speed reading every millisecond, accurate to within 100 RPM. Put one mark on the shaft and some reports will fall due without the mark having passed the sensor since the last report.
+
+By the time I was comparing sensors I'd added another requirement: a minimum of **6,700 pulses per revolution**. That's a long way from one mark. Where did it come from?
+
+An AI answer I'd asked for divided 40,000 by 100, multiplied by the reporting rate and divided by 60. That gave 6,667, which I'd rounded up. Try doing the same calculation in revolutions per second. The two speeds still divide out to 400, and we're left with a rate. We wanted a number of marks on a wheel.
+
+## Count for a millisecond
+
+Here's a fresh calculation. Imagine a counter that registers one rising edge per mark, with $P$ equally spaced marks and no missed pulses. Open a gate for $T$ seconds. If the counter advances by $N$, it credits the shaft with $N/P$ turns. The speed estimate and the change due to one extra edge are
+
+$$
+\hat r = \frac{60N}{PT}, \qquad \Delta r = \frac{60}{PT} \quad \text{RPM}.
+$$
+
+The factor of 60 converts turns per second to turns per minute. The 40,000 hasn't come into it. A count costs the same number of RPM whether it's the first or the four thousandth.
+
+At 1 ms, **600 edges per turn** give a step of 100 RPM. With an ideal gate the count can differ from the actual number of mark spacings travelled by less than one. You can see why with eight marks. In a millisecond the shaft covers $5\frac13$ spacings. Depending on where the first mark starts, either five or six go past. You can't count on getting the nearer integer.
+
+Try shifting the edges below. Then switch from eight to 6,700 and watch what happens to the second instrument, which times the gap between marks instead.
+
+<Gate />
+
+## Give the clock something to count
+
+At eight marks per turn, successive edges are 187.5 microseconds apart. Suppose a timer stamps each edge with the number of whole ticks since it started. Give it an ideal 10 MHz clock, chosen here for illustration. Subtract two successive stamps and you get exactly 1,875 ticks at this particular speed. A tick more or less would change the reading by about 21 RPM.
+
+At 6,700 marks the input rate rises to $6{,}700 \times 40{,}000 / 60$, about **4.47 million edges a second**. Now the timer gets barely two ticks between stamps. Depending on where the clock ticks fall, the difference will be two or three. Those translate to about 44,776 and 29,851 RPM. The shaft hasn't changed speed at all.
+
+Keep the 6,700 marks and time 400 gaps. The first and last stamps now enclose nearly 90 microseconds. For $m$ gaps in $K$ ticks of a clock running at $f$ ticks per second, the calculation is
+
+$$
+\hat r = \frac{60mf}{PK}.
+$$
+
+The uncertainty from chopping off fractions of a tick is still less than one tick in the difference. Now it's one tick in nearly 900. Both possible readings fall within 100 RPM of the target in this model.
+
+## How old is the answer?
+
+One mark would give a splendid 15,000 ticks per turn. It would still leave some reports with no new observation. In the other direction, counting 60 marks per turn for 10 ms gives the same 100 RPM step as counting 600 for 1 ms. You can read that longer count every millisecond by keeping the last ten increments. Neighbouring reports then share nine tenths of their history.
+
+Suppose the shaft gains 30 RPM each millisecond at a steady rate. Even a perfect average over the last 10 ms is 150 RPM below the speed at the instant of reporting. That alone exhausts the tolerance. A period measurement also averages over its own span, and the last edge may already be old when the report goes out.
+
+So 600 is a useful starting point for a millisecond counter, not a purchase specification. It spends essentially the entire error allowance on counting. A real design needs room for clock error, uneven mark spacing and variation in when a passing mark trips the sensor. It also needs a limit on how quickly the shaft can change speed, or an agreement about which average the report should describe.
+
+I was particularly interested in a magnetic switch because dirt could obscure an optical mark. Its digital output tells the counter when the magnetic field crosses a threshold. The target has to bring the field past that threshold and back through the release threshold before the switch can do it again. The switch alone has no pulses-per-revolution figure.
+
+Before choosing one I'd want to see the waveform from the proposed target at speed, across the expected range of clearances and contamination. At 6,700 pulses per turn there's only about 224 nanoseconds for a whole pulse cycle. Both levels have to last long enough for the receiving circuit to recognise them. Sending a thousand numbers a second to a display is the easy part of that particular design.
