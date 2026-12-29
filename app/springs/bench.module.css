@@ -1,25 +1,150 @@
-.row, .key, .row label {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: .4rem .75rem;
+figure.bench[data-animation] {
+  --copper: #a33f12;
+  padding-block: 0;
+  background: transparent;
+  border: 0;
+  font-variant-numeric: tabular-nums;
 }
-.row { justify-content: space-between; }
-.rig { margin-top: 1.25rem; }
-.rig svg { width: 100%; margin: .35rem 0; }
-.balance { display: flex; height: .65rem; margin-top: .35rem; }
-.key { margin: .6rem 0 1.35rem; font-size: .875rem; }
+.row, .key, .options, .steps, .scrub {
+  display: flex;
+  align-items: center;
+}
+.row, .key {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .25rem .5rem;
+}
+.bench button {
+  color: var(--blue);
+  font-weight: 560;
+  padding: .35rem .6rem;
+  min-height: 2.8rem;
+}
+.bench button:disabled { color: #687389; }
+.bench button[aria-pressed="true"] {
+  color: var(--ink);
+  box-shadow: inset 0 -2px var(--blue);
+}
+.options, .steps { border-bottom: 1px solid var(--line); }
+.bench .play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  min-width: 7.25rem;
+  background: var(--blue);
+  color: white;
+  border-radius: .25rem;
+}
+@media (hover: hover) {
+  .bench button:not(:disabled):hover { background: var(--wash); }
+  .bench button.play:hover { background: #17398d; }
+}
+.bench button:active:not(:disabled) { box-shadow: inset 0 0 0 2px currentColor; }
+.rig {
+  display: block;
+  width: 100%;
+  margin: 1.55rem 0 .7rem;
+}
+.scrub { gap: 1rem; }
+.scrub span { min-width: 5.6em; text-align: right; }
+.tape {
+  display: grid;
+  grid-template-columns: repeat(5,1fr);
+  margin-block: 1.3rem 1rem;
+  border-block: 1px solid var(--line);
+}
+.tape button {
+  padding-inline: .18rem;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.tape button[aria-current] {
+  color: var(--ink);
+  background: var(--wash);
+  box-shadow: inset 0 -3px var(--blue);
+}
+.explain {
+  font: 1.22rem/1.4 var(--serif);
+  font-variant-numeric: tabular-nums;
+  min-height: 2.8em;
+  text-wrap: pretty;
+}
+.explain + .rig { margin-top: 0; }
+.memory {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 8%;
+  margin: 1rem 0 .25rem;
+  color: var(--muted);
+}
+.active, .active strong { color: var(--blue); }
+.track { margin: .35rem 0; background: #e5ebf2; }
+.track > div {
+  height: .38rem;
+  background: currentColor;
+  transform-origin: left;
+}
+.steps {
+  gap: .35rem;
+  margin: .45rem 0 1rem;
+}
+.steps span { margin-right: auto; }
+.steps button { min-width: 3.5rem; }
+.system { margin: .9rem 0; }
+.system .rig { margin: .3rem 0 .55rem; }
+.bar { display: flex; height: .75rem; margin-bottom: .25rem; }
+.bar span:first-child, .key span:first-child::before { background: var(--blue); }
+.bar span:nth-child(2), .key span:nth-child(2)::before { background: #8493a7; }
+.bar span:last-child, .key span:last-child::before { background: var(--copper); }
+.key {
+  justify-content: center;
+  gap: .3rem 1rem;
+  margin: 0 0 1rem;
+  color: var(--muted);
+  font-size: .875rem;
+}
 .key span::before {
   content: '';
   display: inline-block;
-  width: .7rem;
-  height: .7rem;
+  width: .75rem;
+  height: .75rem;
   margin-right: .35rem;
-  background: var(--blue);
 }
-.key span:nth-child(2)::before { background: var(--muted); }
-.key span:last-child::before { background: #a24421; }
-.reads { line-height: 1.65; }
-.bench details { margin: .75rem 0 0; }
+.trace {
+  position: relative;
+  margin: .35rem 0;
+  color: var(--muted);
+  font-size: .85rem;
+}
+.trace svg { display: block; width: 100%; height: clamp(5rem, 15vw, 7rem); }
+.trace:focus-within { outline: 3px solid var(--blue); outline-offset: 3px; }
+.bench .trace input[type="range"] {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  cursor: ew-resize;
+  opacity: 0;
+  touch-action: pan-y;
+}
+.bench details { margin: .5rem 0; }
 .bench details[open] { padding-bottom: .75rem; }
 .bench details table { width: 100%; display: table; }
+@media (max-width: 38rem) {
+  .bench button { padding-inline: .4rem; }
+  .bench .play { min-width: 6.25rem; gap: .3rem; }
+  .steps { justify-content: space-between; gap: 0; }
+  .steps span { margin-right: 0; }
+  .steps button { min-width: 2.65rem; padding-inline: .2rem; }
+  .memory { gap: 5%; }
+  .explain { font-size: 1.1rem; min-height: 4.2em; }
+  .rig { margin-block: 1.5rem .85rem; }
+  .tape button { padding-inline: .1rem; white-space: pre-line; }
+  .key { font-size: .8rem; gap: .3rem .65rem; }
+}
+@media (max-width: 22rem) {
+  .bench button { font-size: .8rem; padding-inline: .2rem; }
+  .bench .play { min-width: 5.4rem; }
+  .steps button { min-width: 2.35rem; }
+  .memory { font-size: .8rem; }
+}

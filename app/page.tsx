@@ -18,19 +18,22 @@ export default function Home() {
         <Link className="cover" href="/eclipse/" prefetch={false}>
           <div>
             <h2>{note("eclipse").title}</h2>
-            <p>With the sail tilted the right way, losing a third of a lap’s sunlight can help it climb. Follow one orbit to see which part of the push goes missing.</p>
-            <span>Explore the orbit</span>
+            <p>Follow a mirror around Earth. The light always pushes the same way. The spacecraft doesn’t always go with it.</p>
+            <span>Watch the work add up</span>
           </div>
           <StudyPlate subject="space" />
         </Link>
         <div className="selections">
-          {([["springs", "numerics"], ["trust", "verification"], ["seasons", "seasons"]] as const).map(([slug, subject]) => {
-            const { title, summary } = note(slug);
+          {([
+            ["springs", "numerics", "Give both masses the same kick. Then watch a computer move them one at a time. Which spring gives the mistake away?"],
+            ["seasons", "seasons", "Follow a field from sunrise to sunset. Can a day with weaker sunlight at noon collect more energy by nightfall?"],
+          ] as const).map(([slug, subject, invitation]) => {
+            const { title } = note(slug);
             return (
               <a key={slug} href={articlePath(slug)}>
                 <StudyPlate subject={subject} />
                 <h2>{title}</h2>
-                <p>{summary}</p>
+                <p>{invitation}</p>
               </a>
             );
           })}

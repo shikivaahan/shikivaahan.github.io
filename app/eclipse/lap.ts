@@ -13,6 +13,26 @@ function acceleration(tilt: number) {
   return 2 * (1361 / 299792458) * 10 * Math.cos(tilt * rad) ** 2;
 }
 
+// A one-newton push to the left, on a prescribed 2 m by 1 m track.
+// The distance around it can increase while the work decreases.
+export function track(distance: number) {
+  const left = Math.min(distance, 2) - Math.max(0, Math.min(distance - 3, 2));
+  const down = Math.max(0, Math.min(distance - 2, 1)) - Math.max(0, distance - 5);
+  return { left, down, work: left, rate: distance < 2 ? 1 : distance >= 3 && distance < 5 ? -1 : 0 };
+}
+
+// Resolve the work that *would* have been done from entry to a point
+// inside the eclipse. Left and down are positive distances in the sketch.
+export function missing(tilt: number, fraction: number) {
+  const angle = (entry + fraction * (exit - entry)) * rad;
+  const left = radius * (Math.cos(entry * rad) - Math.cos(angle));
+  const down = radius * (Math.sin(entry * rad) - Math.sin(angle));
+  const push = acceleration(tilt);
+  const horizontal = push * Math.cos(tilt * rad) * left;
+  const vertical = -push * Math.sin(tilt * rad) * down;
+  return { left, down, horizontal, vertical, total: horizontal + vertical };
+}
+
 export function lap(tilt: number, shadow: boolean) {
   const push = acceleration(tilt);
   // Project displacement from noon onto the constant force. Subtract only
@@ -30,10 +50,18 @@ export function lap(tilt: number, shadow: boolean) {
     const unlit = shadow ? Math.max(0, Math.min(phase, exit) - entry) : 0;
     const litSeconds = (phase - unlit) * secondsPerDegree;
     const projection = Math.sin((phase + tilt) * rad);
+    const total = work(phase);
+    let gained = 0;
+    for (const arc of arcs) {
+      if (phase <= arc.start) break;
+      if (arc.change > 0) {
+        gained += phase >= arc.end ? arc.change : total - work(arc.start);
+      }
+    }
     return {
       dark, litSeconds, projection,
       power: dark ? 0 : push * speed * projection,
-      work: work(phase), impulse: push * litSeconds,
+      work: total, gained, lost: total - gained, impulse: push * litSeconds,
     };
   }
   // Split at the exact contacts and zeros of power, not at plot samples.

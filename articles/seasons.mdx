@@ -1,22 +1,46 @@
-import { Daylight, Merger, Memory } from '../app/seasons/Sun'
+import { Daylight, Comparison, Year, Merger, Memory } from '../app/seasons/Sun'
 
-At 20° north the Sun passes directly overhead twice a year. On neither day does a horizontal field receive its largest daily dose of sunlight, even on a perfectly clear planet with no atmosphere.
+Suppose you own a field at 20° north. Twice a year, at noon, you can stand in the middle of it and hide your shadow under your feet. Are those the two days when the field receives the most sunlight?
 
-If the angle at which light hits the ground determines the season, the best angle ought to be straight down. Give Earth a circular orbit and the two overhead passages at the equator are half a year apart. Further north they draw together, meeting at the Tropic of Cancer. That's the latitude I was given when I asked where two summers become one.
+It's a tempting guess. At the equator the two shadowless noons are half a year apart. Go north and they draw together, meeting at the Tropic of Cancer. That's the latitude I was given when I asked where two summers become one.
 
-It answers one version of the question. A watt per square metre at noon is a rate. A day's worth of sunlight is an amount of energy. A thermometer reports neither.
+But I'd asked about a whole day and got an answer about noon.
 
-## A competition between noon and the rest of the day
+## What a field catches
 
-Give Earth a circular orbit, an axial tilt of 23.44° and a constant beam of 1,361 watts per square metre facing the Sun. Imagine collecting the light above the atmosphere on a surface parallel to the local ground. At noon the only angle we need is the difference between our latitude and the latitude where the Sun is overhead. That second latitude is called the solar declination.
+Take away the atmosphere, put Earth in a circular orbit and follow the gold dot through one turn. It's our field. Each square metre held squarely across the incoming beam would catch 1,361 watts. But our square metre stays flat on the ground.
 
-Once the overhead Sun has passed north of our field, the beam at noon starts to weaken. But very slowly at first. Tilt a page slightly away from a lamp and its shadow on a screen behind it hardly shrinks. Mathematically, the cosine is flat at zero. Meanwhile the days are still getting longer, and the Sun can be higher than before for much of the morning and afternoon. At 20° north those gains keep winning right up to the June solstice.
-
-Compare the June solstice with the day the Sun is overhead. Can you find the brief loss around noon? The lower curve subtracts the two days hour by hour, so even that small loss shows up.
+Watch the strip of sunlight that lands on it. How wide is that strip when the Sun is barely above the horizon? What happens to the shaded area under the curve when the Sun sets?
 
 <Daylight />
 
+At sunset the power falls to zero. The field keeps all the hours of light in its tally. The height of the curve is a **rate**, in watts per square metre. The area is an **amount**, in megajoules per square metre.
+
+## A competition between noon and the rest of the day
+
+Now compare one of those shadowless noons with the June solstice. Earth's axis is tilted by 23.44°, so in June the Sun gets as far north as 23.44° N. The latitude where the Sun is directly overhead is called its *declination*. At our field the solstice Sun misses the vertical by 3.44°.
+
+The two curves almost lie on top of one another. Subtract the shadowless day, hour by hour. Where does the solstice lose? Does the loss outweigh the gain?
+
+<Comparison />
+
+The solstice gives up just 2.45 watts per square metre at noon. Tilt a page slightly away from a lamp and its shadow on a screen behind it hardly shrinks. Mathematically, the cosine is flat at zero.
+
+In return, we get almost twelve more minutes of daylight. Better still, the Sun shines more steeply onto the field for much of the morning and afternoon. The two broad gains more than pay for the little loss in the middle: 40.67 MJ/m² for the solstice against 40.22 for the day with the best noon. Neither of our shadowless days wins.
+
+## One turn for every point on a curve
+
+Zoom out until a day is just one point. To get its height on the lower curve, take the area we collected in one rotation and divide by 24 hours. That gives the average power, night included. The day with the most energy will also have the highest average.
+
+Watch the north end of Earth's axis as Earth goes round the Sun. In the close-up the brown dot marks the place where the Sun is directly overhead. Each time it passes our field the brown curve crosses the dashed line. How many times does the blue curve reach its highest point?
+
+<Year />
+
 At the equator there's no competition from day length. We get twelve hours all year in this model. The two peaks in noon intensity survive intact in the daily total. Somewhere in between, the June solstice must change from a dip between two peaks to the peak itself.
+
+Move the field north from the equator. Follow the rings for the brightest noons and the dots for the best whole days. Which pair meets first?
+
+<Merger />
 
 <table>
 <caption>Circular orbit. The last column measures the depth of the dip in daily energy, divided by 24 hours to express it as a mean power.</caption>
@@ -33,9 +57,7 @@ At the equator there's no competition from day length. We get twelve hours all y
 
 At 14° the two best days are still nearly a month apart. The difference between them and the intervening low is only about six parts in a hundred thousand of the daily mean. Counting peaks would make this latitude sound far more like the equator than the actual energy supply suggests.
 
-Slide the field north. Which pair of dots meets first? Keep an eye on the scale under the close-up as you approach the merger.
-
-<Merger />
+At 14.36° N you need the magnified view to see the hollow at all. A tiny step north to 14.37° fills it in. How could we locate that boundary without having to measure such a small difference?
 
 ## The latitude of the merger
 
@@ -64,7 +86,7 @@ $$
 \tan\phi\,H-\tan\delta\sin H.
 $$
 
-Set $\delta=23.44^\circ$ and find the latitude making this expression zero. The merger is at **14.368°**, roughly nine degrees short of the tropic. For the time separation in the table I used $\sin\delta=\sin(23.44^\circ)\sin L$, where $L$ increases uniformly through one turn per year from the March equinox.
+Set $\delta=23.44^\circ$ and find the latitude making this expression zero. The merger is at **14.368°**, roughly nine degrees short of the tropic. For the time separation in the table I used $\sin\delta=\sin(23.44^\circ)\sin L$, where $L$ increases uniformly through one turn per year from the March equinox. The sine comes from projecting the direction to the Sun onto the fixed rotation axis. The drawing shows that circular orbit at an angle; the Sun stays the same distance away throughout.
 
 <details>
 <summary>Why this counts the peaks rather than just locating a flat point</summary>
@@ -85,9 +107,11 @@ $$
 
 The response time $\tau$ measures how slowly the surface adjusts. A sinusoidal variation at angular frequency $\omega$ comes through with its amplitude divided by $\sqrt{1+(\omega\tau)^2}$ and its phase delayed by $\arctan(\omega\tau)$. The twice-yearly variation is attenuated more than the annual one. The two also shift by different amounts of calendar time.
 
-I calculated the repeating response, so there's no arbitrary January starting temperature. With a ten-day response time, two local maxima survive up to about **13.3° N**. With thirty days the transition moves to **9.1° N**; with sixty days, **5.9° N**. At the equator the forcing repeats every half year, so this linear model still gives two identical cycles even when they're very small.
+I calculated the repeating response, so there's no arbitrary January starting temperature. Try shortening the response time at 10° N. Does the missing peak come back?
 
 <Memory />
+
+With a ten-day response time, two local maxima survive up to about **13.3° N**. With thirty days the transition moves to **9.1° N**; with sixty days, **5.9° N**. At the equator the forcing repeats every half year, so this linear model still gives two identical cycles even when they're very small.
 
 These are calculations for this essay, not boundaries on a climate map. The actual Earth is closer to the Sun in January than in July. Clouds can remove more sunlight in the very months when the geometry supplies most of it. An island and a continental interior at the same latitude exchange heat with different surroundings. If I wanted to test the result against observations, I'd start with daily energy at the top of the atmosphere, then compare it with measured surface radiation, then with temperature. Each comparison asks about a different piece of physics.
 

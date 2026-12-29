@@ -3,16 +3,28 @@ import OrbitPlate from './OrbitPlate';
 const ink = 'var(--ink)', blue = 'var(--blue)', rust = '#a24421';
 
 function Springs() {
+  function coil(start: number, end: number) {
+    const pitch = (end - start - 12) / 8;
+    return `M${start} 0h6 ` + `c-4 -13 ${pitch/2-4} -13 ${pitch/2} 0 c4 13 ${pitch/2+4} 13 ${pitch/2} 0 `.repeat(8) + 'h6';
+  }
   return <>
-    {[0, 18].map((d, i) => <g key={d} transform={`translate(0 ${25 + 46 * i})`}>
-      {[12, 116 + d, 228 + d].map((start, j) => {
-        const end = [92 + d, 204 + d, 308][j];
-        return <polyline key={j} fill="none" stroke={j === 1 ? rust : ink} strokeWidth="2"
-          points={Array.from({ length: 17 }, (_, n) => `${start + n * (end - start) / 16},${n === 0 || n === 16 ? 0 : n % 2 ? 7 : -7}`).join(' ')} />;
-      })}
-      {[104, 216].map(x => <rect key={x} x={x + d - 12} y="-12" width="24" height="24" fill={blue} />)}
+    <defs>
+      <linearGradient id="steel" x1="0" x2="0.3" y1="0" y2="1">
+        <stop stopColor="#dce9ff" /><stop offset=".45" stopColor="#8aafeb" /><stop offset="1" stopColor="#5275b1" />
+      </linearGradient>
+    </defs>
+    {[-14, 14].map((d, i) => <g key={d} transform={`translate(0 ${24 + 48*i})`}>
+      <path d="M10 15H310" stroke="#b1bfd3" />
+      <path d="M10 -18V17M310 -18V17" stroke={ink} strokeWidth="3" />
+      <path d="M105 -21v42M215 -21v42" stroke="var(--muted)" strokeDasharray="2 3" />
+      {[10, 120+d, 230+d].map((start, j) =>
+        <path key={j} d={coil(start, [90+d, 200+d, 310][j])} fill="none" stroke={j === 1 ? rust : ink} strokeWidth="1.7" />)}
+      {[105,215].map(x => <g key={x} transform={`translate(${x+d} 0)`}>
+        <rect x="-15" y="-15" width="30" height="30" rx="3" stroke={ink} fill="url(#steel)" />
+        <path d="M-12 -12H12M-12 11H12" stroke="white" opacity=".6" />
+        <circle r="3" fill={ink} />
+      </g>)}
     </g>)}
-    <path stroke={ink} strokeWidth="4" d="M12 6v84M308 6v84" />
   </>;
 }
 
@@ -29,18 +41,27 @@ function Rounding() {
 }
 
 function Daylight() {
-  // Daily mean at the equator and at 20° N, March to September equinox.
+  // At the June solstice, viewed along the equator with north up.
+  const tilt = 23.44 * Math.PI / 180;
+  const phi = 20 * Math.PI / 180;
+  const curves = [tilt, -tilt].map(delta => Array.from({ length: 97 }, (_, i) => {
+    const projection = Math.sin(phi)*Math.sin(delta) + Math.cos(phi)*Math.cos(delta)*Math.cos(Math.PI*(i/48 - 1));
+    return `${136 + i*1.83},${85 - 68*Math.max(0, projection)}`;
+  }).join(' '));
   return <>
-    <path d="M8 84H312M160 5V90" stroke="var(--muted)" strokeDasharray="3 4" />
-    {[0, 20].map(latitude => {
-      const phi = latitude * Math.PI / 180;
-      return <polyline key={latitude} stroke={latitude ? rust : blue} strokeWidth="3" fill="none" points={Array.from({ length: 81 }, (_, i) => {
-        const delta = Math.asin(Math.sin(23.44 * Math.PI / 180) * Math.sin(i * Math.PI / 80));
-        const h = Math.acos(-Math.tan(phi) * Math.tan(delta));
-        const mean = 1361 / Math.PI * (h * Math.sin(phi) * Math.sin(delta) + Math.cos(phi) * Math.cos(delta) * Math.sin(h));
-        return `${8 + 3.8 * i},${84 - .92 * (mean - 390)}`;
-      }).join(' ')} />;
-    })}
+    <g transform="translate(46 48)">
+      <circle r="40" fill="#23477d" />
+      <g transform="rotate(-23.44)">
+        <path d="M0 -40A40 40 0 0 1 0 40Z" fill="#f9d593" />
+        {[-22,-11,0,11,22].map(v => <path key={v} d={`M85 ${v}H${Math.sqrt(1600-v*v)}`} stroke="#b26124" />)}
+      </g>
+      {[14,28,40].map(rx => <ellipse key={rx} rx={rx} ry="40" fill="none" stroke="white" strokeOpacity=".55" />)}
+      <path d="M0 -47V47M-40 0H40" stroke={ink} strokeDasharray="2 2" />
+      <path d={`M${-40*Math.cos(phi)} ${-40*Math.sin(phi)}h${80*Math.cos(phi)}`} stroke="white" />
+      <circle cx={40*Math.cos(phi)} cy={-40*Math.sin(phi)} r="4" fill={rust} stroke="white" />
+    </g>
+    {curves.map((points,i) => <polyline key={i} points={points} stroke={i ? blue : rust} fill={i ? blue : '#dda14b'} fillOpacity=".21" strokeWidth="2" />)}
+    <path d="M136 85H312M224 9V85" stroke={ink} strokeDasharray="2 3" />
   </>;
 }
 
@@ -62,7 +83,7 @@ const studies = {
   verification: [Rounding, 'The product −15/16 falls halfway between two representable values and rounds to −1.'],
   numerics: [Springs, 'Both masses move right together. The middle spring keeps its length.'],
   measurements: [Rays, 'Ten rays from one focus intersect an ellipse and a circle at different distances.'],
-  seasons: [Daylight, 'Daily mean sunlight from March to September: a June low at the equator and a June high at 20° north.'],
+  seasons: [Daylight, 'A field at 20° north. The area under the June power curve is larger than the area under the December curve.'],
 } as const;
 
 export default function StudyPlate({ subject }: { subject: keyof typeof studies | 'space' }) {

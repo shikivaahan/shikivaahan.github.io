@@ -1,10 +1,14 @@
-import {Bench} from '../app/springs/Bench'
+import {Bench, Experiment, Inspection} from '../app/springs/Bench'
 
-The middle spring moves with the other two, but it ought to exert no force. I'd use it as the first test of my old C++ vibration code.
+Give these two blocks the same shove to the right. All three springs start at their natural length. The left one will stretch, the right one will compress. What will the middle one do when the blocks turn round?
 
-Fix three identical linear springs in a line between two walls, with an identical mass at each of the two joins. Start with all three springs relaxed. Give both masses the same shove to the right. The left spring stretches and the right spring compresses, each pushing its mass back to the left by the same amount. As long as the two masses move together, the length of the middle spring never changes. There's nothing to start them moving apart.
+<Experiment />
 
-This is a particularly cheap test. I don't need to know the period of the oscillation. I don't even need a clock. At any instant, just look at the distance between the masses.
+The springs are identical, as are the blocks. When both blocks move to the right by the same amount, the left spring pulls its block back just as hard as the right spring pushes its own. The middle spring travels with them, doing nothing. There's nothing to start the blocks moving apart.
+
+Try the other experiment. Leave the right block at rest and the middle spring immediately starts to shorten. It's quite capable of exerting a force. It just never has to in the first experiment.
+
+I'd use the equal shove as the first test of my old C++ vibration code. I don't need to know the period of the oscillation. I don't even need a clock. At any instant, just look at the distance between the masses.
 
 ## A loop over objects
 
@@ -20,9 +24,15 @@ for each time step:
         append its new position and velocity
 ```
 
-“Latest” has two meanings even on the first trip through the inner loop. For the left mass, the neighbour is still where it started. For the right mass, the neighbour has already moved. And during each individual integration the neighbouring position stays fixed through every intermediate stage.
+“Latest” sounds harmless. But suppose the loop visits the left mass first. Which position will the right mass see when its turn comes?
 
-I can't identify which effect dominated the old observation from the surviving snippets. I can isolate what the order of the updates does. In the new calculation below there are no stops, no damping, no rounded output files to read back. Switch the two objects around in memory and change the visit order with them: the numerical lead changes sides.
+Go back to the equal shove. Give each mass a starting velocity of one, and let the loop take one deliberately long step. The positions below are distances from the starting marks, positive to the right. I've given the loop the best possible solver for each mass considered separately: it gets the motion **exactly right** while its neighbour is held fixed.
+
+<Inspection />
+
+The first calculation pulls against a neighbour that hasn't moved yet. The second gets a head start from a spring the first calculation has already loaded. Reverse the order and the lead changes sides.
+
+I can't identify which effect dominated the old observation from the surviving snippets. I can isolate what the order of the updates does. In this reconstruction there are no stops, no damping, no rounded output files to read back.
 
 ## Give the loop a perfect solver
 
@@ -34,11 +44,7 @@ $$
 
 Set $x=y=0$ and both initial velocities to one. The exact answer is $x=y=\sin t$. Everything scales with the initial speed, so the test can be made as small as necessary to avoid contact.
 
-Start with a deliberately long step, $h=1$. Reverse the order before changing the time. Which mass gets ahead? Then keep $t=1$ and shorten the step. Watch the middle spring and the total energy separately.
-
-<Bench />
-
-Now solve the first mass **exactly** with its neighbour frozen at zero. The left mass feels both springs pulling it towards its starting point, with twice the stiffness it should experience when the neighbour moves along with it. After one step of duration $h$ its displacement is
+Now solve the left mass **exactly** with its neighbour frozen at zero. Both springs pull it towards its starting point, with twice the stiffness it should experience when the neighbour moves along with it. After one step of duration $h$ its displacement is
 
 $$
 x_1=\frac{\sin(\sqrt{2}h)}{\sqrt{2}}.
@@ -54,7 +60,13 @@ For small positive $h$, the second mass leads. The difference in position starts
 
 ## The test that would have convinced me too easily
 
-The unexpected property of this particular mistake is that it conserves the total mechanical energy **exactly** if the two separate solves are exact. Add the kinetic energies and the stored energies of the three springs:
+How would I check for damping? I'd add up the energy in the moving blocks and the three springs, then look for a drop in the total. Each bar below starts with one unit, all in motion. Watch the copper end of the lower bar as the errors accumulate.
+
+<Bench />
+
+At $t=6$, with a step of one, the middle spring has quietly taken over 30% of the energy. Yet the bars are still exactly the same length. Go back to $t=1$ and shorten the step. The error in separation shrinks, but the energy test gives the same verdict every time.
+
+The unexpected property of this particular mistake is that it conserves the total mechanical energy **exactly** if the two separate solves are exact. Here's the sum:
 
 $$
 E=\tfrac12\left(\dot x^2+\dot y^2+x^2+(y-x)^2+y^2\right).

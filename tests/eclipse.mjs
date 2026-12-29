@@ -1,10 +1,39 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { lap, entry, exit, extremes } from '../app/eclipse/lap.ts';
+import { lap, entry, exit, extremes, missing, track } from '../app/eclipse/lap.ts';
 
 function close(actual, expected, tolerance = 1e-8) {
   assert.ok(Math.abs(actual - expected) < tolerance, `${actual} vs ${expected}`);
 }
+
+test('a constant push measures displacement, even around corners', () => {
+  for (const [distance, left, down] of [[0,0,0], [1,1,0], [2.5,2,.5], [4.5,.5,1], [5.5,0,.5], [6,0,0]]) {
+    const point = track(distance);
+    close(point.left, left);
+    close(point.down, down);
+    close(point.work, left);
+  }
+});
+
+test('the two components of omitted work follow the shadow arc, not its length', () => {
+  const R = 6378136.3, a = R + 700000;
+  const midnight = missing(30, 0.5);
+  close(midnight.left, a - Math.sqrt(a * a - R * R));
+  close(midnight.down, R);
+  for (const tilt of [-30, 0, 30, 35.264]) {
+    const full = lap(tilt, false);
+    const dark = lap(tilt, true);
+    for (let i = 0; i <= 100; i++) {
+      const angle = entry + (exit - entry) * i / 100;
+      const part = missing(tilt, i / 100);
+      close(part.total, full.work(angle) - dark.work(angle));
+    }
+    const end = missing(tilt, 1);
+    close(end.left, 0);
+    close(end.down, 2 * R);
+    close(end.vertical, -dark.work(360));
+  }
+});
 
 test('independent Cartesian midpoint sum: energy, impulse and both signs', () => {
   const radius = 7078136.3;
@@ -27,6 +56,8 @@ test('independent Cartesian midpoint sum: energy, impulse and both signs', () =>
       if ((i + 1) % 1500 === 0) {
         const point = flight.at((i + 1) / 100);
         close(point.work, gains + losses, 0.12);
+        close(point.gained, gains, 0.12);
+        close(point.lost, losses, 0.12);
         close(point.impulse, impulse, 0.00002);
       }
     }
@@ -38,6 +69,13 @@ test('independent Cartesian midpoint sum: energy, impulse and both signs', () =>
 test('the dark arc removes a fall, not all the adverse work', () => {
   const full = lap(30, false), masked = lap(30, true), reversed = lap(-30, true);
   close(full.at(360).work, 0);
+  close(full.gains, 964, 0.5);
+  close(full.losses, -964, 0.5);
+  close(reversed.at(360).work, -434, 0.5);
+  close(lap(0, true).at(360).work, 0);
+  assert.equal(masked.at(entry).dark, true);
+  assert.equal(masked.at(exit).dark, false);
+  assert.ok(full.at(360).impulse > masked.at(360).impulse);
   close(masked.at(360).work, 434, 0.5);
   close(masked.at(360).work, -reversed.at(360).work);
   close(masked.at(360).impulse, reversed.at(360).impulse);

@@ -1,6 +1,9 @@
+import Push from '../app/eclipse/Push'
+import Chord from '../app/eclipse/Chord'
 import Shadow from '../app/eclipse/Shadow'
 import Power from '../app/eclipse/Power'
 import Extremes from '../app/eclipse/Extremes'
+import Coast from '../app/eclipse/Coast'
 import Flight from '../app/eclipse/Flight'
 
 Give me a solar sail that I can steer and I'd like as much sunlight as I can get. Take away the steering and I'd like an orbit that spends more than a third of every lap in the dark.
@@ -9,31 +12,45 @@ The catch in my part of [Project Svarog](https://www.researchgate.net/publicatio
 
 I wanted to raise the orbit. [LightSail 2](https://doi.org/10.3390/aerospace10070579) could turn its sail twice per revolution, catching the light when the push helped and turning edge-on when it hurt. I couldn't count on either turn. Could Earth do the switching for me?
 
-In earlier searches I looked at the greatest gain in orbit size during a run. I'd now ask how much energy it has on a specified day and how close to Earth it has come in the meantime. A long eclipse can help with the first and do nothing to protect the second.
+In the end I had to ask two different questions. How much energy has the sail gained by a specified day? And [how close to Earth](#part-4) has it come in the meantime? An eclipse can help with the first and do nothing to protect the second.
 
-## Why the second half undoes the first
+## What does a push buy me?
 
 A photon carries momentum. When it bounces off a mirror, the mirror gets a push perpendicular to its surface. Hold the mirror at a fixed angle to a steady beam and you get the same push for as long as the light is on.
 
-Now look down on a circular orbit. Put the Sun on the right and tilt the mirror so the push points up and left. At **noon**, on the right of the circle, the spacecraft is moving up. The upward part of the push helps it along. Half a lap later, at **midnight**, it's moving down. If the light could get through Earth, the very same push would slow it down.
+Forget Earth for a moment. I'll move a little puck round a rectangle while something pushes it to the left with a force of one newton. I'll steer it round the corners myself. How much energy does **that one push** give it?
 
-That difference matters because I'm interested in *work*, the energy the push transfers to the orbit. A one-newton push to the left adds one joule for every metre travelled left and takes back one joule for every metre travelled right. Travel straight up and that leftward push does no work. It can still turn you.
+Start at the top right. For every metre the puck travels left, the push gives it one joule. Watch the ruler when I turn the first corner. The puck is still moving. Is it still earning joules?
 
-Trace any closed loop. However untidy the route, you must travel as far left as right, and as far up as down. **Every joule a constant push puts in, it takes back.** Leave the light on longer and you do get more *impulse*, the force multiplied by the time it acts. You don't necessarily get more orbital energy. This argument uses the original loop as a measuring track. The real spacecraft won't come back to quite the same place.
+<Push />
 
-Leave the light **always on** and drag the sail anticlockwise from noon to noon, or use the slider. Watch the black arrow turn while the purple one stays put. When does the work first start to fall? At the end of the lap, compare how much impulse and how much energy the sail has received.
+That running total is the *work* done by the push. Moving straight down earns nothing. Moving right costs a joule a metre, exactly what I made on the way out. I could replace the rectangle with any closed loop. However untidy the route, I have to travel as far left as right, and as far up as down.
 
-Now go back to **180°** and switch on **Earth’s shadow**. Follow the flat stretch of the graph. What happens to the rest of the curve?
+**Every joule a constant push puts in, it takes back.** Leave the push on longer and I do get more *impulse*, the force multiplied by the time it acts. That's a different thing to count.
+
+Now put the sail on a circle 700 km above Earth. I'm using the circle as a measuring track, just like the rectangle. I'll let the spacecraft [find its own path](#part-5) later.
+
+The Sun is on the right. At **noon** the sail is moving up, and I've tilted the mirror so the light pushes it up and left. For one lap, imagine the light can pass straight through Earth. When does the sail start giving back the energy it's earned?
+
+Play the lap, then switch on **Earth’s shadow** without moving the sail. Watch which part of the curve goes flat. Replay to see how the two paths on the graph come apart.
 
 <Shadow />
 
 I was sceptical that the timing could work. I wanted the shadow on the leg coming back towards the Sun, when the sail seemed to be pushing against a headwind. But the shadow starts while the spacecraft is still going *away* from the Sun. With the +30° tilt, Earth even blocks some useful light. Why does the sail come out ahead?
 
-Look at just the dark arc from P to Q. The spacecraft goes left and then comes back exactly as far right. So the leftward push would have broken even there. **It also travels an Earth diameter downwards.** An upward push would have charged us for every metre of that drop. Earth has switched it off.
+At the end of the lap I can account for it to the joule. With the light always on, the sail gains 964 joules per kilogram and gives back 964. In shadow it misses about 84 of those gains, but also escapes 518 of the losses. **It keeps 434 J/kg.** It does that on less than two thirds of the impulse.
 
-Try the other two tilts. Face the Sun squarely and you get the strongest push, all of it leftwards. No gain. Reverse the tilt and you spend exactly the same time in the dark but now miss out on a helpful downward push. You lose energy.
+The headwind analogy bothered me enough to ask a separate question: can light help even while I'm moving towards the Sun? Try [345° on the circle](#one-lap) with the mirror at +30°. The sail is heading right and mostly up. It costs a little energy going right, but earns more going up. Nothing has to pull the mirror towards the Sun.
 
-The headwind analogy bothered me enough to ask a separate question: can light help even while I'm moving towards the Sun? Set the mirror back to +30° and stop at **345°**. The spacecraft is heading right and mostly up. The push is left and up. It costs a little energy going right, but earns more going up. Nothing has to pull the mirror towards the Sun.
+### Take away the bend
+
+Here's how to predict the answer without adding up a whole orbit. Keep just the arc that Earth cuts out, from entry **P** to exit **Q**. Imagine the light *had* reached the sail there. What work would it have done?
+
+<Chord />
+
+The sail goes left and then comes back exactly as far right. So the leftward push would have broken even there. **It also travels an Earth diameter downwards.** An upward push would have charged us for every metre of that drop. Earth has switched it off.
+
+Stop at **Exit Q** before changing the tilt. Face the Sun squarely. The push is stronger, but all of it points left. No gain. Reverse the tilt and the shadow now costs us a helpful downward push. We lose energy, even though we spend exactly the same time in the dark.
 
 ## How to choose a launch direction
 
@@ -109,7 +126,9 @@ Why not put up more sail? Imagine sewing on a second sheet. It intercepts twice 
 
 To express that difference in metres, think of an ellipse. Measure the nearest and farthest distances from Earth's centre and take their average. That's the **semi-major axis**, $a$. In ordinary two-body gravity the more orbital energy you have, the larger $a$ is. On a circle it's just the radius. On an ellipse that average can go up while one of the two distances goes down.
 
-Try a sail that reflects 70% of the light like a mirror and absorbs the rest. At 700 km it loses about **26 metres** of semi-major axis per lap. Switch to 800 km and it gains **49 metres**. Double the area per kilogram at either altitude. Then raise the Sun until the eclipse disappears. The solid curve shows how fast light adds energy above zero or takes it away below zero. The dashed line is the part Earth switches off.
+Power is the **slope** of the [work curve](#one-lap) against time, provided we use the same sail and illumination. Here I start with the shadow on, a tilt of 35.3° and a partly absorbing sail. Above zero, light adds energy. Below zero, it takes energy away. The dashed line is the part Earth switches off.
+
+Try a sail that reflects 70% of the light like a mirror and absorbs the rest. At 700 km it loses about **26 metres** of semi-major axis per lap. Switch to 800 km and it gains **49 metres**. Double the area per kilogram at either altitude. Then raise the Sun until the eclipse disappears.
 
 <Power />
 
@@ -135,9 +154,17 @@ Both optical and drag work scale with $B$. For a Kepler orbit the energy per kil
 
 I wondered whether the high point, *apogee*, would rise while the low point, *perigee*, stayed roughly where it was. That would make the drag estimate rather reassuring. At least I wouldn't be dipping any deeper into the atmosphere.
 
+So far I've used a circle as a measuring track. Now release the spacecraft. Start at noon, 700 km up, with a perfect mirror tilted at 35.26° and no drag. After the time the original circle would have taken, fold the sail away. From then on there's only gravity. No more energy goes in or out.
+
+Watch the two traces separate. The dashed one tells us how big the orbit is, using the energy to find the average of its two extreme radii. The solid one follows the spacecraft itself. When the dashed line levels off **above** zero, can the solid line still go **below** it and cross the starting altitude?
+
+<Coast />
+
+The [calculation](https://github.com/shikivaahan/shikivaahan.github.io/blob/main/app/eclipse/freeFlight.ts) advances position and velocity together. It finds the shadow crossings on that changing path. Each half of the picture covers one period, first of the original circle and then of the new ellipse.
+
 Here's a way to see what could go wrong. Give a spacecraft on a circle a small kick straight outwards. It's moving sideways, so at first order the kick does no work. But now it's travelling outwards at a radius that used to be constant. It will reach a high point and come back through the old circle to a new low point. A push can change the **shape** of the orbit far more than its size.
 
-Take the 700 km perfect mirror and turn off drag. The energy gain predicts an increase of **112 m** in the average of those two distances after one lap. Calculating the shape separately gives a change of **334 m** in their half-difference. Add the two and apogee rises **446 m**. Subtract them and perigee falls **222 m**. Even the face-on sail, which broke even on work, can raise its apogee by about half a kilometre.
+For comparison, I can predict both ends from the original circle, to first order in the small push. The energy gain predicts an increase of **112 m** in the average of those two distances after one lap. Calculating the shape separately gives a change of **334 m** in their half-difference. Add the two and apogee rises **446 m**. Subtract them and perigee falls **222 m**. Even the face-on sail, which broke even on work on the circle, can raise its apogee by about half a kilometre.
 
 Slide the tilt back to **0°**. The middle dot goes back to zero. Where do the other two go?
 
@@ -178,7 +205,7 @@ Our [original study](https://www.linkedin.com/posts/shiki-vaahan_pdf-feasibility
 
 ## Let the Earth and Sun move
 
-If I let the orbit change shape, the atmosphere thin with height and the Sun move across the sky, will the eclipse still make the difference between gaining and losing energy?
+On the [measuring track](#one-lap) I could switch off the shadow and know exactly where to look for the sail a lap later. Now I'll have to fly two spacecraft. If I let the orbit change shape, the atmosphere thin with height and the Sun move across the sky, will the eclipse still make the difference between gaining and losing energy?
 
 I used [leo-dynamics](https://github.com/shikivaahan/leo-dynamics), my C++ spacecraft dynamics library, through its Python interface. Start the sail at noon on a circular orbit **800 km** above Earth, heading north across the equator. The orbit goes nearly over the poles. Tip the front normal $35.264^\circ$ from the Sun *against* the direction of travel, then hold it fixed relative to the stars.
 

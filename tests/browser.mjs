@@ -123,16 +123,33 @@ try {
       const select = figure.locator("select");
       const slider = figure.getByRole("slider");
       if (slug === "eclipse") {
-        assert.match(await figure.innerText(), /Net 0/);
-        await slider.fill("180");
-        assert.match(await figure.innerText(), /takes energy away/);
-        await select.first().selectOption("shadow");
-        assert.match(await figure.innerText(), /In shadow: no push/);
+        const orbit = p.locator('[data-animation="orbital-work"]');
+        const position = orbit.getByRole("slider");
+        const choose = name => orbit.getByRole("button", {name, exact: true}).click();
         if (width === 375) {
-          const ring = figure.locator('circle[stroke="transparent"]');
+          await orbit.getByRole("button", {name: "Play one orbit"}).tap();
+          await p.waitForFunction(() => +document.querySelector('#one-lap input').value >= 4);
+          await orbit.getByRole("button", {name: "Pause one orbit"}).tap();
+          const paused = await position.inputValue();
+          await p.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+          assert.equal(await position.inputValue(), paused);
+          await orbit.getByRole("button", {name: "Resume one orbit"}).tap();
+          await p.locator("footer").scrollIntoViewIfNeeded();
+          await orbit.getByRole("button", {name: "Resume one orbit"}).waitFor();
+        }
+        await choose("End");
+        assert.match(await orbit.innerText(), /Whole lap: 0 J\/kg/);
+        assert.match(await orbit.innerText(), /Gained \+964/);
+        assert.match(await orbit.innerText(), /Lost −964/);
+        await position.fill("180");
+        assert.match(await orbit.innerText(), /takes energy away/);
+        await choose("Earth’s shadow");
+        assert.match(await orbit.innerText(), /In shadow · no push/);
+        if (width === 375) {
+          const ring = orbit.locator('circle[stroke="transparent"]');
           await ring.scrollIntoViewIfNeeded();
           const box = await ring.boundingBox();
-          const radius = box.width * 90 / 220; // bounding box includes the hit stroke
+          const radius = await ring.evaluate(el => el.r.baseVal.value * el.getScreenCTM().a);
           const session = await p.context().newCDPSession(p);
           for (let i = 0; i <= 12; i++) {
             const angle = i * Math.PI / 12;
@@ -148,17 +165,22 @@ try {
           }
           await session.send("Input.dispatchTouchEvent", {type: "touchEnd", touchPoints: []});
           await session.detach();
-          assert.equal(await slider.inputValue(), "180");
-          assert.match(await figure.innerText(), /In shadow: no push/);
+          assert.equal(await position.inputValue(), "180");
+          assert.match(await orbit.innerText(), /In shadow · no push/);
         }
-        await slider.fill("345");
-        assert.match(await figure.innerText(), /Light adds energy/);
-        assert.match(await figure.innerText(), /Net \+434/);
-        await select.last().selectOption("0");
-        assert.match(await figure.innerText(), /Net 0/);
-        await select.last().selectOption("-30");
-        assert.match(await figure.innerText(), /Net −434/);
-        const power = p.locator("figure").nth(1);
+        await position.fill("345");
+        assert.match(await orbit.innerText(), /Light adds energy/);
+        assert.match(await orbit.innerText(), /Whole lap: \+434/);
+        await choose("0°");
+        assert.match(await orbit.innerText(), /Whole lap: 0/);
+        await choose("−30°");
+        assert.match(await orbit.innerText(), /Whole lap: −434/);
+        const coast = p.locator('[data-animation="coast"]');
+        await coast.getByRole("button", {name: "End", exact: true}).click();
+        assert.match(await coast.innerText(), /−222 m and \+446 m/);
+        await coast.getByRole("button", {name: "Stop at furling"}).click();
+        assert.match(await coast.innerText(), /Sail furled/);
+        const power = p.locator("figure").filter({hasText: "Optical power per kilogram"});
         assert.match(await power.innerText(), /-25\.6 m/);
         await power.locator("select").selectOption("800");
         assert.match(await power.innerText(), /49\.2 m/);
@@ -202,7 +224,10 @@ try {
         assert.match(await figure.innerText(), /Walk: 0\.00/);
       }
       if (slug === "seasons") {
-        const peaks = p.locator("figure").nth(1);
+        const days = p.locator('[data-animation="two-days"]');
+        await days.getByRole("button", { name: "Whole day" }).click();
+        assert.match(await days.innerText(), /\+0\.452 MJ/);
+        const peaks = p.locator('[data-animation="peak-merger"]');
         await peaks.getByRole("button", {name: "14° N", exact: true}).click();
         assert.match(await peaks.innerText(), /26\.7 days apart/);
         assert.match(await peaks.innerText(), /0\.027/);
@@ -223,11 +248,18 @@ try {
         assert.equal(Number(limit[1]).toFixed(1), "3.3");
       }
       if (slug === "springs") {
-        await select.last().selectOption("16");
-        await slider.fill("16");
-        assert.match(await figure.innerText(), /new left/);
-        await select.first().selectOption("right");
-        assert.match(await figure.innerText(), /new right/);
+        const loop = p.locator('[data-animation="solver-visits"]');
+        await loop.getByRole("button", {name: "Read left"}).click();
+        assert.match(await loop.innerText(), /new left/);
+        await loop.getByRole("button", {name: "Right first"}).click();
+        assert.match(await loop.innerText(), /new right/);
+        const bench = p.locator('[data-animation="energy-test"]');
+        assert.match(await bench.innerText(), /\+0\.29477/);
+        await bench.getByRole("button", { name: "Right first" }).click();
+        assert.match(await bench.innerText(), /−0\.29477/);
+        await bench.getByRole("button", { name: "1/32" }).click();
+        assert.match(await bench.innerText(), /−0\.01095/);
+        assert.equal((await bench.innerText()).match(/Total 1\.00000/g)?.length, 2);
       }
       if (slug === "gauge") {
         const pair = p.locator("figure").last();

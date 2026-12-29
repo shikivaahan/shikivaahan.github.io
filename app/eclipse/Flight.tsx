@@ -118,8 +118,9 @@ function Chart({
 
 export default function Flight() {
   const [variant, setVariant] = useState<Case>("continuous");
-  const [day, setDay] = useState(14);
+  const [requestedDay, setDay] = useState(14);
   const comparison = runs[variant];
+  const day = Math.min(requestedDay, comparison.length);
   return (
     <figure>
       <label className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -130,7 +131,6 @@ export default function Flight() {
           onChange={(e) => {
             const next = e.currentTarget.value as Case;
             setVariant(next);
-            setDay(Math.min(day, runs[next].length));
           }}
         >
           {Object.entries(labels).map(([id, label]) => (
@@ -140,6 +140,10 @@ export default function Flight() {
           ))}
         </select>
       </label>
+      {comparison.length < runs.reference.length && <p className="pb-3">
+        This run ends on day {comparison.length}. Both charts stop there.
+        {requestedDay > day && ` Day ${requestedDay} is outside the comparison.`}
+      </p>}
       <strong>Energy change · equivalent km</strong>
       <Chart comparison={comparison} day={day} />
       <strong>Daily altitude range · km</strong>

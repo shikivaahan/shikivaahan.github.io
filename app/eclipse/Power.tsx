@@ -85,7 +85,7 @@ export default function Power() {
   const duration = (delta * 2 * a) / v / 60;
   return (
     <figure>
-      <strong>Optical power per kilogram · W/kg</strong>
+      <strong>Optical power per kilogram · light only · W/kg</strong>
       <svg
         className="my-2 w-full"
         viewBox="0 0 434 198"
@@ -144,7 +144,8 @@ export default function Power() {
       </svg>
       <div className="mb-5">
         {duration === 0 ? "No eclipse" : `${duration.toFixed(1)} min in shadow`}{" "}
-        · Light {work.toFixed(1)} J/kg · Drag −{loss.toFixed(1)} J/kg
+        <br />
+        Light {work.toFixed(1)} − drag {loss.toFixed(1)} = {(work - loss).toFixed(1)} J/kg
         <br />
         <strong>Change in semi-major axis (Δa): {change.toFixed(1)} m per orbit</strong>
       </div>

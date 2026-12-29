@@ -121,7 +121,7 @@ export const collections = [
     slug: "space", title: "A sail in low Earth orbit",
     summary: "Project Svarog and the simulator I built to study it. Start with the work sunlight can do in one lap, or with the engineering of a thousand flights.",
     introduction: "Our team could test whether a folded sail would open in the stratosphere. That flight couldn't tell us whether a deployed sail would gain orbital energy. In low Earth orbit the same sheet that reflects sunlight catches the air. The answer depends on how the sheet turns and where the spacecraft spends the next few weeks.",
-    route: ["The first two pieces set out ", ["eclipse", "the mission"], " and ", ["propagator", "the model"], ". For a software route, start with the ", ["parallel", "eight-worker timing study"], ". The ", ["horizon", "final piece"], " explains why I couldn't use one expensive simulation as the answer key for the cheap ones."],
+    route: ["Watch ", ["eclipse", "one orbit in sunlight and shadow"], ", then see ", ["propagator", "how the simulator handles a turning sail"], ". For a software route, start with the ", ["parallel", "eight-worker timing study"], ". The ", ["horizon", "final piece"], " explains why I couldn't use one expensive simulation as the answer key for the cheap ones."],
     entries: ["eclipse", "propagator", "atmosphere", "parallel", "horizon"],
   },
   {
@@ -142,7 +142,7 @@ export const collections = [
     slug: "numerics", title: "Tests for a simulation",
     summary: "A motion forbidden by symmetry, a sum read backwards, a pattern in rounding errors. Small experiments for finding out what a program actually computes.",
     introduction: "Before refining the grid or buying more computing time, it helps to have a prediction the code can't talk us out of. Two equally kicked masses should move together. Shuffling a list of weighted samples should leave the integral alone. A temperature made from two sine waves should excite just those two waves in a particular heat solver.",
-    route: ["The first three studies reconstruct old calculations. The last two are supporting notes on the ", ["precision", "precision needed to store a change in velocity"], " and the difference between ", ["stability", "eventual stability and a practical clearance limit"], "."],
+    route: ["Start with ", ["springs", "two masses moving together"], ", then watch the same step calculated one mass at a time. The first three studies reconstruct old calculations. The last two are supporting notes on the ", ["precision", "precision needed to store a change in velocity"], " and the difference between ", ["stability", "eventual stability and a practical clearance limit"], "."],
     entries: ["springs", "bessel", "heat", "precision", "stability"],
   },
 ] satisfies Array<{ slug: "space" | "verification" | "measurements" | "numerics"; title: string; summary: string; introduction: string; route: (string | [Slug, string])[]; entries: Slug[] }>;
