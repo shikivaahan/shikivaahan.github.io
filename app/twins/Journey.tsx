@@ -55,7 +55,7 @@ export default function JourneyLab() {
           <fieldset>
             <legend>First instruction: local.get {slot}</legend>
             <div className={styles.row}>
-              {slots.map(i => <button key={i} type="button" aria-label={`Read slot ${i}, ${names[i]}`} aria-pressed={slot === i} onClick={() => setSlot(i)}>0{i}</button>)}
+              {slots.map(i => <button key={i} type="button" aria-label={`0${i} · read ${names[i]}`} aria-pressed={slot === i} onClick={() => setSlot(i)}>0{i}</button>)}
             </div>
           </fieldset>
           <div aria-live="polite">
