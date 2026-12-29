@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { comparisons, horizons, separation } from '../app/horizon/audit.ts';
+import { history } from '../app/horizon/history.ts';
 
 function near(x, target) {
   assert.ok(Math.abs(x - target) < 1e-5 * target, `${x} differs from ${target}`);
@@ -35,4 +36,16 @@ test('nominal allowances support different horizons; the doubled spread is not c
     assert.equal(rows.filter(r => r.degrees <= 0.01).at(-1).hours, id === 'stress' ? 1 : 6);
   }
   assert.ok(horizons('stress').at(-1).degrees > 180);
+});
+
+test('ten-minute samples keep both measured comparisons on their own clocks', () => {
+  assert.deepEqual(history.flatMap((r, i) => r.refinement ? [i * 600] : []), [1800, 3600, 7200, 10800, 21600]);
+  near(history[6].refinement.position, 8.08870e-6);
+  near(history[18].refinement.angle, 4.04661e-5);
+  near(history[36].refinement.position, 0.274943);
+  near(history[36].refinement.angle, 0.0622925);
+  near(history[36].position, 0.161943);
+  near(history[36].angle, 0.0197638);
+  assert.ok(history[35].angle > history[36].angle);
+  assert.ok(history[35].position < history[36].position);
 });

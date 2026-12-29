@@ -1,4 +1,5 @@
 import { Crossed, Allowance } from '../app/horizon/Comparisons'
+import { Growth } from '../app/horizon/Growth'
 
 In a six-hour simulation of a compact satellite, I changed one coordinate of the Sun by thirty micrometres. The predicted final position of the satellite moved by eleven centimetres.
 
@@ -56,6 +57,37 @@ A deliberately awkward test case. I'd given a 10 kg object at 400 km altitude si
 I repeated the half-second versus quarter-second comparison. Doubling the common shift took the final disagreement to 2.61 radians. Leaving it alone and removing just the turning effect of drag, while still letting drag slow the spacecraft, brought it down to 0.00029 radians. Removing the shift but keeping all six distinct application points on their normals brought it down to $5.9\times10^{-11}$ radians.
 
 Those are different spacecraft or different equations. I can't fix the original simulation by moving its centre of pressure. But now I know where to look. Even on identical grids a tiny change in *initial orientation* can grow enormously. How much it grows depends on the grid. Calling the motion chaotic would take more evidence than that.
+
+## Put the six hours back in
+
+I've been throwing away nearly the whole flight by looking at the last line of each file. Take the corrected runs that finished 16 cm apart. How far had they got from one another at the halfway mark?
+
+The blue dots follow that pair. For the open squares I left the Sun alone and used a different solver, Fehlberg 7(8), twice. I cut its longest allowed step from half a second to a quarter of a second, keeping the error tolerances fixed. Unlike the fixed RK4 runs above, the solver could still take shorter steps.
+
+<Growth />
+
+Three hours in, the blue pair are **0.354 mm** apart. In the next three hours their separation grows by a factor of about 460. Switch to orientation and look at the last two dots. The spacecraft finish closer in angle than they were ten minutes earlier. Even the higher of those dots, 0.035 rad, misses the largest separation in the thirty-second record, 0.039 rad.
+
+At six hours the open square sits above the blue dot. I can get a bigger difference just by refining the calculation with the Sun left alone. And if I halve that step cap *again*, to an eighth of a second, the [position difference](https://github.com/shikivaahan/leo-dynamics/blob/e070382f1560df6fbdb1842bf7ae80dc626f42f9/docs/numerical-audit/CONVERGENCE.md#refinement-by-horizon-where-trust-breaks-down) goes **up**, from 0.275 m to 0.945 m. I have no grounds for subtracting one of these differences from the other to recover the effect of moving the Sun.
+
+## What the recorder misses
+
+There's a second way for the answer to depend on the clock. Suppose I want the work done by sunlight on the orbit. At each saved instant I take the component of the light force along the velocity and multiply by the speed. That gives me power. To get work I need the area under the power curve. I join successive readings by straight lines and add up the trapezia.
+
+For this test I went back to fixed quarter-second RK4 steps. I can afford to save the state every 30 seconds, or twice as often, or twice as often again. At every original thirty-second mark, all thirteen numbers describing the spacecraft stayed **identical**. Here is what happened to the work.
+
+<table>
+  <caption>Six hours of the stress case. Same 345,600 evaluations of the equations in each run. Changes use unrounded values.</caption>
+  <thead><tr><th>Save every</th><th>Work</th><th>Size of change</th></tr></thead>
+  <tbody>
+    <tr><td>30 s</td><td>−59.5397 J</td><td>—</td></tr>
+    <tr><td>15 s</td><td>−59.3485 J</td><td>191 mJ</td></tr>
+    <tr><td>7.5 s</td><td>−59.3548 J</td><td>6.38 mJ</td></tr>
+    <tr><td>3.75 s</td><td>−59.2616 J</td><td>93.2 mJ</td></tr>
+  </tbody>
+</table>
+
+Stop one row early and I'd have two estimates within seven millijoules of each other. The next change is nearly fifteen times as large. Even the [last row](https://github.com/shikivaahan/leo-dynamics/blob/e070382f1560df6fbdb1842bf7ae80dc626f42f9/docs/numerical-audit/evidence/cadence-refinement-v11.json) is only another estimate. In this [experiment](https://github.com/shikivaahan/leo-dynamics/blob/e070382f1560df6fbdb1842bf7ae80dc626f42f9/docs/numerical-audit/cadence_probe.py) the work is calculated afterwards. It can't steer the spacecraft. If I used occasional readings of a turning sail to supply the **force** for the next stretch of flight, I'd be changing the flight itself.
 
 ## How long is the useful part of the run?
 
