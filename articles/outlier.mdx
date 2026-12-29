@@ -1,0 +1,58 @@
+import Inbox from '../app/outlier/Inbox'
+
+The last three estimates of the harvest were 100, 110 and 105 tonnes. This morning's is 11,000 tonnes. I would ask whoever sent it to check the decimal point. I wouldn't move it myself. Even if the answer ought to be somewhere near 100, why assume the sender meant 110 rather than 1,100, or that the figure belongs to this crop at all?
+
+In an earlier review of forecasts I had the luxury of seeing the whole file. I wanted a short list of questions to put to the suppliers. One suggestion was to calculate the middle half of the distribution and use its width to decide which forecasts were unusually far out. I dropped that idea. For a given crop, place and year there were often only a handful of estimates, and some were revisions of others. It was quite possible for the same forecaster to supply most of that middle half.
+
+I kept a much cruder check on orders of magnitude. There's a timing question hidden in that choice. Could I have sent the same questions if I'd been reviewing each forecast as it came in?
+
+## Six opportunities to call
+
+Here's a new experiment with invented numbers, including the three above. All the estimates refer to the same harvest, in tonnes. They arrive in order, with no ties. **Accept** files the number as received, **Flag** asks for confirmation and **Defer** leaves the decision open. No replies come back during this exercise. Each choice stands once the next message arrives.
+
+Alongside your decisions, a mechanical reviewer compares each number with the median of all earlier receipts. Divide the larger of the two by the smaller. If that factor exceeds 100, send a query. With fewer than three earlier receipts the reviewer would defer, so the three opening figures are just enough to get started. Even a queried number stays in the raw file for the next comparison. That way both reviewers see the same messages whatever you decide.
+
+<Inbox />
+
+## Two calls either way
+
+The first call is about 11,000. The median is 105, so the upper limit is 10,500. The next message, 1.15, looks equally peculiar in the other direction. But the four numbers on file now have middle values of 105 and 110. Halfway between them is 107.5. Divide by 100 and the lower limit is 1.075. The mechanical reviewer lets 1.15 through.
+
+Now take each message out of the finished file in turn and compare it with the other eight. Leaving the candidate itself out matters: the only extra information in this second calculation comes from *later* receipts.
+
+For the first message the median rises to 115. Suddenly 11,000 fits under the limit of 11,500. For the second the median rises to 125, putting 1.15 below the new floor of 1.25. The last message gets a call either way. It has no future to borrow from.
+
+Both runs produce two queries in six arrivals. If all I budgeted for was the number of phone calls, I'd miss the difference entirely. The full file is a perfectly reasonable resource for an audit today. Using it to say what I would have noticed on the first morning is look-ahead bias.
+
+The median does useful work here. After the first arrival the mean would be 2,828.75 tonnes, almost entirely determined by the very entry under suspicion. But the median still moves when another observation changes the middle ranks. Pooling several years for a steadier comparison introduces another choice: a year with ten updates gets ten votes against a year with one. An expanding operation can also outgrow its own history.
+
+## A test with an answer key
+
+There is no record of what the senders meant in that inbox. Scoring the live rule against the finished file would give it one match out of two flags. Calling that 50% precision would quietly promote the second reviewer to an eyewitness.
+
+For a test where I can count actual transcription mistakes, start again with the same three opening receipts. This time stipulate that the senders meant **110, 115, 120, 130, 140 and 135**. Change one of those six numbers in transit, run the live check at its arrival, then restore it before testing the next position. Each cell below counts how many of the six altered messages prompted a query.
+
+<table>
+  <thead>
+    <tr><th scope="col">Decimal places shifted</th><th scope="col">To the left</th><th scope="col">To the right</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">One</th><td>0</td><td>0</td></tr>
+    <tr><th scope="row">Two</th><td>0</td><td>6</td></tr>
+    <tr><th scope="row">Three</th><td>6</td><td>6</td></tr>
+  </tbody>
+</table>
+
+The unaltered run gives no warnings. The puzzle is the middle row. The rule treats multiplication and division symmetrically, yet it catches every two-place slip in one direction and none in the other.
+
+Take the first intended value, 110. Moving its decimal point two places right produces 11,000, which crosses 10,500. Moving it left produces 1.10, which stays above 1.05. In fact, **every intended value in this run is above its prior median**. Multiplication by 100 preserves that lead over the upper limit. Division by 100 leaves the result just above the lower limit. A series consistently just below its baseline would reverse the result.
+
+That experiment measures sensitivity to particular mistakes in a particular sequence. It says nothing about how often people make them. A perfectly transcribed but wildly optimistic forecast would count as a clean receipt. A forecast copied into the wrong units could pass the check and even land closer to the eventual harvest.
+
+## What would settle it?
+
+It helps to finish the sentence “six standard deviations away” too. Suppose an eventual harvest misses the average forecast by 12 tonnes. If forecasters disagree with one another by a standard deviation of 2 tonnes, that's six times their spread. If past errors of the average forecast have a standard deviation of 8 tonnes and mean zero, the same miss is 1.5 historical error standard deviations. Forecasters can agree closely and be wrong together. Neither calculation gives the probability that someone mistyped the forecast.
+
+To evaluate the calls, I'd keep the original message, the time it became available and the decision made then. I'd ask the supplier for the intended quantity and unit **as issued**, separately from any later revision. I'd also check a random sample of the messages that went through unchallenged. Otherwise the only mistakes I could learn about would be the ones I already suspected.
+
+If the supplier confirms that 11,000 tonnes was exactly what they meant, that closes the query. Whether I believe their estimate is still open.

@@ -1,0 +1,46 @@
+.inbox strong {
+  font: 550 clamp(1.25rem, 4vw, 1.65rem)/1.4 var(--serif);
+}
+.actions {
+  display: flex;
+  gap: .65rem;
+  margin-block: 1rem 1.4rem;
+}
+.actions button {
+  border: 1px solid var(--blue);
+  color: var(--blue);
+  background: white;
+  padding-inline: .65rem;
+  min-width: 26%;
+  font-weight: 550;
+}
+.actions button:is(:hover, :focus-visible) {
+  color: white;
+  background: var(--blue);
+}
+.archive {
+  color: var(--muted);
+  margin-bottom: .45rem;
+}
+.line {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  text-align: right;
+  padding: .45rem .5rem;
+  border-top: 1px solid var(--line);
+}
+.line:first-child {
+  color: var(--muted);
+  font-weight: 560;
+}
+.line[aria-current] {
+  background: white;
+  color: var(--blue);
+  font-weight: 650;
+}
+.flag {
+  font-weight: 700;
+  text-decoration: underline 2px;
+  text-underline-offset: .22em;
+  color: var(--blue);
+}

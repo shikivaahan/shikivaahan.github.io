@@ -117,6 +117,11 @@ export const notes = [
     summary: "Two masses, three springs and a loop over objects. Updating them one at a time can conserve energy perfectly while exciting the wrong motion.", related: "stability",
   },
   {
+    slug: "outlier", field: "Statistics", title: "Which forecast would you send back?",
+    group: "records",
+    summary: "Six forecasts arrive one at a time. Checking them against the finished file gives the same number of warnings, but sends a different question to the supplier.", related: "replay",
+  },
+  {
     slug: "bessel", field: "Numerical integration", title: "Two trapezoidal rules and a backwards sum",
     summary: "Reconstructing two MATLAB integration errors. The comparison turns on how frequently a circle is sampled and the order in which the program visits its points.", related: "quadrature",
   },
