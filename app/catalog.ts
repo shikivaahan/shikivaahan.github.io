@@ -152,6 +152,10 @@ export const notes = [
     summary: "One bound allows a disturbance of 1% of the clearance. The exact answer is closer to 3%. An accounting of the missing margin.", related: "springs",
   },
   {
+    slug: "sampling", group: "mathematics", field: "Numerical integration", title: "A sail seen by strobe light",
+    summary: "Eight exact readings of a rotating thrust give a fictitious sideways push. Move the readings by five seconds and the push reverses.", related: "propagator",
+  },
+  {
     slug: "dependencies", field: "Proof translation", title: "The declarations nobody wrote",
     group: "records",
     summary: "Extracting a textbook for translation from Rocq to Lean. One parser has a single prerequisite, four or thirty-five, depending on what you need the graph for.", related: "contracts",

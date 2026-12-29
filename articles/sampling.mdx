@@ -1,0 +1,63 @@
+import { Strobe, Alarm } from '../app/sampling/Readings'
+
+Give me the direction of a solar sail every ten seconds, correct to as many decimal places as I like. From eight of those readings I can get a change in sideways velocity of 80 millimetres per second. Take the readings five seconds later and I get 80 in the opposite direction.
+
+The right answer in this example is zero. I can get that too, by taking the readings two and a half seconds late. Now every single one says there's no sideways acceleration.
+
+## Which part of the sail goes round?
+
+A question I had about my [orbit calculations](/propagator/) was how much of a sail's rapid motion I could afford to skip. I wanted to follow the orbit for months. I also wanted to know if the sail started wobbling badly enough that I ought to stop skipping. A suggestion to average over the spin raised a more basic difficulty. Which quantity would I average?
+
+Paint a stripe on a circular mirror and spin it like a record. The stripe goes round, but the direction perpendicular to the mirror, its **normal**, stays put. Sunlight reflected by an ideal mirror pushes along that normal. No matter how fast the stripe goes round, the push doesn't average away.
+
+Instead, tilt the mirror so its normal traces a cone, like the axis of a wobbling top. For this calculation the cone is centred on the direction the sunlight travels. The normal stays 30° from that direction and goes round once every ten seconds. This is a prescribed motion, not a prediction of how a particular sail spins.
+
+Look along the beam and pick right as positive. The sideways part of the push points right, up, left, down and back to the right. Choose the sail's area per unit mass to give a peak rightward acceleration of 1 mm/s². With time in seconds the rightward component is simply
+
+$$
+a_x(t)=\cos(2\pi t/10)\ \mathrm{mm/s^2}.
+$$
+
+Try changing **start** to **midpoint**. Then shorten the step from 10 to 9.5 seconds and watch which way the row of hands turns. Leave the shadow off for now.
+
+<Strobe />
+
+## The slow turn that isn't there
+
+In 9.5 seconds the hand goes forwards 342°. Between photographs it appears to go *backwards* 18°. It takes twenty photographs' worth of time, 190 seconds, to complete one apparent reverse turn. That's a perfectly plausible slow change in steering if all I have is the photographs. This ambiguity is called aliasing.
+
+Saving a photograph every ten seconds doesn't by itself change a computed orbit. Here I've made the further decision to use the acceleration in the photograph for the **entire interval**. The last interval gets cut short at 80 seconds. If a solver evaluates the force several times inside each step, those times and their weights matter, even if it only writes one line to disk.
+
+There's a cheap exact calculation for this particular wobble. Each fully illuminated turn contributes zero sideways velocity. I could advance a hundred turns at once. I'd still have to account for the push **along** the beam.
+
+For an ideal reflector tilted by an angle $\beta$, the area intercepting light falls by a factor of $\cos\beta$. The momentum reversed normal to the mirror per photon falls by another $\cos\beta$. Projecting that normal push along the beam costs a third factor. So over a full turn I get $\cos^3(30°)$, about **65%** of the face-on acceleration along the beam. If I average the normals, then turn the result back into a unit vector, it points straight down the beam. A mirror set to that average direction gives me **100%**.
+
+## Five seconds in the dark
+
+Turn on the shadow with a 10 second step and readings at the start. From 32.5 to 37.5 seconds the sail gets no light at all. The calculation still returns 80 mm/s. None of its readings has changed.
+
+A different error awaits the method that skips whole turns. If I simply multiply its zero sideways average by the 75 seconds of sunlight, I still get zero. But the half turn I cut out was the one pushing left.
+
+For shadow entry at $s$ and angular rate $\omega=2\pi/10$ radians per second, subtract the missing area from the eight complete turns. In mm/s this gives
+
+$$
+\Delta v_x = \frac{\sin(\omega s)-\sin(\omega(s+5))}{\omega}.
+$$
+
+That's **+3.18 mm/s**. Slide entry to 37.5 seconds and the answer becomes **−3.18 mm/s**. Only the timing changed. The experiment treats entry as dark and exit as light. That convention affects a reading right on the boundary but makes no difference to the integral.
+
+There's an instructive near miss at a 5 second step. Two opposite readings per turn cancel exactly in full light. At the original shadow setting, taking readings at the start now gives +5 mm/s. Taking them in the middle gives zero. Both rules got the full turns right. Neither got the surviving pieces right.
+
+Here I can split the calculation at both shadow edges, skip whole lit turns and integrate the leftover arcs. An [actual eclipse](/eclipse/) can have a gradual transition. I'd need the fraction of sunlight remaining *as the normal turns* through that transition. Total time in sunlight alone wouldn't do.
+
+## When to stop skipping
+
+My other requirement was to catch a change in the wobble early enough to switch to finer steps. Suppose I check the cone angle at the end of every turn and switch if it exceeds 36°. Here's a separate test of that rule, with the angle made to rise smoothly from 30° to 42° and back during one turn.
+
+<Alarm />
+
+Between 40 and 50 seconds I added $12°\sin^2(\pi(t-40)/10)$ to the tilt. The angle exceeds the limit for five seconds, from just after 42.5 until just before 47.5. At both ends of the turn even the *rate* of change is zero. There's nothing in those two inspections to distinguish the excursion from a quiet sail.
+
+This is a deliberately hidden excursion, not a simulation of an instability. To make a promise about what the inspections can catch, I'd need information from outside the sampled record. For example, suppose I know the tilt can change by at most $L$ degrees per second. Every instant between two checks $h$ seconds apart is within $h/2$ of one of them. If both readings are 30°, the angle anywhere between them is at most $30°+Lh/2$. At ten seconds I'd need a bound of 1.2°/s or less to rule out exceeding 36° that way.
+
+Without such a bound I'd keep the state at the start of each skipped interval and compare selected intervals against a calculation that follows the wobble. That would give me somewhere to restart if the comparison failed. It would also leave a very specific gap in the evidence: a brief excursion in an interval I never checked could still pass unnoticed.
