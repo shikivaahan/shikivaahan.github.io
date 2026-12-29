@@ -1,0 +1,113 @@
+One of my first proofs concerned a program that stores a number in memory, reads it back, goes round a loop once and returns the number. My specification was false for every input.
+
+I'd allowed an observer to take 100 steps through a mathematical model of the program. By the time the observer had worked through the setup, the call, the loop and the return, it needed 144. These are steps in an interpreter, not clock cycles or even a count of instructions in the loop.
+
+This was an early experiment with proving properties of compiled programs. I wanted to do something considerably bigger: take a numerical library, prove the useful facts about each of its routines once and let other routines rely on them. Even with the one-iteration loop, asking a proof assistant to expand the whole interpreter and work out the result for a symbolic input proved impractical. And if it had worked, I would have had to do it again inside every program that called the loop.
+
+## What survived the first experiment
+
+The intermediate language here is [LLVM IR](https://llvm.org/docs/LangRef.html), which a compiler such as Clang can produce from C or C++. It's low enough down that a load from memory is an instruction I can point to. I don't have to build a model of C++ templates to explain what a particular instantiation does. It's high enough up that I can still see functions and loops, provided the compiler hasn't inlined or transformed them beyond recognition.
+
+That qualification matters even with modest optimisation. In two builds of the same numerical source, I can follow a quadrature routine called `zwgj` to a derivative routine called `jacobd` if I disable inlining. With ordinary `-O1` in the strict scalar build, the call to `jacobd` is gone. Its arithmetic sits inside `zwgj`, which calls the polynomial evaluator directly. A theorem for calls to `jacobd` no longer has a call to attach to there. The mathematics may still be reusable.
+
+[Vellvm](https://doi.org/10.1145/3473572) gives mathematical rules for a substantial sequential subset of LLVM. Its programs can return a result, take a silent step or ask for something to happen, such as reading memory, then continue with the reply. A handler supplies the reply and updates the state. You can reason about a stretch of program by describing where it leaves the state and what the rest of the program gets to see.
+
+For the little loop, I split the proof at blocks of instructions, joined the blocks into a function and then accounted for setup and the call. The proof in [Rocq](https://rocq-prover.org/) gives 143 silent steps followed by a return. Looking at that return takes the last unit of the observer's budget. So there are two results: the original observer reports no answer for every 64-bit input, and the one with budget 144 reports the input unchanged. It was worth keeping the unsuccessful specification around long enough to prove exactly why it failed.
+
+I tried reusing the instruction proofs on eight program/property pairs. Only one got past problems with the statements, setup and resources far enough to make a meaningful comparison, and that one stalled. A later experiment with Nektar++ gave a small, definite result: the same proof about loading a double from memory worked at two different instructions in a compiled routine.
+
+For a whole function I'd use a different test. Give somebody verifying a caller the *statement* of the result about the function it calls. Take away the function's proof. See how far they get.
+
+## The call I wanted to make
+
+In [Nektar++](https://www.nektar.info/), `Jacobz` looks for points where a polynomial crosses zero. It asks `jacobfd` to evaluate the height and slope at a guess, then uses both to improve the guess. The [public source](https://doc.nektar.info/doxygen/5.0.0/_polylib_8cpp_source.html#l01211) shows the algorithm. Here's the important part of the first-root case in abbreviated form:
+
+```text
+jacobfd(1, &r, &height, &slope, degree, a, b)
+step = -height / (slope - sum * height)
+r = r + step
+```
+
+The sum accounts for earlier roots. For the first root it's zero. The ampersands mean the routine gets the addresses of three variables belonging to its caller. It returns no number at all in the ordinary sense. `Jacobz` expects to find two numbers in its own memory and the old guess still there when it needs it.
+
+The early polynomial proofs covered degrees zero and one. They could start with the input memory supplied, initialise an otherwise empty environment, install the function and run it to completion. A nested call can't do that. When `Jacobz` pauses, it has live local variables, a stack of callers and a table relating function addresses to code. Resetting any of that to make my earlier theorem apply would change the program.
+
+I also had the wrong kind of evidence. Once a handler has carried out a write, I might know all the final bytes and the exact number of silent steps, yet be unable to tell which address was written. Consider storing a one into a cell that already holds a one. A proof that the cell ends up holding one doesn't establish that a store took place. Conversely, a proof of a store to that address won't tell me what survived the next store.
+
+I could reuse facts about the individual loads, stores, arithmetic and branches. I had to put the blocks back together at a point where I could still see the effects.
+
+## A restriction worth getting right
+
+One reason to care about the order of those effects is that two addresses can refer to the same storage. Suppose the caller has finished with a list of coordinates and would like to overwrite them with the answers. For the line $2x$, a loop going from left to right can safely replace each point as it goes. Starting the output **one cell later** gives this instead:
+
+```text
+Before      1/8   −1/2    1/4     ·
+Write 1     1/8  [ 1/4]   1/4     ·
+Write 2     1/8    1/4  [ 1/2]    ·
+Write 3     1/8    1/4    1/2   [ 1]
+```
+
+The middle answer should have been $-1$. In a proof by induction over the loop, the useful fact is that every input still to be read has its **entry** value. With the destination at or below the source, the forward loop preserves that fact. Move the destination up a cell and it fails on the first write.
+
+For the actual `jacobfd`, the safe arrangement depends on the degree and on which outputs the caller requests. Degree two, polynomial only, still permits the in-place case. At degree three the program makes another pass that needs the coordinates again. And when the caller asks for a higher-degree derivative, even overwriting the coordinate at the *current* index can be too early.
+
+Look at [the two assignments in the derivative loop](https://doc.nektar.info/doxygen/5.0.0/_polylib_8cpp_source.html#l01103). For the quadratic $P_2(x)=(3x^2-1)/2$, they amount to
+
+```text
+d[i] = -2*z[i]*P2[i] + 2*P1[i]
+d[i] = d[i] / (1 - z[i]*z[i])
+```
+
+Here $P_1(x)=x$. At $z=1/2$ the polynomial is $-1/8$. The first assignment stores $9/8$. The denominator should be $3/4$, giving the correct slope $3/2$. But if `d` and `z` are the same array, the second line reads back $9/8$ as the coordinate. The denominator becomes $-17/64$ and the result is about $-4.2353$. This happened in a replay of the compiled routine with deliberately overlapping storage. It isn't a report that the root finder makes that call. It uses distinct variables.
+
+So for degree two and above I require derivative cell $i$ to miss every coordinate cell $j\ge i$, including $i$ itself. It may overwrite a coordinate already consumed if the caller grants write access. Requested polynomial and derivative arrays must be separate, and if both are requested at these degrees, the polynomial output must leave the coordinates alone for the derivative pass. A blanket ban on overlap would have made the proof easier by excluding useful calls.
+
+## A private record and a public contract
+
+The arrangement I use now is a version of an old idea in program logic: specify what a function requires, what it gives back and which parts of memory it can affect. [Verifiable C](https://vst.cs.princeton.edu/veric) is a substantial example of this approach at the C level. My problem was to make the handover work on the events and function calls of the Vellvm interpreter.
+
+On the **inside**, I keep a record of each handled event: state before, request, reply and state after. Adjacent states must match. A load must be permitted across its entire span, not just at its starting address. A store must leave unrelated bytes alone at that step. The proof has to establish termination and cover the allowed replies, rather than exhibit one fortunate run. Erasing the extra record has to give back the execution of the interpreter I started with.
+
+The first attempt at checking resources missed something. A stack frame can be empty. Popping a caller's empty frame can pass a check that protects every one of the caller's bytes. There aren't any bytes in that frame to complain about. A checked counterexample to the old rule led to a separate requirement that the protected part of the stack survive each step. The function can still push and pop its own frames. This was a fault in the proposed rule, not evidence of a bad stack operation in the polynomial code.
+
+On the **outside**, the caller supplies the arguments and a loan: which existing bytes the routine may read and which it may write. Lending storage doesn't give the borrower permission to free it. The routine can acquire fresh scratch space. On return the caller gets facts about values, preserved state and selected stores. For example, the contract promises a scalar store for each requested polynomial cell. The degree-zero derivative uses a bulk fill; its zero values are promised, but a sequence of individual double stores isn't.
+
+An earlier way of joining proofs asked the caller to establish facts about the two internal event histories and their concatenation. That rather defeated the purpose. In the current substitution rule, the **proof of the rule** does the joining. At a call site the user of the rule has to establish that the function address resolves to the certified body in this table, that the actual arguments and current state meet its requirements, and that the caller can lend the required permissions. The proof of the rest of the caller then starts in the state the callee actually returned. It gets the public promises, without inspecting the callee's scratch addresses or proving its loops again.
+
+<details>
+<summary>Where recursion and initialisation complicate this rule</summary>
+
+For a family of functions, proving A assuming B and proving B assuming A would be circular. The linked composition theorem takes a well-founded order on invocations, including their entry states. Each recursive use must justify a smaller invocation at the actual call. In an acyclic call graph the function names alone can supply the order. A loop can call the same lower-ranked function many times. Termination of the loop *between* calls remains the caller's responsibility.
+
+A separate issue is what survives a call when I need to know which bytes have been initialised. Suppose $I$ is the set known to be initialised before the call, $W$ the footprint the borrower may overwrite, and $G$ the bytes guaranteed to be initialised on return. A conservative transfer rule for a suitably tracked call is
+
+$$
+I'=(I\setminus W)\cup G.
+$$
+
+Anything writable but not guaranteed drops out. A more detailed history check justifies a read from entry data or a still-valid earlier write, and prevents a write to an old allocation from justifying a read after its storage has been recycled. There are generic proofs for tracking such facts. The existing `jacobfd` execution result does **not** discharge the stronger combined history requirements throughout the routine. In particular, the occurrence of a typed store doesn't say what it stored, how often or in what order.
+
+</details>
+
+## What ran, and what follows
+
+For `jacobfd` I have a machine-checked contract for a linked LLVM function across the admitted polynomial degrees, including the higher-degree loop, empty calls and independently optional outputs. It gives normal return, the output cells specified by the ordered binary64 operations, preservation of the caller's frames and live objects, and unchanged bytes outside the output footprint. It assumes suitable storage and input contents, legal overlaps, sizes, room for scratch and the required function bindings.
+
+Even the size condition depends on the call. At higher degrees the code keeps two previous polynomials. If the caller doesn't supply space for the current polynomial, the routine needs a third scratch array. For $m$ points the count $2m$ or $3m$ must fit the signed 32-bit multiplication used on that path, before counting eight bytes per double. Omitting an output can make an otherwise acceptable problem *too large*.
+
+The `Jacobz` proof picks up at the compiled call with the requisite local values already in place. It uses the public result, follows the first-root branch, loads the numbers and reaches the store of the updated guess. There's a concrete permitted starting state for every positive signed 32-bit degree. In one of those states the result of the update is **positive infinity**.
+
+Take degree two, both parameters zero and the guess zero. The height is $-1/2$ and the slope is zero. In the ordered calculation above the update divides $+1/2$ by positive zero. The machine model gives infinity. That's a useful check on the *statement* of the theorem. It doesn't say the real initialisation code ever chooses this guess, let alone that the iterations converge. To exclude this case I need facts about how the root finder reaches the call, not another proof of what the polynomial loop does.
+
+<details>
+<summary>Exactly which build and which assumptions?</summary>
+
+The polynomial target is a function extracted from Nektar++ source revision `5ed366798a`, compiled with Clang 18.1.8, C++17, `-O1`, `-fno-vectorize`, `-fno-slp-vectorize`, `-fno-fast-math` and `-ffp-contract=off`. The public 5.0.0 listing linked above illustrates the formulas, not the build of record. The theorem concerns the imported, linked representation with resolved attributes, using [Vellvm](https://vellvm.github.io/vellvm/) revision `553e14e147` and its unbounded pointer model. The invocation starts after symbol installation. Heap operations are interpreted in that model; workspace assumptions don't prove a physical allocation will succeed.
+
+I rely on Rocq's kernel and the logical foundations used by the proofs, including classical reasoning and functional extensionality. There's a second, engineering question about correspondence. The extraction, compiler, parser and repairs to printed syntax must faithfully supply the program I intend to study. Checking the imported representation against regenerated output helps detect drift, but doesn't prove the translation. Nor have I proved C++ lifetime rules, backend code generation, a vectorised build or concurrent execution.
+
+I've used AI agents in proof development. One review experiment explains why I care about checking the precise theorem as well as the foundations it uses. In a disposable copy, adding the premise `False` to a result left all 116 inspected names and sets of foundational assumptions unchanged. The weakened theorem was still provable. A client requiring the original conclusion directly rejected it: the client now had to supply a proof of falsehood. An audit of axioms alone can't detect that change.
+
+</details>
+
+Another caller, `jacobd`, needs a guarantee about **accuracy**. There the work is further along mathematically and less far along in the compiled caller. [Seven times tighter, same arithmetic](/certificates/) shows exactly where the execution proof ends and the numerical argument takes over.

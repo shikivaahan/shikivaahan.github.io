@@ -1,0 +1,107 @@
+In March 2023 I asked for comments on three MATLAB functions. The first used the trapezoidal rule to estimate a Bessel function. The second was called `simpsonJ1`. It also used the trapezoidal rule, by accident.
+
+In a reconstruction with 16 intervals, putting the missing weights back in costs ten decimal places of accuracy. In another draft from the same week, reading a list backwards changes the sign of the estimate. Both results follow from the formulas in the loops.
+
+## The curve I was trying to draw
+
+The [Bessel function of order one](https://dlmf.nist.gov/10.9#E2) can be obtained by averaging an oscillating quantity over half a turn. For each value of $x$ between 0 and 10 I wanted
+
+$$
+J_1(x)=\frac1\pi\int_0^\pi \cos(t-x\sin t)\,dt.
+$$
+
+Call the quantity inside the integral $f(t)$. The two ends are particularly obliging. Whatever $x$ is, $f(0)=1$ and $f(\pi)=-1$. At $x=0$ the entire calculation reduces to averaging a cosine from crest to trough. The answer is zero.
+
+### Two spellings of a sum
+
+Divide the interval into $N$ equal pieces. Each interior sample belongs to the two adjacent trapezoids. The first and last samples belong to just one, so get half the weight. After dividing by the length of the interval the result is
+
+$$
+T_N=\frac1N\left[\tfrac12 f_0+f_1+\dots+f_{N-1}+\tfrac12 f_N\right].
+$$
+
+Simpson's rule fits parabolas through successive triples of samples. For even $N$ the pattern of weights is $1,4,2,4,\ldots,2,4,1$, with a divisor of $3N$. My draft did split the interior sum into odd and even terms. It multiplied those totals by four and two, then stored the results under slightly different variable names. The return expression used the **original** sums and divided by $N$. It also set $N=100$ internally regardless of the argument.
+
+In other words every sample got weight one. That overcounts the ends, but the extra half of $+1$ and the extra half of $-1$ cancel. The two programs implement the same rule on this family of curves, apart from rounding and the fixed interval count. I could have checked them against each other at a thousand different values of $x$ without finding the mistake. A single constant function would have done it: the supposed average of one is $101/100$.
+
+## What the repair costs
+
+For this reconstruction I let $N$ vary and used 60 decimal digits so the arithmetic wouldn't hide the difference. These are absolute errors at the far end of my original range, $x=10$.
+
+<table>
+<thead><tr><th>Intervals</th><th>Trapezoids</th><th>Simpson</th></tr></thead>
+<tbody>
+<tr><td>4</td><td>0.07114</td><td>0.20002</td></tr>
+<tr><td>8</td><td>0.004002</td><td>0.02905</td></tr>
+<tr><td>16</td><td>2.50 × 10⁻¹³</td><td>0.001334</td></tr>
+<tr><td>32</td><td>3.67 × 10⁻⁴⁴</td><td>8.35 × 10⁻¹⁴</td></tr>
+</tbody>
+</table>
+
+The 16-interval result makes sense if you write Simpson's rule in a way that exposes the coarser calculation inside it:
+
+$$
+S_{16}=T_{16}+\frac{T_{16}-T_8}{3}.
+$$
+
+Check the weights. The odd samples appear only in $T_{16}$; the even ones also have a contribution subtracted from $T_8$. For an ordinary leading error proportional to the spacing squared, doubling the spacing makes the error four times as large. The correction then cancels it. Here $T_{16}$ is already accurate to a quarter of a part per trillion on the integrand's unit scale. The correction brings back a third of the much larger error in $T_8$.
+
+The special feature is the other half of the turn. From $\pi$ to $2\pi$ the curve retraces the first half in reverse. Our trapezoid average is therefore exactly the average of $2N$ equally spaced points around a smooth periodic curve. A whole number of equally spaced samples around a circle cancels a sine or cosine wave unless the samples keep landing at the same phase. Only frequencies that are multiples of $2N$ can contaminate the mean. For this curve the surviving high frequencies get very small very quickly.
+
+<details>
+<summary>Which frequency accounts for the jump at 16?</summary>
+
+The [Bessel generating function](https://dlmf.nist.gov/10.12#E1) gives $e^{i(t-x\sin t)}=\sum_{k=-\infty}^{\infty}J_k(x)e^{i(1-k)t}$. Summing the complex exponentials on the $2N$ points leaves $k=1+2Nm$ for integer $m$. The $m=0$ term is the desired integral. Pairing positive and negative $m$ gives
+
+$$
+T_N-J_1(x)=\sum_{m=1}^\infty\left[J_{2Nm+1}(x)-J_{2Nm-1}(x)\right].
+$$
+
+At $N=8$ the first pair uses orders 17 and 15. At 16 it uses 33 and 31. At fixed $x$ the leading term of the [large-order expansion](https://dlmf.nist.gov/10.19#E1) decays roughly as $(x/2)^k/k!$. There is no reason to expect a factor of four between these errors.
+
+</details>
+
+## Reading the points backwards
+
+The other implementation used Gaussian quadrature. Instead of equally spaced points it used specially chosen positions and weights. I was concerned about complex numbers appearing among roots that should have been real. I wanted to keep my own nodes and weights. To isolate a different fault in one draft, I've done the opposite here: take well-behaved Gauss–Legendre data from SciPy. Leave the loop alone.
+
+The weights $w_i$ sum to two because they were made for the interval from −1 to 1. The sample angles $t_i$ have already been mapped to the half-turn. The correct average is $\tfrac12\sum_i w_i f(t_i)$. This is the other calculation, written out to make the two accumulations visible:
+
+```text
+angle = 0
+sum = 0
+for each (angle_i, weight_i):
+    angle += weight_i * angle_i
+    sum   += weight_i * f(angle)
+return sum / 2
+```
+
+The first point is evaluated at its **weighted** angle. Every later point inherits all previous angles. Shuffling the pairs changes the calculation before any rounding error enters. Other drafts, including the later function I asked to have commented, used the mapped angle directly. These aren't results from a final submission.
+
+<table>
+<caption>Average at x = 0. The ordinary rule gives zero to rounding in either order.</caption>
+<thead><tr><th>Points</th><th>Small angles first</th><th>Large angles first</th></tr></thead>
+<tbody>
+<tr><td>8</td><td>0.21289</td><td>−0.52520</td></tr>
+<tr><td>32</td><td>0.33255</td><td>−0.41474</td></tr>
+<tr><td>128</td><td>0.36356</td><td>−0.38436</td></tr>
+<tr><td>1,024</td><td>0.37268</td><td>−0.37529</td></tr>
+</tbody>
+</table>
+
+At $x=0$ we're just averaging the cosine of the running angle. A point with twice the weight contributes twice as much to the average, so measure progress by the fraction $q$ of the total weight consumed. For many points the weighted distribution of angles approaches a uniform distribution on the half-turn. In increasing order the angle at fraction $q$ therefore approaches $\pi q$. Each bit of progress $dq$ adds weight $2\,dq$. The running sum inside the cosine approaches
+
+$$
+\int_0^q 2\pi s\,ds=\pi q^2.
+$$
+
+In reverse order the angle is instead $\pi(1-q)$, giving a running sum $\pi(2q-q^2)$. The first order spends more of the calculation near the crest. The second rushes past it and lingers near the trough. Integrating the two cosines gives $+0.3739828\ldots$ and its negative, since $2q-q^2=1-(1-q)^2$.
+
+<details>
+<summary>Why measure progress by weight?</summary>
+
+The uniformity here is **by weight**, not by point count. Positive Gaussian weights integrate any fixed polynomial exactly once the order is high enough. Approximating continuous functions on the interval by polynomials then gives convergence of the weighted distribution to the uniform one. Its limiting cumulative curve is continuous and strictly increasing, so the weighted quantiles converge too. An ordinary unweighted histogram of the nodes would give the wrong explanation.
+
+</details>
+
+[Calculation and controls](https://github.com/shikivaahan/shikivaahan.github.io/blob/main/experiments/bessel/rules.py) · [The corresponding problem in a numerical library: tests whose answers are all zero](/quadrature/)

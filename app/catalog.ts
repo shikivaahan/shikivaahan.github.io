@@ -1,87 +1,153 @@
+export const site = "https://shikivaahan.github.io";
+
 export const notes = [
   {
-    slug: "eclipse",
-    field: "Orbital mechanics",
-    title: "Why would a solar sail want an eclipse?",
-    summary: "I could point the sail once. Could Earth switch off the light just when it would otherwise slow the spacecraft down?",
-    related: "propagator",
+    slug: "eclipse", field: "Orbital mechanics", title: "Why would a solar sail want an eclipse?",
+    summary: "I could set the pointing direction once. Earth could switch off the light for part of every lap. The useful part of the shadow depends on which way the spacecraft is moving.", related: "propagator",
   },
   {
-    slug: "trust",
-    field: "MEng research",
-    title: "Can a verified program give the wrong answer?",
-    summary: "Two programs evaluate the same straight line. One returns zero and the other doesn’t. Which answer should a proof certify?",
-    related: "quadrature",
+    slug: "propagator", field: "Software design", title: "Why I built an orbital propagator",
+    summary: "What STK already offered, how to enter a two-sided sail and why I wanted one calculation to supply both the push and the twist.", related: "atmosphere",
   },
   {
-    slug: "propagator",
-    field: "Spacecraft software",
-    title: "Why I built another orbital propagator",
-    summary: "An early version of my sail could turn under sunlight in the dark. With established tools available, what was worth writing myself?",
-    related: "precision",
+    slug: "atmosphere", field: "Atmospheric drag", title: "How much air is there at 400 km?",
+    summary: "Two estimates during a geomagnetic storm, an ambiguity in the word altitude and a shortcut that worked better than remembering the density.", related: "parallel",
   },
   {
-    slug: "flight",
-    field: "Flight testing",
-    title: "The contour map I threw away",
-    summary: "Six simulator climbs left gaps in my performance map. Why would I repeat a speed I’d already flown before filling in a single gap?",
-    related: "gauge",
+    slug: "parallel", field: "Parallel computing", title: "Why eight workers took longer than one",
+    summary: "The spacecraft never interact. The programs simulating them still have to queue. A timing study of 64 flights, three ways of running them and the cost of sharing memory.", related: "horizon",
   },
   {
-    slug: "sparse",
-    field: "Machine reasoning",
-    title: "How much reasoning do I need to see?",
-    summary: "An explanation took 196 tokens. My shorthand took 6,078. What did I get for the extra work, and would I still pay for it?",
-    related: "trust",
+    slug: "horizon", field: "Validation", title: "How far can I trust a simulated orbit?",
+    summary: "A tiny change to the position of the Sun sent two predictions apart. Removing the shortcut under test left a harder problem: the reference calculation failed its own check.", related: "precision",
   },
   {
-    slug: "signal",
-    field: "Heat transfer",
-    title: "Can heat carry a message faster than light?",
-    summary: "The heat equation says the far end warms up immediately. Suppose I give you a thermometer with as many decimal places as you like.",
-    related: "heat",
+    slug: "trust", field: "MEng research", title: "Which answer should a proof protect?",
+    summary: "Two ways to evaluate a straight line disagree at zero. The answer worth keeping depends on what the caller meant.", related: "contracts",
   },
   {
-    slug: "duct",
-    field: "Gas dynamics",
-    title: "Why does air speed up in a pipe with friction?",
-    summary: "The pipe is straight, insulated and the same width throughout. The wall pulls backwards. Account for the other two forces and the answer depends on the speed of sound.",
-    related: "gauge",
+    slug: "contracts", field: "Compiled programs", title: "A proof the caller can use",
+    summary: "What needs to cross a function boundary, from a loop that runs once to a compiled root finder that borrows its caller’s memory.", related: "certificates",
   },
   {
-    slug: "gauge",
-    field: "Wind tunnel",
-    title: "Where did the skin friction go?",
-    summary: "My report put 85% of the drag down to friction. Reworking the readings gives a negative number. Which instrument would I check first?",
-    related: "flight",
+    slug: "certificates", field: "Error analysis", title: "Seven times tighter, same arithmetic",
+    summary: "An error estimate that fails for a line, a sharper guarantee for one caller and a quadratic whose computed slope is off by a third.", related: "recurrence",
   },
   {
-    slug: "quadrature",
-    field: "Numerical integration",
-    title: "The wrong rule that converged at fourth order",
-    summary: "A routine returns nothing but zeros and passes a whole family of tests. Even a working heat solver can hide a scale error.",
-    related: "trust",
+    slug: "recurrence", field: "Polynomial evaluation", title: "How a roundoff bound grew to 637",
+    summary: "A rounding error travels down two paths. Keeping track of its sign on both turns a useless estimate into a bound you can work out by hand.", related: "heat",
   },
   {
-    slug: "heat",
-    field: "Numerical methods",
-    title: "Why roundoff draws stripes",
-    summary: "A simulation puts hot and cold spots at alternate points along a rod. Changing just two starting values changes which pattern wins.",
-    related: "signal",
+    slug: "quadrature", field: "Numerical integration", title: "The wrong rule that converged at fourth order",
+    summary: "A routine returns nothing but zeros and passes a family of tests. Even a working heat solver can hide a scale error.", related: "bessel",
   },
   {
-    slug: "precision",
-    field: "Floating point",
-    title: "When smaller steps erase drag",
-    summary: "A spacecraft loses speed over a day. Divide the day into enough steps and the calculated loss vanishes.",
-    related: "propagator",
+    slug: "flight", field: "Flight testing", title: "The contour map I threw away",
+    summary: "I had six simulator climbs and gaps in a performance map. The most useful extra flight would have put a new line right on top of an old one.", related: "gauge",
   },
   {
-    slug: "stability",
-    field: "Control theory",
-    title: "Stable, but will it hit the wall?",
-    summary: "One bound allows a disturbance of 1% of the clearance. The exact answer is closer to 3%. Where did the margin go?",
-    related: "heat",
+    slug: "gauge", field: "Wind tunnel", title: "A second reduction of the wind tunnel readings",
+    summary: "My report put 85% of the drag down to friction. Reworking the pressure readings gives a negative number. A plan for a repeat test, starting with an empty tunnel.", related: "thermometer",
+  },
+  {
+    slug: "shape", field: "Orbit determination", title: "The orbit fit that forgot the shape",
+    summary: "Recovering an ellipse from ten positions without predicting where the satellite was at any particular time. A comparison with my discarded least-squares fit.", related: "thermometer",
+  },
+  {
+    slug: "thermometer", field: "Statistical physics", title: "Taking a temperature from one snapshot",
+    summary: "An old network experiment, 57 binary choices and seven independent cycles. How much can one frozen pattern tell us about the process that produced it?", related: "shape",
+  },
+  {
+    slug: "springs", field: "Dynamics", title: "The spring that shouldn't stretch",
+    summary: "Two masses, three springs and a loop over objects. Updating them one at a time can conserve energy perfectly while exciting the wrong motion.", related: "stability",
+  },
+  {
+    slug: "bessel", field: "Numerical integration", title: "Two trapezoidal rules and a backwards sum",
+    summary: "Reconstructing two MATLAB integration errors. The comparison turns on how frequently a circle is sampled and the order in which the program visits its points.", related: "quadrature",
+  },
+  {
+    slug: "heat", field: "Heat equation", title: "Why roundoff draws stripes",
+    summary: "A simulation puts hot and cold spots at alternate points along a rod. Changing just two starting values changes which pattern wins.", related: "signal",
+  },
+  {
+    slug: "precision", field: "Floating point", title: "When smaller steps erase drag",
+    summary: "A spacecraft loses speed over a day. Divide the day into enough steps and the calculated loss vanishes.", related: "horizon",
+  },
+  {
+    slug: "stability", field: "Control theory", title: "A clearance calculation for a stable system",
+    summary: "One bound allows a disturbance of 1% of the clearance. The exact answer is closer to 3%. An accounting of the missing margin.", related: "springs",
+  },
+  {
+    slug: "dependencies", field: "Proof translation", title: "The declarations nobody wrote",
+    summary: "Extracting a textbook for translation from Rocq to Lean. One parser has a single prerequisite, four or thirty-five, depending on what you need the graph for.", related: "contracts",
+  },
+  {
+    slug: "labels", field: "Language models", title: "Which word is false?",
+    summary: "Two pumps start half an hour apart. Three annotators agree on the facts and give the word ‘at’ different labels.", related: "sparse",
+  },
+  {
+    slug: "sparse", field: "Machine reasoning", title: "How much reasoning do I need to see?",
+    summary: "An explanation took 196 tokens. My shorthand took 6,078. Looking back at the cost of SparseIR and two wrong answers its checker accepted.", related: "labels",
+  },
+  {
+    slug: "joins", field: "Data engineering", title: "An outer join in pieces",
+    summary: "Three ways to split two large tables give three wrong answers. The deciding question is when you can call a row unmatched.", related: "replay",
+  },
+  {
+    slug: "replay", field: "Data engineering", title: "The first snapshot wins",
+    summary: "A change to one field in a data feed turns a passing unit test into a recipe for discarding every later snapshot.", related: "joins",
+  },
+  {
+    slug: "seasons", field: "Solar geometry", title: "Where two summers become one",
+    summary: "At 20° north the Sun passes overhead twice a year. Neither day gets the most sunlight. Noon, daily energy and temperature give three different boundaries.", related: "signal",
+  },
+  {
+    slug: "signal", field: "Heat transfer", title: "Can heat carry a message faster than light?",
+    summary: "The heat equation says the far end warms up immediately. Suppose I give you a thermometer with as many decimal places as you like.", related: "heat",
+  },
+  {
+    slug: "duct", field: "Gas dynamics", title: "Acceleration in a pipe with friction",
+    summary: "The wall always pulls backwards. Work out what the air on either side of a section does and the net force changes sign at the speed of sound.", related: "gauge",
   },
 ] as const;
-export const site = "https://shikivaahan.github.io";
+
+export type Slug = (typeof notes)[number]["slug"];
+export function note(slug: Slug) {
+  return notes.find(entry => entry.slug === slug)!;
+}
+
+export const collections = [
+  {
+    slug: "space", title: "A sail in low Earth orbit",
+    summary: "Project Svarog and the simulator I built to study it. Start with the work sunlight can do in one lap, or with the engineering of a thousand flights.",
+    introduction: "Our team could test whether a folded sail would open in the stratosphere. That flight couldn't tell us whether a deployed sail would gain orbital energy. In low Earth orbit the same sheet that reflects sunlight catches the air. The answer depends on how the sheet turns and where the spacecraft spends the next few weeks.",
+    route: "The first two pieces set out the mission and the model. For a software route, start with the eight-worker timing study. The final piece explains why I couldn't use one expensive simulation as the answer key for the cheap ones.",
+    entries: ["eclipse", "propagator", "atmosphere", "parallel", "horizon"],
+  },
+  {
+    slug: "verification", title: "Proving a numerical calculation",
+    summary: "My MEng research on Nektar++. Follow a number from a mathematical definition, through compiled instructions, into the next calculation.",
+    introduction: "When a flow simulation needs the slope of a curve, another routine may have to supply the curve's value first. A proof about the slope is of little use if the first routine wrote its answer over an input the second still needs. Even with the right numbers in memory, the calculated slope can be too large by a third.",
+    route: "Start with the straight line. The contracts essay follows the memory and control flow; the next two follow errors. The final heat experiment stands on its own as an example of a test that cannot distinguish two different algorithms. The research is ongoing, and the articles distinguish checked proofs from calculations on paper.",
+    entries: ["trust", "contracts", "certificates", "recurrence", "quadrature"],
+  },
+  {
+    slug: "measurements", title: "What the measurements leave out",
+    summary: "An aircraft performance map, a wind tunnel, ten satellite positions and a network of replies. Which conclusions survive a second look at the observations?",
+    introduction: "The flight map and the wind tunnel report both gave me numbers I could plot to far more precision than I could defend. In one I had mixed up operating conditions. In the other I had subtracted two estimates without establishing that they shared a reference.",
+    route: "The orbit and network studies both reduce a complicated observation to a simpler one. Keeping only directions cost my orbit fit the information I wanted. On the network, one count preserves all the information about temperature at equilibrium, yet loses a useful way to check the model itself.",
+    entries: ["flight", "gauge", "shape", "thermometer"],
+  },
+  {
+    slug: "numerics", title: "Tests for a simulation",
+    summary: "A motion forbidden by symmetry, a sum read backwards, a pattern in rounding errors. Small experiments for finding out what a program actually computes.",
+    introduction: "Before refining the grid or buying more computing time, it helps to have a prediction the code can't talk us out of. Two equally kicked masses should move together. Shuffling a list of weighted samples should leave the integral alone. A temperature made from two sine waves should excite just those two waves in a particular heat solver.",
+    route: "The first three studies reconstruct old calculations. The last two are supporting notes on the precision needed to store a change in velocity and the difference between eventual stability and a practical clearance limit.",
+    entries: ["springs", "bessel", "heat", "precision", "stability"],
+  },
+] satisfies Array<{ slug: string; title: string; summary: string; introduction: string; route: string; entries: Slug[] }>;
+
+export const essays = [
+  { id: "records", heading: "Records and reasoning", entries: ["dependencies", "labels", "sparse", "joins", "replay"] },
+  { id: "physics", heading: "Physical puzzles", entries: ["seasons", "signal", "duct"] },
+] satisfies Array<{ id: string; heading: string; entries: Slug[] }>;

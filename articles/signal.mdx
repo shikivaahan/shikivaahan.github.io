@@ -1,10 +1,8 @@
 import Walk from '../app/signal/Walk'
 
-I wanted to send one bit. At noon I either heat a spot on a long, cold rod or leave it alone. You watch a thermometer four metres away. We agree on the time in advance. How soon can you tell which I did?
+We agree on a time, a minute from now. At that instant I either heat a spot on a long, cold rod or leave it alone. You watch a thermometer four metres away. I want to send you one bit.
 
-The usual heat equation gives an answer I found difficult to accept. Pick **any** positive waiting time. A second, a nanosecond, less than the time it takes light to get there. In the heated case your end of the experiment is already warmer.
-
-By how much? Almost nothing. But that seems like an objection to my thermometer. Suppose I offer you one with as many decimal places as you like.
+Light needs about thirteen nanoseconds to cover those four metres. According to the usual heat equation your spot on the rod is already warmer after **one** nanosecond in the heated case. The predicted difference is absurdly small. That sounds like a limitation of the thermometer. Give me one with enough decimal places and the problem comes back.
 
 ## Where did the speed limit go?
 
@@ -69,6 +67,6 @@ The two copies describe the early motion if half the carriers start each way and
 
 [Huberman and colleagues](https://doi.org/10.1126/science.aav3548) used a laser interference pattern in graphite. Around 120 K they observed evidence of wave-like thermal transport called [second sound](https://news.mit.edu/2019/second-sound-observed-graphite-0314). The microscopic physics involves collective motion of lattice vibrations, not coins. The walk shows how a speed limit can disappear; it doesn't predict graphite's wave speed.
 
-There's an awkward qualification if you try this experiment on a computer. I can make hot and cold sites exchange places in a simulation of the **ordinary** heat equation too. [The time step alone can do it.](/heat/)
+One precaution if you're looking for a reversal in a computer model: [ordinary diffusion can produce alternating hot and cold sites](/heat/) when the numerical time step is too long.
 
 [Exact binomial calculation and plot](https://github.com/shikivaahan/shikivaahan.github.io/blob/main/app/signal/Walk.tsx)

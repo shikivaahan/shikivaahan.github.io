@@ -1,14 +1,12 @@
 import Balance from '../app/duct/Balance'
 
-I was following air down a straight pipe. It came in faster than sound, went through a shock and came out of the shock slower than sound. So far, fine. What I couldn't account for was the next part of the solution. The air started accelerating again. Given enough pipe it would get all the way back to the speed of sound.
+Air flowing steadily through a straight, insulated pipe of constant width can speed up as it rubs against the walls. In the standard one-dimensional model it has to speed up if it enters below the speed of sound and the only resistance is wall friction. Above the speed of sound, the same wall slows it down.
 
-The pipe didn't narrow. Nothing was heating the air. The only complication I'd added to the ideal pipe was friction.
+Both regimes can occur in the same pipe. The air enters supersonically and slows abruptly through a shock. Downstream of the shock it begins accelerating again. Treating friction as a drain on the energy of the gas makes the second part of this story very hard to explain.
 
-My question was how the gas could speed up while friction was taking energy out of it. There are two things to check there. **Which way does the total force point? And where, exactly, was the energy supposed to go?**
+## Three forces on the air
 
-## Put a scale on the wall
-
-Take a length of pipe downstream of the shock. Imagine weighing the forward pull of the air on the pipe. Say it's about 21 newtons. By Newton's third law the pipe pushes back on the air with the same force. That part of my intuition was right.
+Take a length of pipe downstream of the shock. Imagine measuring the forward pull of the air on the pipe. Say it's about 21 newtons. By Newton's third law the pipe pushes back on the air with the same force.
 
 But there are two more forces. The air immediately upstream pushes the contents of this section forwards. The air downstream pushes them back. If those forces are 100 and 60 newtons, the air has **19 newtons left over** to accelerate it. The wall still opposes every bit of that motion.
 
@@ -16,7 +14,7 @@ Here is a set of flows that actually give those forces, to rounding. Start at Ma
 
 <Balance />
 
-That accounts for the acceleration, but as an explanation it's incomplete. I've just chosen a convenient pressure drop. Why *must* the pressure fall enough to beat friction on the slow side? Why does it actually rise on the fast side?
+Those numbers explain how the gas *can* accelerate. To see why it must, we need to find out what pressure drop is compatible with a small change in speed.
 
 ## What a steady stream cannot do
 
@@ -48,7 +46,7 @@ Take air with $\gamma=1.4$. At Mach 0.5, for a small speed increase the pressure
 
 The extra kinetic energy in the slow stream comes from its enthalpy. In the Mach 0.5 to 0.8 example the air actually **cools** as it rubs along the wall. Its absolute temperature falls by about 7%. The pipe supplies no power.
 
-## If nothing leaves, what have we lost?
+## The pressure we can recover
 
 Imagine fitting an ideal diffuser at each measurement station in turn. It slows the gas to rest without further friction or heat exchange. In both cases the final temperature is $T_0$. But the gas from further down the pipe comes to rest at a **lower pressure**, even on the supersonic branch where the pressure in the pipe was rising.
 
@@ -60,11 +58,11 @@ $$
 
 So an increase in entropy demands a drop in stagnation pressure. I can't run the gas back to the original stopped state simply by slowing it more carefully. This is also how a stationary adiabatic shock can conserve stagnation temperature while costing stagnation pressure. Pressure itself isn't an amount of energy. At a specified surroundings temperature $T_a$, the lost opportunity for useful work per kilogram due to that entropy generation is $T_a\Delta s$.
 
-## What if I add another metre?
+## The last metre of pipe
 
 At Mach one the balance leaves nothing for friction at any finite speed gradient. I can't march the same smooth solution through that point. This is *choking*. For a subsonic supply with fixed reservoir conditions and sufficiently low back pressure, adding pipe beyond the limiting length means accepting a smaller mass flow. With a supersonic supply the location of a shock can change, or the upstream flow can reorganise. Whether a shock fits at all depends on the boundary conditions.
 
-That was the catch in my original question about narrowing a pipe. Mach one is a possible **end** of the post-shock run, not a speed the gas settles at for the remaining journey. And speeding up *along* one pipe doesn't mean a rougher pipe delivers more air.
+Mach one is a possible end of the post-shock run, not a speed the gas settles at for the remaining journey. The acceleration describes how speed changes from one end of a particular pipe to the other. It doesn't mean a rougher pipe delivers more air.
 
 ### Reproduce the arrows
 

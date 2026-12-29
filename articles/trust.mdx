@@ -1,14 +1,16 @@
 import Rounding from '../app/trust/Rounding'
 
-Suppose I give you two programs that evaluate the same straight line. One returns zero. The other returns a small positive number. I can prove that the first program did exactly what I asked it to do. I can also show you, by hand, that the second answer is better.
+I started out interested in comparing two versions of a program. If I change a slow piece of a fluid simulation to make it faster, I'd like to know whether I've changed the answer. One appealing way to put the question is to take the old program as the specification. Prove the new one does the same thing, and I don't even have to write down the mathematics the programmer had in mind.
 
-Would you accept a change to the first program that made it fail a test for bit-for-bit agreement?
+That last advantage is a fairly serious drawback if what I want to know is whether the mathematics made it into the program in the first place.
 
-This is a decision I have to make before writing a proof. In my MEng research I’m studying parts of [Nektar++](https://www.nektar.info/), a library used to solve problems such as fluid flow. I initially considered comparing implementations. That would give me a useful test for a rewrite, but it would also give the old implementation the last word on which answer was right.
+In my MEng research I’ve been working on [Nektar++](https://www.nektar.info/), a library for solving differential equations. The larger problem that interested me was how to verify an operation called Helmholtz, which combines a field with its spatial derivatives. Before a simulation can apply it, there’s already quite a bit of mathematics in setting up the tables of curves and slopes the calculation uses.
+
+One routine involved in that work can, in the simplest interesting case, evaluate a straight line. Here are two ways of doing that job. One gives zero. The other gives a small positive number. There’s a case for keeping either answer.
 
 ## A zero that costs one rounding step
 
-Here’s a small example I worked out for this article, using a formula from the library. The line is
+I picked this line to make the difference easy to work out by hand:
 
 $$
 y=\frac{1+3x}{2}.
@@ -55,71 +57,28 @@ Set $a=1$ and $b=0$ and you get the line above. But copying that formula into a 
 
 There’s a short independent check. In the [standard convention](https://dlmf.nist.gov/18.5#E8), the line has height $1+a$ at the right endpoint and $-(1+b)$ at the left. Those two heights determine the whole line. At the midpoint its height must be their average, $(a-b)/2$. Its slope must be their difference divided by the width of the interval, $(2+a+b)/2$. That recovers the expression, including the sign that a comparison might miss. With the parameters swapped, our line would pass through $-1/2$ at the centre instead of $+1/2$.
 
-For higher degrees, the program builds each polynomial from earlier ones. I can define the mathematical target independently by a finite sum and ask whether the recurrence produces it in exact arithmetic. I wouldn’t necessarily want the computer to evaluate that sum: a good definition and a good algorithm have different jobs. Even a proof that the two formulas agree over the real numbers wouldn’t allow me to exchange the two programs. We’ve just seen why, with one multiplication.
-
-## The right answer in the wrong place
-
-There’s a more basic objection to proving a bound on a formula. **How do I know that’s the number the next routine reads?**
-
-Set $a=b=1$. Now the line is simply $2x$. Suppose a loop reads three numbers, doubles each and writes the results from left to right. Can I save memory by letting the output occupy the same space as the input?
-
-If I write each result back where I found its input, yes. Move the start of the output just one place to the right and watch what happens. The brackets mark the cell just written.
-
-```text
-Before      1/8   −1/2    1/4     ·
-Write 1     1/8  [ 1/4]   1/4     ·
-Write 2     1/8    1/4  [ 1/2]    ·
-Write 3     1/8    1/4    1/2   [ 1]
-```
-
-The middle answer should be $-1$. Every multiplication was exact, and every address was inside the four cells I supplied. But the first write destroyed the second input. Running this particular loop backwards would work. This is an illustration of the reason for a restriction on a call, not a report of a library fault.
-
-I could forbid any overlap. That would be easy to explain and useless to a caller that legitimately works in place. Instead, for this forward loop I need to show that each write leaves every *future* input alone. The proof has to refer to the values that were in memory **on entry**. Comparing against the inputs left at the end could mean comparing against my own output.
-
-This is why I work with a contract for a call. It says what storage the caller must provide, which values must already be there, what the routine may overwrite and what the caller can read when it returns. A promise about final bytes alone can miss an illegal intermediate write that was later undone. A promise about which writes occurred needn’t tell me what value survived. I need both kinds of evidence.
-
-## Where the proof starts
-
-Why not just prove the C++? That would require a precise account of the parts of C++ the code uses. Going the other way and proving the processor instructions would tie me to a particular machine. I chose an intermediate point: the instructions Clang produces in a language called LLVM IR. Here the branches, memory accesses and separate arithmetic operations are explicit.
-
-I use [Vellvm](https://doi.org/10.1145/3473572), which gives mathematical rules for executing a substantial subset of those instructions, and [Rocq](https://rocq-prover.org/), which checks proofs about them. The distinction between running and proving matters. I can run a model on the three numbers above. A proof about a loop has to explain why the next input is still intact after *any* number of completed iterations allowed by the contract.
-
-I’ve used AI agents to construct proofs. I don’t have to trust an agent’s account of why a proof works: Rocq checks the proof itself. But I do have to read what it proved and which assumptions it used. A theorem about every call satisfying an impossible entry condition would pass the checker. One safeguard is to prove, separately, that every input vector I advertise can actually be supplied in some permitted memory layout.
-
-The boundary is quite literal. I study a particular imported instruction sequence, with vectorisation and multiply-add contraction disabled. I still have to trust the correspondence between that representation and the intended build, the adequacy of the semantics and the proof checker’s foundations. I haven’t proved the compiler, the machine code it eventually emits or a production build with different optimisation settings. The zero at the start is a reason to care about the distinction.
-
-## Can the next routine use the proof?
-
-If I have to open up the polynomial routine and reason through its loops again whenever someone calls it, I’ve saved very little. I want to prove the caller assuming a precise promise, prove the routine delivers that promise, then join the two. The join must check that the call reaches the right function, supplies permitted storage and arguments, and reads the result of **that very call**.
-
-There’s a useful example in [another routine in the same library](https://doc.nektar.info/doxygen/5.0.0/_polylib_8cpp_source.html#l01140). To find the slope of the quadratic $(3x^2-1)/2$, it can ask for our line $2x$ and multiply the result by $3/2$. The answer should be $3x$. This is a special case of a [Jacobi derivative identity](https://dlmf.nist.gov/18.9#E15).
-
-Suppose the caller knows that its stored coordinate is within $e$ of the intended point. The line evaluator promises an absolute error of at most $R$ at the stored coordinate. The last multiplication introduces at most $D$ more error. Assuming the values stay in range, the caller can now promise
+There’s even a reason to check the documentation independently. A [comment in the public 5.0.0 listing](https://doc.nektar.info/doxygen/5.0.0/_polylib_8cpp_source.html#l01122) gives a formula for the derivative. As printed, it multiplies the original polynomial by a constant. Try it on the quadratic
 
 $$
-\text{error in slope}\leq 3e+\tfrac32 R+D.
+P_2^{(0,0)}(x)=\frac{3x^2-1}{2}.
 $$
 
-You can read the coefficients straight off the calculation. Moving the point moves the true slope three times as far. An error already in the line’s output gets multiplied by one and a half. The final rounding happens after both.
+The curve is symmetric about zero and its slope there is zero. The printed rule multiplies its height there, $-1/2$, by $3/2$ and predicts a slope of $-3/4$. The code just below the comment does something quite different. It goes down one degree and adds one to **both** parameters. Out comes the line $P_1^{(1,1)}(x)=2x$. Multiply that by $3/2$ and the answer is $3x$, exactly the derivative we want. The code follows the [standard identity](https://dlmf.nist.gov/18.9#E15). A perfectly diligent translation of the comment into a formal specification would reject it.
 
-Now I can improve the proof without changing a single instruction. A general estimate for arbitrary lines in a parameter range might give a small positive $R$. But this caller only asks for $a=b=1$ on $[-1,1]$. Look back at the formula. The machine forms $1-1=0$ and $1+1+2=4$, multiplies the input by four, adds zero and halves the result. In binary64 with gradual underflow, these powers of two shift the binary point exactly here, even for the tiniest inputs. The answer has exactly the real value $2x$.
+## What a proof looks like from the outside
 
-I can supply $R=0$ for those calls, reuse the execution proof and get a tighter guarantee from the same caller argument. That still leaves the input uncertainty and the final rounding in the worst-case bound. At the stored negative third from our opening example, that last multiplication is precisely where the midpoint rounds away.
+For this project I want to be able to give someone using the routine two answers. The first is quite literal: *if you give it these numbers in these places in memory, here is the calculation it will perform and where you will find the result*. The second is a statement of accuracy: *here is how far that result can be from the polynomial you asked for*. Someone using the answer to decide the sign of a quantity may need a much smaller error than someone plotting a curve.
 
-This is what I mean by attaching a numerical certificate to an execution contract. The certificate must cover the inputs the caller actually supplies. A perfect bound on a smaller region is no improvement if the caller sometimes leaves it.
+The difference matters even for a line that simply returns its input. With both parameters zero, the program doubles the coordinate and then halves it. For ordinary points between $-1$ and $1$ that works beautifully. For the largest finite double, the first step overflows. Halving infinity gives infinity. The program did the prescribed calculation, the mathematical answer would fit, and no finite error allowance will do. That very large coordinate is a test of the scope of a claim about *all finite inputs*, not an example of a typical point in a flow simulation.
 
-## What I can claim so far
+I use [Rocq](https://rocq-prover.org/), a proof assistant, to check the arguments. I've used AI agents to write proofs. I can ask Rocq to check their work without accepting their explanations of why it works. Deciding whether the statement is worth proving is still a separate job. Consider a guarantee that every permitted call succeeds. One way to make it true is to write entry requirements that no caller can meet. Even showing me one working call wouldn't settle it if that call asked for no output. For the accuracy result I require a way of supplying **every** advertised input vector and getting a result to read.
 
-In my research version I have machine-checked a contract for a particular linked LLVM representation of `jacobfd`. For calls meeting its requirements on buffer layout, sizes, available workspace and function bindings, the routine returns with the requested output cells holding the values prescribed by the ordered floating-point calculation. The proof covers variable polynomial degree, including the loop that builds higher degrees. This is a statement about execution. The prescribed calculation can itself produce a nonfinite number.
+The work is in progress. There's a machine-checked execution result for a particular compiled form of `jacobfd`, under explicit conditions on the call, for variable degree. It covers the loop that builds higher polynomials from earlier ones. A much narrower accuracy result under review connects the stored answers to an independent mathematical definition for degree one, polynomial output only. Neither is a proof of a whole simulation, or even of the accuracy of all the slopes this routine can return.
 
-For instance, the [higher-degree derivative formula](https://doc.nektar.info/doxygen/5.0.0/_polylib_8cpp_source.html#l01031) divides by $1-x^2$. The polynomial has a perfectly good slope at either endpoint. This way of computing it needs an interior point. A contract that tells me precisely what the division does still leaves me needing a way to handle the endpoints.
+## Further into the calculation
 
-I’ve also used the routine’s public guarantees in a compiled fragment of a root finder. The [algorithm in the public listing](https://doc.nektar.info/doxygen/5.0.0/_polylib_8cpp_source.html#l01211) asks for both the height and slope of a curve to improve a guess at where it crosses zero. The proof follows the call through a first update. It starts with the required state already in place. It doesn’t show that the root finder reaches that state or converges.
+[A proof the caller can use](/contracts/) follows a call from a root finder. A single write to the wrong place can turn a slope of $1.5$ into about $-4.24$, without stepping outside the memory provided. This is where the choice of which compiled instructions to study starts to matter.
 
-A narrower result under review connects the values read from the returned polynomial array to an independent mathematical target. It bounds the accumulated absolute error for degree one, polynomial output only, with stored $-1\lt a,b\leq 1$ and $-1\leq x\leq 1$. It includes the exact doubling case. In the slope example, the proof uses the returned value but **models** the final scaling operation. It doesn’t yet cover the whole compiled derivative routine. General accuracy bounds for the higher degrees and stronger guarantees about the history of intermediate memory accesses remain open. The public listing illustrates the formulas; it isn’t the build I proved against.
+[Seven times tighter, same arithmetic](/certificates/) works through an error estimate that failed even for the straight line, and how to give the derivative routine a better one. [How a roundoff bound grew to 637](/recurrence/) follows the errors through the higher degrees.
 
-There’s substantial precedent for this work. [VCFloat2](https://doi.org/10.1145/3636501.3636953) proves floating-point error bounds, and [Tekriwal and colleagues](https://www.cs.princeton.edu/~appel/papers/jacobi.pdf) connect a C implementation to a proof of accuracy and convergence for a linear solver. Their Jacobi iteration is a different algorithm from these polynomials. The question I’m pursuing is how much of the work on actual compiler output I can reuse when a different caller needs a different numerical promise.
-
-That question gets harder once a simulation combines several terms. Imagine subtracting two contributions near 100 to obtain a difference of 0.01. If each is accurate to within 0.01, the difference can be wrong by 0.02. I can’t even certify its sign. If both errors come from the *same* quantity used twice, they might cancel exactly. Two separate error bars have thrown away the information that would let me tell.
-
-In [a heat equation experiment](/quadrature/), I can double every integration weight without changing how fast a hot rod cools in the model. The weights enter both sides of the equation, so the extra factor cancels just as it would on the top and bottom of a fraction. Use those same weights to calculate the total heat content from a given temperature profile and the answer doubles. A proof about cooling rates, even a perfect one, would leave the mistake invisible. Before asking whether I can prove a routine correct, I want to know what the next piece of software is entitled to do with its answer.
+For a different way of deciding what to check, try [the heat equation experiment](/quadrature/). Double all the integration weights and the calculated heat content doubles. The cooling rates stay the same. If those rates were all I compared, I could get a very reassuring answer.

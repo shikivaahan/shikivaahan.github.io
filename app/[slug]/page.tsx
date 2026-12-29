@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { notes } from "../catalog";
+import { collections, notes, note } from "../catalog";
 import stability from "../../articles/stability.mdx";
 import eclipse from "../../articles/eclipse.mdx";
 import heat from "../../articles/heat.mdx";
@@ -12,7 +12,37 @@ import trust from "../../articles/trust.mdx";
 import propagator from "../../articles/propagator.mdx";
 import signal from "../../articles/signal.mdx";
 import duct from "../../articles/duct.mdx";
+import atmosphere from "../../articles/atmosphere.mdx";
+import parallel from "../../articles/parallel.mdx";
+import horizon from "../../articles/horizon.mdx";
+import contracts from "../../articles/contracts.mdx";
+import certificates from "../../articles/certificates.mdx";
+import recurrence from "../../articles/recurrence.mdx";
+import shape from "../../articles/shape.mdx";
+import thermometer from "../../articles/thermometer.mdx";
+import springs from "../../articles/springs.mdx";
+import bessel from "../../articles/bessel.mdx";
+import labels from "../../articles/labels.mdx";
+import joins from "../../articles/joins.mdx";
+import replay from "../../articles/replay.mdx";
+import seasons from "../../articles/seasons.mdx";
+import dependencies from "../../articles/dependencies.mdx";
 const articles = {
+  dependencies,
+  atmosphere,
+  parallel,
+  horizon,
+  contracts,
+  certificates,
+  recurrence,
+  shape,
+  thermometer,
+  springs,
+  bessel,
+  labels,
+  joins,
+  replay,
+  seasons,
   trust,
   propagator,
   signal,
@@ -46,15 +76,24 @@ export async function generateMetadata(props: Props) {
 export default async function Article(props: Props) {
   const n = await lookup(props),
     Body = articles[n.slug],
-    related = notes.find((a) => a.slug === n.related)!;
+    related = note(n.related),
+    collection = collections.find(c => c.entries.some(slug => slug === n.slug));
   return (
     <article>
-      <small>{n.field}</small>
+      <small>
+        {collection && <><a href={`/collections/${collection.slug}/`}>{collection.title}</a> / </>}
+        {n.field}
+      </small>
       <h1>{n.title}</h1>
       <Body />
       <aside>
         <small>Related investigation</small>
         <a href={`/${related.slug}/`}>{related.title} →</a>
+        {collection && (
+          <a href={`/collections/${collection.slug}/`} className="text-lg">
+            All {collection.entries.length} articles in {collection.title}
+          </a>
+        )}
       </aside>
     </article>
   );

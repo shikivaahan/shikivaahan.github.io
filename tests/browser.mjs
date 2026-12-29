@@ -1,8 +1,14 @@
 import { chromium } from "@playwright/test";
 import assert from "node:assert/strict";
-import { mkdir } from "node:fs/promises";
+import { mkdir, readdir, readFile } from "node:fs/promises";
 const base = process.argv[2];
 assert(base);
+const articles = (await readdir("articles")).filter(f => f.endsWith(".mdx"));
+const slugs = articles.map(f => f.slice(0, -4));
+const mathPages = new Set();
+for (const slug of slugs) {
+  if (/\$[^$]+\$/.test(await readFile(`articles/${slug}.mdx`, "utf8"))) mathPages.add(slug);
+}
 await mkdir("test-results", { recursive: true });
 const browser = await chromium.launch();
 const errors = [];
@@ -33,23 +39,17 @@ try {
     await p.goto(base);
     await p.locator('.feature a[href="/eclipse/"]').click();
     await p.waitForURL("**/eclipse/");
+    await p.locator("article small a").first().click();
+    await p.waitForURL("**/collections/space/");
     await p.locator(".brand").click();
     await p.waitForURL(base + "/");
-    for (const slug of [
-      "",
-      "trust",
-      "signal",
-      "duct",
-      "propagator",
-      "stability",
-      "heat",
-      "flight",
-      "gauge",
-      "eclipse",
-      "sparse",
-      "precision",
-      "quadrature",
-    ]) {
+    const guides = await p.locator('#notes a[href^="/collections/"]').evaluateAll(
+      links => links.map(a => new URL(a.href).pathname.slice(1, -1)),
+    );
+    assert(guides.includes("collections/verification"));
+    const listed = await p.locator("main a").evaluateAll(links => links.map(a => new URL(a.href).pathname));
+    for (const slug of slugs) assert(listed.includes(`/${slug}/`), slug);
+    for (const slug of ["", ...guides, ...slugs]) {
       const url = base + "/" + (slug ? slug + "/" : "");
       console.log(width, url);
       assert.equal((await p.goto(url)).status(), 200);
@@ -60,8 +60,15 @@ try {
       await p.evaluate(() => document.fonts.ready);
       assert.equal(await p.locator("h1").count(), 1);
       assert.equal(await p.locator(".katex-error").count(), 0);
-      if (slug) {
-        assert(await p.locator("math").count());
+      if (guides.includes(slug)) {
+        const entries = await p.locator('main .row').all();
+        assert(entries.length > 1);
+        for (const entry of entries) {
+          const href = await entry.getAttribute("href");
+          assert(slugs.includes(href.slice(1, -1)));
+        }
+      } else if (slug) {
+        if (mathPages.has(slug)) assert(await p.locator("math").count());
         const outline = p.getByText("In this investigation", { exact: true });
         await outline.click();
         const first = p.locator("details a").first();
@@ -109,7 +116,7 @@ try {
         );
       }
       await p.screenshot({
-        path: `test-results/${width}-${slug || "home"}.png`,
+        path: `test-results/${width}-${slug.replaceAll("/", "-") || "home"}.png`,
         fullPage: true,
       });
       const figure = p.locator("figure").first();
@@ -212,6 +219,11 @@ try {
             `${slug} ${value} ${width}`,
           );
         }
+      }
+      if (guides.includes(slug)) {
+        await p.locator("main small a").click();
+        await p.waitForURL(base + "/#notes");
+        assert(await p.locator("#notes").isVisible());
       }
     }
     console.log(width, "pages and controls checked");

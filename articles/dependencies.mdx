@@ -1,0 +1,68 @@
+Four names in the output of a graph tool had no lines of their own in the file I was reading: `nor_ind`, `nor_rec`, `nor_rect` and `nor_sind`.
+
+I was helping extract problems from *Logical Foundations*, a textbook that doubles as a computer program. The authors write definitions, state theorems and supply proofs. A program called Rocq, then widely known as Coq, checks the mathematics as you work through the book. Our project was to translate the material into Lean, another proof assistant.
+
+My part in the [lf-lean project](https://theoremlabs.com/blog/lf-lean) was extracting the initial dataset with Twm Stone and Jacob Green. I needed to know which earlier definitions a translator would need for a given task. I'd expected to find each of them somewhere in the text.
+
+## A name without a line number
+
+In [the chapter on automation](https://softwarefoundations.cis.upenn.edu/lf-current/AltAuto.html) there's a definition of *neither P nor Q*. The book gives one way to build evidence for it: give a proof that P is false and a proof that Q is false. There's also a theorem saying that P and Q can be swapped.
+
+To prove the theorem, unpack the evidence, take out the two proofs and put them back in the opposite order. The book tells Rocq how to **pack** the evidence. Rocq supplies machinery for taking it apart. More generally, when you define a new kind of object by giving the ways to build one, Rocq can [generate principles for reasoning about it](https://rocq-prover.org/doc/V9.0.0/refman/proofs/writing-proofs/reasoning-inductives.html). The four names I saw belong to that family. The suffix depends on the sort of result you want to obtain.
+
+For example, `nor_ind` is for proving a proposition (the sort `Prop`), whereas `nor_rec` allows a result in `Set`, the sort that includes ordinary data such as natural numbers. The other targets here are `Type` and `SProp`. Don't count on getting all four for every definition. In particular, extracting data from a proof in `Prop` is generally restricted. The [declaration in this book](https://github.com/theorem-labs/lf-lean/blob/2c0d52ee93e808c9e09fb6852b43fe080adef8bb/theories/Original.v#L3873-L3881) has just one constructor with proof arguments, the special shape that allows singleton elimination.
+
+I had been looking at two inventories. A source parser could give me a row for the definition of `nor`. A tool such as [coq-dpdgraph](https://github.com/rocq-community/coq-dpdgraph) could tell me about objects in the environment *after* Rocq had processed that definition. Searching harder for a line starting with `Theorem nor_ind` wasn't going to reconcile them.
+
+For a source-level task I'd keep a record of which declaration produced each generated name. If a later proof uses a generated induction principle, it matters that the definition is available. It doesn't follow that a translator must write four extra declarations by hand. And if I'm asking for the theorem statement alone, a principle used only in its proof might not be needed at all.
+
+## The same number twice
+
+Earlier I'd asked whether I could build the graph one chapter at a time and concatenate the outputs. One file might assign object 17 to a list function and another assign 17 to a theorem about numbers. Renumbering the two lines that introduce the objects is insufficient. Every reference to 17 has to be rewritten while we still know which file it came from.
+
+There is a problem in the other direction too. If both files import the same definition, giving each occurrence a fresh identity makes one prerequisite look like two. Matching the last word of a name isn't enough to recognise the shared object. In the released metadata there are three tasks ending in `ceval`, for example. One belongs to the textbook's little programming language, another to a version with a `break` command and a third to a version with a repeat loop. Each describes how a program runs. The programs they're talking about are different.
+
+By March 2025 I'd put the book into a single file that compiled, keeping definitions inside named modules. That let me work in one environment rather than splice independent numberings together. I proposed comparing the graphs before and after the change and looking for references that couldn't be resolved in reading order. I don't have a result establishing equality of those two graphs. Even if they matched, the same two functions can be called with different arguments. Agreement on dependencies wouldn't certify the translation.
+
+I was also deciding how much to give a language model in one go. A fixed number of statements per prompt was easy to debug while the translation machinery was changing. Filling a fraction of the available text window would adapt better to longer statements, at the cost of a new tuning exercise whenever we changed models. I favoured starting with the fixed count. Looking back at the public data, there's a more basic ambiguity in the word *size*.
+
+One line in a prompt can be an abbreviation for a page of earlier work. If every earlier result is already available under its translated name, that abbreviation is valuable. If the model has to reconstruct everything it stands for, counting just the new lines is wildly optimistic.
+
+## One dependency, four or thirty-five
+
+Take `parseBExp`, part of the book's code for reading expressions that evaluate to true or false. In the [released task graph](https://github.com/theorem-labs/lf-lean/blob/2c0d52ee93e808c9e09fb6852b43fe080adef8bb/problem-deps.json) it has four direct prerequisites: `optionE`, `parseAtomicExp`, `token` and `bexp`. Follow the prerequisites of those four, then theirs, keeping each distinct task once. There are **35** in all.
+
+Open [the source](https://github.com/theorem-labs/lf-lean/blob/2c0d52ee93e808c9e09fb6852b43fe080adef8bb/theories/Original.v#L5570-L5617) and the definition reads `parseBExp := parseConjunctionExp`. The one name on the right isn't in that list of four. It doesn't even have a separate task ID.
+
+`parseConjunctionExp` and `parseAtomicExp` are defined together: a conjunction contains smaller expressions, and a parenthesised expression can contain a whole conjunction. The [Lean solution](https://github.com/theorem-labs/lf-lean/blob/2c0d52ee93e808c9e09fb6852b43fe080adef8bb/results/result-100/solution.lean#L800-L819) builds a pair of parsers and takes one member of the pair for each function. A graph of tasks isn't a list of the words on the right of each definition.
+
+The released task graph has no cycles. Remove any arrow whose destination you can still reach by another route. For `parseBExp` only the arrow to `parseAtomicExp` remains. That task already leads to the other three. If my job is to schedule the work, one check suffices: has `parseAtomicExp` finished successfully, under the same scheduling rule? If my job is to explain the input and output types of `parseBExp` to a translator, the other names still matter.
+
+A tiny example makes the distinction precise. If C needs A and B, and B needs A, the following two lists impose exactly the same order:
+
+```text
+C needs B and A        C needs B
+B needs A              B needs A
+```
+
+The right list no longer tells me whether A was a direct prerequisite of C. This operation, *transitive reduction*, preserves the set of reachable tasks but loses information about the original edges.
+
+I checked all 1,276 task IDs in the public release for this essay. There are 4,689 direct links and 3,912 after reduction. Starting from either list and following every path gives the same 7,883 ordered pairs, including indirect dependencies. The two versions agree **for every starting task**, not just on the total. This checks a property of the released metadata. It doesn't show that the initial extraction captured everything in the textbook, or that the graph contains everything needed to compile an isolated passage.
+
+## What blocked the remaining translations?
+
+The [team's report](https://theoremlabs.com/blog/lf-lean) describes a failed attempt to translate whole dependency trees at once. The later approach let the translator use already verified dependencies. The report records 1,237 tasks completed autonomously, six particularly difficult tasks solved manually and another 33 completed by the models after that help.
+
+I tried to recover that last number using just the graph. I treated the six entries marked `extreme` as the six manually solved tasks, an assumption based on the report rather than a match against a run log. Count the other tasks that depend on at least one of them, however indirectly. There are **30**, not 33. Twenty-three depend on one, four on two, and three on three. Simply adding up the six counts would also include some of the difficult tasks themselves. For instance, `parseSimpleCommand` depends on `parseAtomicExp`, which in turn depends on `parsePrimaryExp`. All three are in the six.
+
+I wouldn't revise the report's figure to 30. The report describes what happened during a run. I'm counting which tasks a particular scheduling rule would hold back using the published links and difficulty labels. Those are different measurements. To reconcile them I'd need the task IDs still open at the time, the exact graph used then, and the reason each task was waiting. The [results index](https://github.com/theorem-labs/lf-lean/blob/2c0d52ee93e808c9e09fb6852b43fe080adef8bb/problem-results.json) records which finished solutions include each task. It isn't a log of failed attempts or waiting times.
+
+## What the graph can't check
+
+Even a perfect schedule could deliver a perfectly grammatical Lean translation of the wrong statement. The later project machinery exports the Lean definitions, imports them back into Rocq and checks proofs against specifications derived from the originals. For a definition of a data type, one useful test is whether you can convert values in both directions and get back what you started with. Applied indiscriminately to propositions, this would be far too weak. In a setting where proofs of the same proposition are indistinguishable, I can map any proof of one proved theorem to a fixed proof of another and back again. That doesn't make the two statements good translations.
+
+The team’s [account of typewise isomorphism](https://theoremlabs.com/blog/lf-lean) makes a stronger demand on operations that build types: they have to take corresponding inputs to corresponding outputs **across inputs**, not just on one example. Think of two possible translations of “a pair consisting of an A and a B”. One always uses A twice. With two Boolean inputs both versions give four possible pairs. Give A two values and B three. Now one version has six possible pairs and the other four. No reversible mapping can fix that. This is an illustration of the requirement, not a reported translation error.
+
+The [released checker](https://github.com/theorem-labs/lf-lean) is separate from the dataset extraction I worked on. For theorems closed with `Qed`, the translation task concerns the statement, not a translation of the original proof script. My [work on compiled numerical routines](/contracts/) has a related distinction: knowing that a function has already been verified is enough to tick a box on a work schedule. To use its proof you need to know what it promised.
+
+[Reproduce the graph counts](https://github.com/shikivaahan/shikivaahan.github.io/blob/main/experiments/dependencies/closure.py) with Python 3.10 or later. The script reads two pinned public metadata files. It doesn't rerun the translators or check proofs.

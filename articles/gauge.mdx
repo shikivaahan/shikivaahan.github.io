@@ -1,10 +1,10 @@
 import Survey from '../app/gauge/Survey'
 
-My wind tunnel report put **84.97%** of the drag of a NACA 0015 down to skin friction. There was no instrument measuring skin friction. I had measured pressures on the aerofoil and in its wake, then subtracted one estimate of drag from the other.
+I wouldn't put the wing back in the tunnel for the first run. I'd connect the two banks of pressure tubes, leave the test section empty and check that both banks agreed on the speed of the undisturbed air. In the readings I can reconstruct, their reference pressures differ by about 51 pascals.
 
-Reworking the surviving readings now, I get a *negative* remainder. The discrepancy is large enough to test several explanations separately. Could it be a millimetre of reading error? A degree of tilt? The way I drew a curve through the taps? Or did the two sets of tubes disagree about how fast the air was moving?
+My report attributed 84.97% of the drag on a NACA 0015 wing section to skin friction. No instrument had measured friction. I had subtracted one estimate of drag from another. Repeating that subtraction on the surviving readings gives a negative remainder.
 
-While writing up the experiment I'd asked why pressure drag might be so much *larger* than skin friction. By the conclusion I was describing the opposite result as expected. I don't trust either intuition as a way to settle this. I want to know which part of the calculation could have told me I was wrong.
+While writing the report I'd asked why pressure drag might be so much *larger* than skin friction. By the conclusion I was describing the opposite result as expected. What follows is a second reduction of the data, with the assumptions about the instruments kept separate from those about the airflow.
 
 ## Two routes to the same force
 
@@ -43,7 +43,7 @@ At hole 13 the level went from 218 to 219 mm. At the nose it went from 218 to 87
 
 I allowed half a 2 mm division **at each reading**, and a full degree for the awkwardly placed pencil marks on the tilt scale. Evaluating the extremes of $d\pm2$ mm and $29^\circ$ to $31^\circ$ puts hole 13 between **−12 and +4 Pa** and the nose between **484 and 530 Pa**. Those are limits under stated assumptions, not standard deviations. A fixed zero error cancels within each subtraction. The tilt survives, but there's only one tilt for the bank.
 
-## Which area is drag?
+## The area between two pressure curves
 
 The high pressure at the nose acts downstream. Suction just behind it pulls forward. Suction farther back pulls aft. The turning point for that last change of sign is the widest part of the section, not necessarily the point of strongest suction.
 
@@ -69,7 +69,7 @@ An early December calculation gave a much smaller answer. It passed each list of
 
 The February plotting code contains another possible explanation: two Gaussian overlays. Taking the nose-peaked curve as the front, their difference is $0.07\phi(s;0,0.0246)-0.30$, where $\phi$ is a normal density with the indicated mean and standard deviation. Integrating over the full thickness from −0.075 to +0.075 gives **0.02484**. This time the result doesn’t depend on the order of the samples. Neither reconstruction recovers the reported 0.0043.
 
-## How much can the instrument change the integral?
+## Propagating the reading limits
 
 Write the folded trapezoidal sum as $C_{D,p}=\sum_i w_i C_{p,i}$. The weights are signed widths. They sum to zero, so even a common pressure offset introduced *after* reading the levels disappears. The widest tap has weight zero too: the last front and rear strips have equal widths and end at the same pressure.
 
@@ -89,9 +89,14 @@ Keeping the surfaces separate avoids assuming symmetry. Connect the taps in cont
 
 There is a useful way to test how much of a force the layout itself can invent. I originally wondered whether potential flow could predict the pressure drag. In steady incompressible, unbounded potential flow the answer for this symmetric section at zero incidence is exactly zero. That makes it a good control: sample a nontrivial pressure field whose integrated force is known.
 
+Using just the 16 tap positions, I get about −0.0021 with the two sides folded together and +0.0020 keeping them separate. So even before a single experimental error enters, the choice of how to connect the readings can change the sign. Select **Inviscid control** in the first figure to compare the reconstructions.
+
+<details>
+<summary>Calculating the zero-drag control and checking refinement</summary>
+
 For this new calculation I used the [four-digit NACA thickness law](https://www.pdas.com/naca456thick4.html), changing its last coefficient from −0.5075 to −0.518 to close the trailing edge. I divided the surface into straight panels with cosine spacing in $x$, solved for constant source strengths giving zero normal velocity at the panel midpoints, then used $C_p=1-(U_t/U_\infty)^2$. This is the non-lifting [source-panel method](https://github.com/barbagroup/AeroPython/blob/master/lessons/10_Lesson10_sourcePanelMethod.ipynb). The same solver reproduces $1-4\sin^2\phi$ on a circle to within $10^{-10}$ at 64 equally spaced panel midpoints.
 
-I integrated the complete solution, then interpolated its pressure to the 16 measured chord stations and used the tabulated tap heights as before. Select **Inviscid control** in the first figure to compare the two reconstructions.
+I integrated the complete solution, then interpolated its pressure to the 16 measured chord stations and used the tabulated tap heights as before.
 
 <table>
   <thead><tr><th>Panels</th><th>Full contour</th><th>16 taps, folded</th><th>16 taps, separate</th></tr></thead>
@@ -102,6 +107,8 @@ I integrated the complete solution, then interpolated its pressure to the 16 mea
     <tr><td>1,600</td><td>0.000023</td><td>−0.00211</td><td>0.00199</td></tr>
   </tbody>
 </table>
+
+</details>
 
 Refining the solver drives its axial force towards zero. Sampling it leaves two apparent forces of **opposite sign**. Their separation is larger than the change from folding the actual experiment. This includes the mismatch between nominal tap coordinates and the idealised profile. It isn't a correction to subtract from a viscous result.
 
@@ -134,7 +141,7 @@ The outer mean gives $C_D=0.01012$. The largest head, 140 mm, gives 0.01209. A t
 
 Why does less than a millimetre in the reference matter so much? Far from the centre, $r(1-r)\approx 1-r$. A small reference change adds a shallow apparent deficit across nearly the **entire width**. To make the wake just equal the folded pressure force would take $M=141.52$ mm. To get the report's total would take **146.72 mm**, well above any of the recorded heads. The last two settings in the figure solve for those references, rather than adjusting the data.
 
-## What survives the subtraction?
+## A limit on the friction share
 
 For the subtraction to mean anything, the two surveys must represent the same operating point and freestream. The bounds below also assume negligible additive reference bias. With the outer mean, the nominal residual is $0.01012-0.01601=-0.00589$. To bound it, the six reference readings have to change in the numerator **and** the denominator together.
 
@@ -142,6 +149,6 @@ For this array, increasing an inner head lowers the integral, since every allowe
 
 Allowing opposite errors gives a wake range of **0.00406–0.01592**. Subtracting the folded pressure range gives **−0.01661 to +0.00434**. Even the largest positive friction share under these assumptions is about **27%**. That is a limit on this particular reduction, not a measurement of the true share. It excludes neither errors in the wake model nor an unobserved bias in the reference. The negative nominal result is a warning against interpreting the difference as shear.
 
-I would start a repeat run with the aerofoil out. Record the upstream Pitot and every rake tube simultaneously at both bank settings, with the static connections documented. That would test the 51 Pa disagreement without a wake. With the model back in, measure static pressure across the wake, extend the traverse until both edges agree with the reference, and take paired surface readings on either side of aerodynamic zero. Those checks would do more to settle the drag split than another decimal place in either integral.
+For that empty-tunnel run I’d record the upstream Pitot and every rake tube simultaneously at both bank settings, and note exactly where each static connection ends. If the reference pressures then agreed, I’d put the wing back in, measure static pressure across the wake and extend the traverse until both edges agreed with the reference. Paired surface readings either side of aerodynamic zero would let me test the symmetry assumption independently.
 
 [Download the readings and Python calculation](/gauge/reduce.py) or [the figure data](/gauge/curves.json). Run `python reduce.py` with NumPy 2 or later to regenerate the data, convergence study and uncertainty checks.

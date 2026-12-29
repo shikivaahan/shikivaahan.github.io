@@ -1,0 +1,203 @@
+At $x=3/4$, the Legendre polynomial of degree 64 has magnitude less than one. Here are three numbers from an experiment with the routine that evaluates it:
+
+```text
+Absolute error in the compiled calculation   8.26330 × 10⁻¹⁸
+First estimate of the error allowed        637.194
+Second estimate                             5.59820 × 10⁻¹⁵
+```
+
+The two estimates use the same rounding rules. Neither gets to see the computed answer. The expensive one remembers where each error came from; the cheap one forgets almost immediately.
+
+There is a third option that keeps just two numbers' worth of history. It gives up some sharpness in return for a bound we can prove by hand over an entire interval. I want to get to that argument, because it's a useful test of what to keep when a program is too big to analyse in one piece.
+
+## One mistake, two routes
+
+The [Legendre polynomials](https://dlmf.nist.gov/18.9) start with $P_0=1$, $P_1=x$. They give a way of representing a complicated curve as a sum of simpler ones. To evaluate the next polynomial at a point, keep the last two values and calculate
+
+$$
+P_k=A_k P_{k-1}-d_k P_{k-2},\qquad
+A_k=(1+d_k)x,\quad d_k=\frac{k-1}{k}.
+$$
+
+I'm interested in the [implementation in Nektar++](https://doc.nektar.info/doxygen/5.0.0/_polylib_8cpp_source.html#l01077). It handles a larger family, the Jacobi polynomials. Setting both parameters to zero gives this case. The program divides to obtain the coefficients before multiplying by the points and previous values. Over the reals you could just as well divide the whole expression at the end. In a computer that would be a different experiment.
+
+Let a single error $h$ slip into $P_2$. For the next two steps assume perfect arithmetic. At degree three the resulting error is $A_3h$. At degree four it is
+
+$$
+A_4 A_3h-d_4h.
+$$
+
+The first copy travelled through degree three. The second sat in the other slot until it was needed. At $x=3/4$, the first contribution is $105h/64$, the second is $-48h/64$. The net error is $57h/64$, smaller than the original mistake. But if all I know at degree three is that the two slots are wrong by at most $5|h|/4$ and $|h|$, I must allow for the contributions to reinforce one another. I get $153|h|/64$.
+
+No assumption about random rounding is involved. Whatever sign $h$ has, the two copies have to agree on it.
+
+## Let every step make a mistake
+
+Write $\widehat P_k$ for the stored result and define the **local defect** by
+
+$$
+h_k=\widehat P_k-(A_k\widehat P_{k-1}-d_k\widehat P_{k-2}).
+$$
+
+This compares one step with an exact step on the same, possibly imperfect, inputs. It includes errors in forming the coefficients. Subtract the true recurrence and the total signed error $v_k=\widehat P_k-P_k$ obeys
+
+$$
+v_k=A_kv_{k-1}-d_kv_{k-2}+h_k.
+$$
+
+This equation is exact. Even products of rounding errors haven't been dropped. We can bound the new defect by $H_k$ using ranges for the two stored operands and the spacing of the floating-point numbers. Now we have a choice.
+
+**Take absolute values immediately.** Starting with zero error in the first two values, keep two error limits and advance them by
+
+$$
+E_k=|A_k|E_{k-1}+d_kE_{k-2}+H_k.
+$$
+
+This is cheap and sound with valid local bounds. It's the calculation that allowed 637. At our point, the coefficients of this new recurrence approach $1.5$ and $1$. The limiting equation has a growing solution proportional to $2^k$. We introduced that growth ourselves by changing the minus sign into a plus.
+
+**Keep a column for each defect.** Set $G_{j,j}=1$ and $G_{j-1,j}=0$. This is the response to putting a unit error in slot $j$. Advance each column by the original signed recurrence:
+
+$$
+G_{k,j}=A_kG_{k-1,j}-d_kG_{k-2,j},\qquad k>j.
+$$
+
+The error is exactly $\sum_{j=2}^k G_{k,j}h_j$. Only now take absolute values, giving $E_k=\sum_{j=2}^k |G_{k,j}|H_j$. This still lets *different* defects conspire against us. It just won't let one defect disagree with itself. The price is a growing row of coefficients to carry along and quadratic work to reach degree $n$.
+
+Here's a second point from the same experiment, $1-2^{-53}$, the last double below one. All entries are absolute, rounded for display.
+
+```text
+degree    measured      immediate       signed
+     8    3.33e-16       1.57e-13      1.94e-14
+    16    1.22e-15       1.30e-10      7.89e-14
+    32    1.67e-15       1.23e-04      3.15e-13
+    64    1.57e-14       1.54e+08      1.26e-12
+```
+
+The underlying runs used a strict scalar Clang 18.1.8 extraction of `jacobfd` with no multiply-add contraction. The reference at each degree came from an exact rational [binomial sum](https://dlmf.nist.gov/18.5#E8). These are point experiments, not machine-checked accuracy claims. Each method uses its own previous estimates to bound the next operands, so losing information also makes later *local* allowances bigger.
+
+<details>
+<summary>Reproduce the estimates without the compiler or the library</summary>
+
+This Python version uses rational arithmetic for the estimates. `charge` allows half a step at the very bottom of binary64 or a relative allowance $2^{-53}$ times the magnitude limit, whichever is larger. `up` rounds positive allowances outwards to a grid of spacing $2^{-90}$ to limit denominator growth. The inputs here are exactly representable and the intermediates are far from overflow. `q` separately imitates the binary64 operation order for comparison; it never feeds into an estimate. The historical measurements above used the compiled routine.
+
+```python
+from fractions import Fraction as F
+from math import ceil, comb
+
+u = F(1, 2**53)
+
+def charge(m):
+    return max(u*m, F(1, 2**1075))
+
+def up(t):
+    return F(ceil(t * 2**90), 2**90)
+
+def estimate(x, n, signed):
+    p0, p1 = F(1), x           # exact values
+    q0, q1 = 1.0, float(x)    # separate floating calculation
+    e0 = e1 = F(0)
+    older, last, defects = [], [], []
+    for k in range(2, n+1):
+        c, d = F(2*k-1, k), F(k-1, k)
+        a = c*x
+        dc, dd = charge(c), charge(d)
+        da = dc*abs(x) + charge((c+dc)*abs(x))
+        y, z = abs(p1)+e1, abs(p0)+e0
+        left, right = (abs(a)+da)*y, (d+dd)*z
+        dl, dr = charge(left), charge(right)
+        sub = charge(left+dl+right+dr)
+        h = up(da*y + dd*z + dl + dr + sub)
+        if signed:
+            row = [a*v-d*w for v, w in zip(last, older+[0])]
+            older, last = last, row+[F(1)]
+            defects.append(h)
+            e = sum(abs(g)*r for g, r in zip(last, defects))
+        else:
+            e = abs(a)*e1 + d*e0 + h
+        e0, e1 = e1, up(e)
+        p0, p1 = p1, a*p1-d*p0
+        q0, q1 = q1, q1*(float(c)*float(x))-float(d)*q0
+    ref = sum(comb(n, j)**2 * ((x-1)/2)**(n-j) * ((x+1)/2)**j
+              for j in range(n+1))
+    assert p1 == ref
+    return float(abs(F(q1)-ref)), float(e1)
+
+for x in (F(3, 4), 1-u):
+    for n in (8, 16, 32, 64):
+        err, early = estimate(x, n, False)
+        _, late = estimate(x, n, True)
+        print(x, n, err, early, late)
+```
+
+</details>
+
+## A two-number argument
+
+We can keep the cancellation without tracking individual histories. The trick is to measure the pair of errors together. Suppose $|x|\le1$, $|d|\le1$ and the new error is
+
+$$
+z=(1+d)xv-dw+h,
+$$
+
+where $v,w$ are the two preceding errors and $|h|\le r$. Split the first term into $xv+dxv$. The two terms with a factor of $d$ now combine into $d(xv-w)$. That suggests measuring the difference between the output and the part left over, $xv$:
+
+$$
+z-xv=d(xv-w)+h.
+$$
+
+Without the new disturbance the left side is no bigger in magnitude than $w-xv$. But at the next step I need to control $v-xz$, and so far I have only bounded $z-xv$.
+
+Add one term to make the measure symmetric:
+
+$$
+\begin{aligned}
+Q(v,w)&=(v-xw)^2+(1-x^2)w^2\\
+      &=v^2-2xvw+w^2=Q(w,v).
+\end{aligned}
+$$
+
+Now compare the old and new pairs:
+
+$$
+\begin{aligned}
+Q(w,v)&=(w-xv)^2+(1-x^2)v^2,\\
+Q(z,v)&=[d(xv-w)+h]^2+(1-x^2)v^2.
+\end{aligned}
+$$
+
+Think of the square root of each expression as the length of a two-dimensional vector. The second coordinate hasn't moved. Multiplication by $-d$ can't increase the length, and adding $h$ to the first coordinate increases it by at most $r$. So after $m$ steps from two exact seeds the length is at most $mr$.
+
+In particular $|v_{m+1}-xv_m|\le mr$. Since $|x|\le1$, the error can grow by at most $mr$ at that step. Add these increments and we get
+
+$$
+|v_{m+1}|\le\frac{m(m+1)}2 r.
+$$
+
+There was no division by $1-x^2$, so the argument still works at both endpoints. In the research project this is a separately checked Rocq lemma about a **real sequence with bounded local defects**. It says nothing yet about how big $r$ is in the program. For the Legendre coefficients specifically, [Marc Mezzarobba's generating-series argument, §8](https://doi.org/10.1553/etna_vol58s196), gives a sharper large-degree bound. The short proof here works even if the $d$'s vary arbitrarily in $[-1,1]$.
+
+## Putting a number on the missing premise
+
+Here's a pencil-and-paper estimate for the particular arithmetic through degree 64. It's separate from the formal lemma. Restrict the input to a stored binary64 point in $[-1,1]$ and assume each operation rounds to nearest with gradual underflow. Use $u=2^{-53}$. The two seeds are exact. At these degrees the integer products before the coefficient divisions in the Legendre case are small enough to be exact: the nonzero products in the [source recurrence](https://doc.nektar.info/doxygen/5.0.0/_polylib_8cpp_source.html#l01078) are bounded by $128^3$. Thus we can analyse the rounded ratios $c=(2k-1)/k$ and $d=(k-1)/k$ directly.
+
+First, $|P_k(x)|\le1$. Apply the same $Q$ argument to the **exact values** with no disturbance. The initial energy $Q(x,1)=1-x^2$ never increases. By symmetry it bounds $(1-x^2)P_k^2$ from above. At the endpoints use the recurrence directly: the values are one at the right and alternate signs at the left.
+
+Suppose for the moment that the two previous **computed** magnitudes are at most $1.01$. Use absolute half-spacing bounds, including tiny values:
+
+- The rounded $c$ differs by at most $u$ and is at most two. Multiplying by $x$ and rounding costs at most another $u$, so the coefficient of the first slot is within $2u$ of $cx$. The rounded $d$ is at most one and within $u/2$ of $d$.
+- The two products have magnitudes at most $2.02$ and $1.01$ before rounding. Their rounding costs at most $2u$ and $u$, respectively. Subtracting the rounded products has exact magnitude below four and costs at most another $2u$.
+
+The coefficient errors act on the actual stored values. Together these charges give
+
+$$
+|h_k|\le 1.01(2u+u/2)+2u+u+2u\lt 8u.
+$$
+
+At degree 64 there have been 63 steps since the seeds. Even there the total error allowed by the lemma is only
+
+$$
+\frac{63\cdot64}{2}\,8u=16128u\lt 1.8\times10^{-12}.
+$$
+
+This closes the induction: at every prefix the exact value has magnitude at most one and the error is far below $0.01$, so the next step is entitled to use the assumed $1.01$ limit. Unlike the two point experiments, this argument covers every stored point in the interval. It is a bound for the arithmetic just specified, not a machine-checked connection from the memory of the compiled routine to the result.
+
+I wouldn't extend it simply by turning on the two Jacobi parameters. Even forming a coefficient can then fail. At $k=2$ and $a=b=-1+u$, the exact factor $4+(a+b)-2$ is $2u$. The sum $4+(a+b)=2+2u$ is halfway between $2$ and $2+4u$. Rounding this operation separately to nearest, ties to even, selects two. Subtracting two leaves a zero divisor. Nor does the polynomial bound transfer to a slope obtained by dividing by $1-x^2$. [The derivative calculation](/certificates/) loses about a third of its answer one step inside the interval, precisely where the polynomial recurrence still behaves well.

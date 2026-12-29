@@ -1,12 +1,10 @@
 import {Impulse, Distance} from '../app/precision/Lab'
 
-Imagine a speed display that reads to the nearest metre per second. Every minute you lose 0.4 m/s. After ten minutes, what does the display show?
+For a [spacecraft simulator](/propagator/) running on a graphics processor, I was considering storing numbers in 32 bits rather than 64. My concern was the smallness of atmospheric drag. A few millionths of a metre per second squared is perfectly easy to represent in 32 bits. What matters is the size of the change in velocity **relative to the velocity already stored**.
 
-If it’s measuring your speed, it shows a loss of four. If it’s **also the only memory your simulation has**, it shows no loss at all. Every minute the program subtracts 0.4, rounds back to the number it started with and hands that number to the next step.
+Consider a speed display that reads to the nearest metre per second. Lose 0.4 m/s each minute and after ten minutes the display shows a loss of four. Use the display as the only memory of a simulation and it shows no loss at all. Every minute the program subtracts 0.4 and rounds back to the number it started with.
 
-I wanted to run many [spacecraft trajectories](/propagator/) in parallel on a graphics processor. Storing each number in 32 bits instead of 64 looked attractive, but would atmospheric drag be too small to represent? I was looking at the wrong number. An acceleration of a few millionths of a metre per second squared is easy to store. The difficulty comes when I try to change a speed of several thousand metres per second by a small amount.
-
-A separate question, about avoiding a large temporary array in a distance calculation, gave me a way to isolate where the information goes missing. Both experiments below are new calculations, not GPU timings.
+The calculations here isolate two places where precision is lost: updating a large speed and subtracting nearby positions. They are arithmetic experiments, not GPU timings.
 
 ## Hold the impulse fixed
 
@@ -67,6 +65,6 @@ At $x=2^{24}$, the input $x+1$ itself rounds back to $x$. Now even the direct me
 
 The remedies differ. If inputs survive but products lose the separation, centre the data before forming products or recompute close pairs by direct subtraction in blocks. If inputs collapse, change the representation **before storage**: retain a local origin and small offsets, or use wider coordinates. Clamping a computed negative squared distance to zero may keep a square root finite, but it cannot recover a neighbour ordering.
 
-For an orbit ensemble I’d first compare matched drag-on and drag-off trajectories to a converged higher-precision reference, checking the difference in orbital energy as well as the much larger absolute position. Then vary the time step and the representation independently. The [eclipse experiment](/eclipse/) poses exactly the kind of question where a small difference between large trajectories carries the physical conclusion.
+For a drag comparison I’d vary the step size and the number of stored digits independently, and compare the difference in orbital energy with drag on and off. The higher-precision run has to converge too. In a [test of a different shortcut](/horizon/), that turned out to be the more difficult requirement.
 
 [Arithmetic used here](https://github.com/shikivaahan/shikivaahan.github.io/blob/main/app/precision/arithmetic.ts) · [Goldberg’s analysis of rounding and cancellation](https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html). The browser uses `Math.fround` at the indicated operations, not fused matrix instructions or a simulated GPU.

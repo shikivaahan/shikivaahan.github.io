@@ -1,0 +1,103 @@
+At 10:00 UTC on 30 October 2003, 400 km above 60° north, 70° west, how much air was there?
+
+I can give you two answers from the same computer program, using the same archive of space weather. In nanograms per cubic metre they're **7.50** and **6.48**. Both agree with the reference implementation. I don't know which was closer to the air over Canada that morning.
+
+The difference matters if you're trying to [sail on sunlight in low Earth orbit](/eclipse/). At a given speed and orientation the drag force in my model is proportional to density. Some apparently promising orbits have less than [two per cent to spare](/propagator/) between what the light gives and what the air takes. A modeller has considerable power over which side wins.
+
+## What the two answers mean
+
+The Sun heats the upper atmosphere. As the atmosphere expands, a spacecraft at a fixed altitude can find itself flying through much denser gas. A [geomagnetic storm like the one that October](https://ntrs.nasa.gov/citations/20070019835) can change conditions on a much shorter timescale than a day. The [NRLMSISE-00 model](https://doi.org/10.1029/2002JA009430) uses an index of geomagnetic activity called Ap. I can ask it to use the daily number, or I can supply a history that tells it something about how that day unfolded.
+
+For this particular storm the daily value was 191. The current three-hour value was 39. Nine hours earlier it had been 300. In the history mode the model gets those values, several others and the daily value too. It returned $6.479\times10^{-12}$ rather than $7.498\times10^{-12}\,\mathrm{kg/m^3}$, a fall of 13.6%. [The recorded comparison](https://github.com/shikivaahan/leo-dynamics/blob/e070382f1560df6fbdb1842bf7ae80dc626f42f9/docs/atmosphere/VALIDATION.md) used the same physical point and instant in both calls.
+
+This isn't a 13.6% error bar. It's the effect of changing a choice in the model for one location during a storm. There's no general rule that the second answer is smaller. In particular, I can't take the result from 400 km and apply it as a correction to my sail at 800 km.
+
+For an initial search I often want almost the opposite of a weather reconstruction. Give me a simple density that falls with height and let me multiply it by two or four. If that eliminates every interesting orbit, I've learnt which measurement I need before refining the design. To reconstruct a past flight, I'd want the archived observations, the model switches and the coordinate conventions. For a launch next year, the observations I need don't exist yet. And a centred 81-day average of solar activity, available in hindsight, includes days *after* the flight.
+
+## A test that would punish the right answer
+
+NRLMSISE-00 ships with example inputs and outputs. There's a column labelled `RHO`. I want density. Surely this is the column to compare against?
+
+At high altitudes the model includes a population it calls anomalous oxygen. One routine, `gtd7`, leaves that population out of its total mass density. Another, `gtd7d`, includes it to estimate the effective density for drag. The published column is the first quantity. My spacecraft needs the second. In a 1,000 km example they differ by more than 10%.
+
+The way out was to use the published **counts of individual species**. Multiply the counts per unit volume by the masses and add them up twice, with and without the extra oxygen. One sum checks what the column means. The other supplies a reference for the quantity I actually use. Against that reconstruction the largest relative density difference over [17 published cases](https://github.com/shikivaahan/leo-dynamics/blob/e070382f1560df6fbdb1842bf7ae80dc626f42f9/docs/atmosphere/NRLMSISE00.md) was about three parts in ten million, comparable to the precision of the printed numbers.
+
+I'd be delighted if I knew atmospheric density that well. I've checked that I'm reading the model correctly.
+
+## Where is 400 km?
+
+A second model, JB2008, asks for latitude measured from Earth's centre and height in kilometres. The latter sounds like the unambiguous one. But Earth is about 21 km wider in radius at the equator than at the poles. Subtract a single radius from the distance to Earth's centre and the result depends on which radius you picked.
+
+I took points 400 km above the WGS84 reference ellipsoid, the slightly flattened surface commonly used to describe Earth. Keeping each position fixed, I changed only the number passed as height. Here are the ratios of computed density to the ellipsoidal-height result, averaged over longitude in the [height experiment](https://github.com/shikivaahan/leo-dynamics/blob/e070382f1560df6fbdb1842bf7ae80dc626f42f9/docs/atmosphere/VALIDATION.md).
+
+<table>
+  <thead><tr><th>Height supplied</th><th>Equator</th><th>45°</th><th>89.9°</th></tr></thead>
+  <tbody>
+    <tr><td>Ellipsoidal</td><td>1</td><td>1</td><td>1</td></tr>
+    <tr><td>Radius minus 6,356.766 km</td><td>0.683</td><td>0.826</td><td>1.000</td></tr>
+    <tr><td>Radius minus 6,378.137 km</td><td>1.000</td><td>1.212</td><td>1.463</td></tr>
+  </tbody>
+</table>
+
+With the equatorial radius, an equatorial test would pass perfectly. Fly over a pole and the same convention makes the air about 46% denser in this comparison. That's a particularly unfortunate test to skip for a sail in a near-polar orbit.
+
+I kept ellipsoidal height together with geocentric latitude. It's a [documented choice](https://github.com/shikivaahan/leo-dynamics/blob/e070382f1560df6fbdb1842bf7ae80dc626f42f9/docs/atmosphere/JB2008.md), still provisional. The published validation grid gives me heights, not the Cartesian positions from which somebody calculated them. I could match every row exactly and learn nothing about how to turn a position into the intended height.
+
+<details>
+<summary>In fact I couldn't match every row. How much of the difference was rounding?</summary>
+
+Over 545,528 rows my C++ interface and a standalone build of the original Fortran agreed bit for bit on density when given the same numerical inputs. Against the published grid, with the astronomical angles reconstructed, the largest relative difference was 0.589% and the root mean square was 0.324%. Each relative difference is $|\rho-\rho_{\rm ref}|/\rho_{\rm ref}$. That's quite a gap for two ways of running nominally the same equations.
+
+The grid headers print whole numbers for solar indices that the input records can give in tenths. Could values hidden by rounding explain it? The interesting constraint is that many points share the same solar inputs. Let each point choose its own values within the rounding interval and you're solving a much easier problem.
+
+Fitting one set of adjustments within half an index unit to 46 sampled rows at each of eight epochs removed 92.7–97.4% of the RMS discrepancy. Even the smallest residual RMS exceeded the largest relative half-unit of the printed densities' last digit. And substituting a newer solar archive for the missing original made agreement much worse. I don't have a complete explanation. See the [grid investigation, including the correction for eight duplicate sample entries](https://github.com/shikivaahan/leo-dynamics/blob/e070382f1560df6fbdb1842bf7ae80dc626f42f9/docs/atmosphere/VALIDATION.md).
+
+</details>
+
+## How much of yesterday's calculation can I keep?
+
+A table worked well enough to make the first sail experiment cheap. I wanted to know whether I could also avoid paying for an empirical model every time the integrator asked for a force. In a sweep of slightly different launches, surely one spacecraft would frequently follow another through much the same air.
+
+Start with the safest possible rule. Remember the density for an exact time and position, with the same weather inputs and model configuration. On a test that repeatedly evaluated the equations of motion at **one fixed state**, this more than doubled throughput with JB2008. Let the spacecraft move and the same idea got through only two thirds as much work per second as direct evaluation. I was paying for a lookup and usually still had to calculate the answer.
+
+There are two quite different ways to loosen the rule.
+
+**Keep the first answer in a small region.** Divide height, latitude, longitude and time into cells. The first spacecraft to visit a cell supplies the density for later visitors with compatible weather. Now suppose two trajectories enter at opposite ends of the cell. Run them in the other order and both get a different answer. Even a perfectly locked shared table could make the result depend on [which worker got there first](/parallel/).
+
+**Pick the sample points in advance.** Use the cell corners instead, and blend the values according to how close the spacecraft is to each one. I interpolated the logarithm of density. Where $\rho(h)=\rho_0\exp(-h/H)$ for constant scale height $H$, the logarithm is a straight line and two heights suffice for an exact reconstruction. For a real model the slope varies, and time, latitude and longitude matter too. In four dimensions a previously unvisited cell can cost **sixteen** evaluations to answer one question.
+
+<table>
+  <caption>JB2008 throughput relative to direct evaluation. Higher than 1 is faster. Medians from the density-cache study.</caption>
+  <thead><tr><th>Workload</th><th>Exact</th><th>First visitor</th><th>Log interpolation</th></tr></thead>
+  <tbody>
+    <tr><td>Fixed state</td><td>2.09</td><td>1.26</td><td>1.23</td></tr>
+    <tr><td>One flight, warm cache</td><td>0.67</td><td>1.12</td><td>0.071</td></tr>
+    <tr><td>Serial batch, shared warm cache</td><td>0.70</td><td>1.16</td><td>0.070</td></tr>
+    <tr><td>Threaded batch, private cold caches</td><td>0.59</td><td>0.73</td><td>0.065</td></tr>
+  </tbody>
+</table>
+
+Compare each row with 1, its own baseline. The serial batch kept its table across repetitions. Each flight in the threaded batch started with an empty table of its own. Going from one row to the next changes both the lifetime of the data and how the work is shared, so the difference can't be attributed to threading alone.
+
+The modest win for a single flight depended on keeping the table between runs. Start empty and 1.12 became 0.97. Both sets of timings straddled 1. On a separate accuracy screen the first-visitor scheme with 250 m height cells, quarter-degree angles and one-second intervals reached a worst relative discrepancy of 0.62%. None of the approximate schemes tested stayed within 0.1% across the full screen.
+
+There's a way to get spectacular accuracy from a useless table. Make the cells so small that almost every query misses. Compute the answer directly on a miss and your reported error approaches zero. So the [accuracy tests](https://github.com/shikivaahan/leo-dynamics/blob/e070382f1560df6fbdb1842bf7ae80dc626f42f9/docs/atmosphere/cache-study/ACCURACY.md) deliberately included pairs of points partway across a cell, at fractions 0.23 and 0.76. They checked that the approximation actually supplied the answer.
+
+<details>
+<summary>What was timed and what can be reproduced?</summary>
+
+The [performance measurements](https://github.com/shikivaahan/leo-dynamics/blob/e070382f1560df6fbdb1842bf7ae80dc626f42f9/docs/atmosphere/cache-study/PERFORMANCE.md) compare each route with direct evaluation on the same workload and worker count. The moving runs cover six simulated hours from 29 October 2003, 12:00 UTC, with output every 30 seconds. The threaded tests give each trajectory its own cache. The [implementation](https://github.com/shikivaahan/leo-dynamics/blob/e070382f1560df6fbdb1842bf7ae80dc626f42f9/docs/atmosphere/cache-study/study_impl.hpp) checks weather identity and can refuse interpolation, for example across a change in the geomagnetic inputs. These tables serve density only, not temperatures or constituent counts.
+
+The [study record](https://github.com/shikivaahan/leo-dynamics/blob/e070382f1560df6fbdb1842bf7ae80dc626f42f9/docs/atmosphere/cache-study/RESULTS.md) distinguishes five weather regimes for sensitivity from one start epoch for propagation. A previously used solar data file was no longer available. A separately pinned replacement gave identical densities on 3,570 comparison points, not a guarantee that the archives agree elsewhere. These are research builds of [leo-dynamics](https://github.com/shikivaahan/leo-dynamics). The Python 0.1.0 distribution used for the sail article has the simple atmosphere, not these empirical models.
+
+</details>
+
+## The answer that really did repeat
+
+Midnight.
+
+To look up space weather I need a civil date and time. The orbit solver counts seconds on a different timescale. A UTC day can contain a leap second, so my code worked out the boundaries of the day by converting two successive midnights. Then, a fraction of a second later, it worked them out again.
+
+In a diagnostic covering three repetitions of a six-hour JB2008 flight, 182,727 requests made **365,454 midnight conversions**. A small table keyed by civil date cut the count to zero once warm. The solver still converted the actual time of every request. It also stopped asking twice for the same Sun position, once for light pressure and once for the atmosphere, and reused Earth rotation matrices only at exactly matching times. The [call counts and timings](https://github.com/shikivaahan/leo-dynamics/blob/e070382f1560df6fbdb1842bf7ae80dc626f42f9/docs/atmosphere/optimisation/RESULTS.md) separate these changes. Together they cut the measured time for that flight from 2.50 s to 1.03 s, preserving the numerical results. This work came *before* the density-cache study. Direct evaluation in the table already gets those savings.
+
+The calendar calculation had an answer I could check down to the last bit. For the air over Canada I still have two estimates. I'd keep the space-weather history alongside each trajectory so that someone trying to reproduce the flight knows which atmosphere to ask for.

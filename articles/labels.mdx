@@ -1,0 +1,53 @@
+**Maintenance log** (one start per pump during the shift)
+
+Pump A started at 09:00. Pump B started at 09:30.
+
+**Generated summary**
+
+Pump A started at 09:00 and pump B started at 09:00.
+
+Underline the error. Most readers would probably mark the second time. Now give the same sentence to a system that assigns each token a probability of being true. What probability should it put on the first occurrence of *at*?
+
+I came to this question by trying to take the phrase “token-level truth” literally. A token is a piece of text the model processes as a unit. It can be a whole word, part of one, or punctuation. I could see how to assign a truth value to a claim, and how a sentence containing two claims could be false even while one of them was true. I couldn't see how to pass the verdict back down to the individual words.
+
+There is a perfectly useful job for a token classifier here. Several, in fact, and they disagree even on the easy example.
+
+## Three sets of instructions for an annotator
+
+**Mark every token in a false sentence.** Mark everything. The sentence asserts both events, and one assertion is false. This might suit an editor who wants to know which sentences need reopening. A single probability per sentence would do.
+
+**Mark every token in a contradicted claim.** Mark “pump B started at 09:00”. Leave the first clause alone. The second *at* now gets a different label from the first, even though both do exactly the same grammatical work.
+
+**Mark the smallest passage you'd replace to correct the report.** Change the first zero after the last colon to a three. That's a single character. If the model represents `00` as one token, the mark has to cover both digits. Both occurrences of *at* are now fine.
+
+All three annotators could agree completely about what happened in the pump room. A detector trained on one set of labels might score badly against another. That difference would persist with unlimited training data.
+
+There's a further distinction between finding support in a document and checking a fact about the world. Delete the second entry from the log. The statement about B is now unsupported by the supplied record. Nothing about that edit changes the time at which B actually started.
+
+## A correction that has nowhere to go
+
+Consider another summary of the original log:
+
+> The pumps started together.
+
+Changing *together* to *half an hour apart* will do. But a reviewer could equally replace the whole sentence with the two times. Now suppose the task was to report **which pump started first**. “Half an hour apart” repairs the factual error and still fails the task.
+
+Or take a summary that says only “Pump A started at 09:00.” Every word is defensible. If both starts were required, no selection of existing words will point to the absent event. A system that never invents a fact can still make a poor shift handover.
+
+This is why I wouldn't use the fraction of unmarked tokens as a measure of how much of the log the summary got right. Even as a precision measure it has an odd incentive. Write a long, accurate description of A and keep the same wrong time for B. The fraction improves without fixing a single error.
+
+## What a token score can mean
+
+One defensible target is the probability that a particular token overlaps a passage a reviewer would flag, **given the evidence, the full response and a particular annotation rule**. The reviewer needn't believe that a preposition has a truth value. The model might even use the rest of the response to classify it. A system that flags words as they are generated faces a different problem: until I finish the sentence you don't know whether I'll append “according to a draft schedule that was later withdrawn”.
+
+[Niu and colleagues' RAGTruth](https://aclanthology.org/2024.acl-long.585/) provides response and word-level annotations for answers generated with retrieved material. Its [data format](https://github.com/ParticleMedia/RAGTruth) records spans in the text. [Min and colleagues' FActScore](https://aclanthology.org/2023.emnlp-main.741/) instead breaks a response into atomic facts and measures the fraction supported by a knowledge source. Neither requires the literal interpretation I was objecting to. They also put different work into the evaluation: deciding exactly where a problematic passage starts and ends, or deciding how many claims were made in the first place.
+
+RAGTruth even has a field called `implicit_true` for a passage judged correct although the information isn't in the supplied context. Whether to flag that passage depends on whether I'm editing a general explanation or checking that a summary sticks to the record.
+
+For the pump example I'd keep the record of the two events alongside the marked spans. Then I can ask a few quite specific questions of a detector:
+
+- Rewrite the summary as “Both pumps started at 09:00.” Can it still tell the operator which event to check, now that the time appears only once?
+- Give the detector a different **log** in which B also started at 09:00, leaving the generated sentence untouched. Does the flag disappear? A detector that relies on repeated numbers looking suspicious will struggle here.
+- Remove the entry for B. Does the verdict change from contradicted to unsupported, or is the distinction unavailable in the label set?
+
+I'd also include an omission test, scored against required events rather than generated text. These are proposed controls, not measured results for a particular product.

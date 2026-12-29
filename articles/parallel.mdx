@@ -1,0 +1,87 @@
+The files were coming out in the wrong order.
+
+I was varying two angles in a Julia simulation of a solar sail. One set the plane of the orbit, the other the tilt of the sail. Sixty values of each gave me 3,600 flights. I'd expected to see sixty files for the first orbit plane, then sixty for the second. Instead the directory seemed to fill at random. At one point I asked to go back to running one flight at a time.
+
+Out-of-order completion was harmless. What mattered was being able to tell which launch produced which file, restart a long sweep without repeating completed flights, and finish sooner than I would with a simple loop. In the later C++ version I could guarantee the order of the answers. Finishing sooner was harder.
+
+<table>
+  <caption>Later C++ experiment: 64 variations of a compact 10 kg satellite, each flown for 30 simulated minutes. Elapsed seconds include executable startup and output. Lower is better.</caption>
+  <thead><tr><th>Calculation</th><th>Serial loop</th><th>8 threads</th><th>8 processes</th></tr></thead>
+  <tbody>
+    <tr><td>Gravity including Earth's bulge</td><td>0.136</td><td>0.080</td><td>0.122</td></tr>
+    <tr><td>Full, simple atmosphere</td><td>1.03</td><td>2.77</td><td>0.27</td></tr>
+    <tr><td>Full, NRLMSISE-00</td><td>4.52</td><td>12.30</td><td>0.89</td></tr>
+    <tr><td>Full, JB2008</td><td>6.28</td><td>13.10</td><td>1.18</td></tr>
+  </tbody>
+</table>
+
+The last three rows add forces and torques from the environment, changing the model used to calculate air density. Look at the second row. Almost nothing is involved in looking up density there. Eight threads still take nearly three times as long as one serial loop.
+
+## What does one worker do?
+
+I had to clear up a misunderstanding of my own. I'd been thinking about the advantages of requiring all the flights to start at the same time. Perhaps while one worker was calculating the atmosphere for the current step, the others could use its answer. I was picturing an entire fleet advancing one tick at a time.
+
+There is no such tick. One worker takes a spacecraft from launch **all the way to the end**. It writes the result into the slot corresponding to that launch, takes the next unclaimed launch and starts again. Nobody has to wait at sunrise for the rest of the fleet.
+
+Even the requirement I'd been considering was already there. My [batch function](https://github.com/shikivaahan/leo-dynamics/blob/e070382f1560df6fbdb1842bf7ae80dc626f42f9/include/leo/integration/batch.hpp) takes one start time and one list of times at which to report the state of every spacecraft. Those times are appointments in the **simulated** world. A worker can reach Tuesday while the next worker is still on Monday. And between appointments each solver takes as many steps as its own error estimates demand. Two nearby spacecraft can ask for the Sun at different times, or at the same time but need [different densities](/atmosphere/).
+
+The dependence on previous steps makes it hard to split a *single* flight this way. Across flights the equations are independent. What the timing table says is that the programs solving them aren't.
+
+## Follow one request for sunlight
+
+A worker has a position, an orientation and a time. To calculate the light on a panel it asks NASA's CSPICE library where the Sun is relative to Earth. That looks like a read. But the library keeps state for the whole program, including the set of astronomical data files it has loaded. Giving every worker its own copy of the spacecraft doesn't give it a private copy of the library.
+
+In this build I protect access with a mutex, a lock that admits one thread at a time. A second worker asking for the Sun may have to wait. For the empirical atmospheres, the same lock also protects calls to convert time and find the orientation of Earth. And the particular C and Fortran atmosphere implementations each need a lock of their own because overlapping calls can interfere.
+
+A bit of the [time conversion code](https://github.com/shikivaahan/leo-dynamics/blob/e070382f1560df6fbdb1842bf7ae80dc626f42f9/src/environment/spice.cpp#L245-L320) illustrates the difficulty. After getting a UTC date from the library, I can release the lock while I parse the text. By the time I take it again, am I still using the same astronomical data? The code records a configuration number before letting go and checks it again on return. If the library has been reconfigured through my loader, old entries in the table of civil dates are no longer valid. A lock around each read alone wouldn't prevent joining answers from two different configurations.
+
+For an entire flight there's a stronger rule: the caller must keep the configuration fixed. Two individually valid answers from different sets of data don't make a consistent trajectory.
+
+## Three explanations for the slowdown
+
+**Were some workers finishing early and sitting idle?** I tried giving each worker a fixed share of the flights as well as letting free workers claim the next job. In these small perturbations of one spacecraft the number of force evaluations varied little between flights. Changing the distribution of jobs didn't rescue the environmental runs. It might matter a great deal in a sweep where some spacecraft re-enter on day two and others stay up for a year.
+
+**Was it the cost of creating threads?** In a separate probe it took about 0.81 milliseconds to create eight threads and get them ready. That matters for a short run: the solver alone took about 0.14 milliseconds for five simulated minutes under gravity. It doesn't explain several extra seconds on the atmospheric runs.
+
+**Was everyone waiting for the atmospheric model?** I counted how often a worker found a lock busy. This was a separate diagnostic, with 32 slightly different flights of five simulated minutes each and eight workers on fixed assignments.
+
+<table>
+  <caption>Median of three instrumented runs. Percentages count attempts to enter, not elapsed time.</caption>
+  <thead><tr><th>Full model</th><th>SPICE lock entries per force evaluation</th><th>SPICE busy</th><th>Atmosphere library busy</th></tr></thead>
+  <tbody>
+    <tr><td>Simple air</td><td>1</td><td>44%</td><td>No calls</td></tr>
+    <tr><td>NRLMSISE-00</td><td>4</td><td>40%</td><td>13%</td></tr>
+    <tr><td>JB2008</td><td>5</td><td>39%</td><td>26%</td></tr>
+  </tbody>
+</table>
+
+The simple model is the useful control. It needs no call to either atmosphere library. The spacecraft still needs the Sun. Even in the JB2008 case, where I was reusing the Sun position for the atmosphere rather than asking for it twice, about two in five attempts to enter the SPICE lock met another worker.
+
+In the simple-air run the threads collectively spent **1.42 seconds** acquiring that lock during a run that lasted **0.26 seconds**. Several clocks were running at once. And checking and timing each acquisition adds work. I can't turn that ratio into the percentage of runtime a faster library would save. The [instrumented results](https://github.com/shikivaahan/leo-dynamics/blob/e070382f1560df6fbdb1842bf7ae80dc626f42f9/docs/multithreading/RESULTS.md) establish contention. On their own they don't even tell me why the threaded version got *slower*, rather than just failing to get much faster.
+
+## Give each worker its own library
+
+I left all the locks in place. Instead of starting eight threads in one program I started eight copies of the program. Each process loaded its own astronomical files and weather records. Now one worker could be halfway through a SPICE call while another entered its own copy of the same routine.
+
+That gave the last column of the opening table. For JB2008 the eight processes took **1.18 seconds**, including startup, data loading, writing the results and merging them. It took 6.28 seconds to do the same work serially and 13.10 seconds with eight threads. The processes isolated the other libraries, memory allocators and caches too. I'd be wary of assigning the entire difference to one lock.
+
+I didn't turn the C++ library into a system for shipping arbitrary spacecraft models between processes. For this experiment a [small Python driver](https://github.com/shikivaahan/leo-dynamics/blob/e070382f1560df6fbdb1842bf7ae80dc626f42f9/docs/multithreading/process_batch.py) can tell each copy of a known executable which contiguous range of launch numbers it owns. The driver checks for missing or overlapping ranges and mismatched schedules before replacing the destination file. The previous good result survives a failed merge. This is a different promise from being able to resume my old Julia sweep file by file.
+
+For gravity alone, threads won. And eight copies of a program have to find room for eight sets of data. I didn't measure how that memory cost grows on a larger machine or whether keeping workers alive between batches would pay for itself. For a single short job the default is still one worker, on the calling thread.
+
+<details>
+<summary>What the clocks include and how to repeat the comparison</summary>
+
+The [end-to-end protocol and commands](https://github.com/shikivaahan/leo-dynamics/blob/e070382f1560df6fbdb1842bf7ae80dc626f42f9/docs/multithreading/MT002.md) use one Ryzen 7 5800H laptop under WSL2 with eight physical cores available. Each entry is the median of three timed batches after one warm-up. The serial reference is an explicit loop. All routes include executable startup and output, even for gravity alone. The outer Python interpreter's startup is excluded throughout. Don't compare these speed ratios to the separate solver-only experiment.
+
+The 64 flights perturb a compact 10 kg satellite, not the 3,600 solar sail launches. They use the same seed, force settings within each row, 15 s step ceiling and 30 s output schedule. The measurements come from the research executables. The [Python 0.1.0 interface](https://github.com/shikivaahan/leo-dynamics/blob/e070382f1560df6fbdb1842bf7ae80dc626f42f9/docs/python-api-design.md) releases Python's interpreter lock during native propagation and offers the threaded batch call. It doesn't ship CSPICE or the two empirical atmospheres or silently start processes. These numbers aren't predictions of the speedup you'll get with the wheel.
+
+</details>
+
+## If flights 17 and 3 both fail
+
+There is one place where I deliberately made the threaded implementation wait. Suppose flight 17 throws an error while flight 3 is still running. Return the first failure to arrive and a rerun might report a different bad input. Stop assigning work immediately and I may never find out which other flights would have failed.
+
+So for a trajectory error the workers keep going. Each retains its lowest failing input number and the corresponding exception. After joining the workers I take the lowest of those numbers and report the original cause. Flight 3 wins, even if it failed last. This costs time when I'd like to stop early, but gives me a reproducible case to debug. A failure to *start a worker* is a separate problem: the library stops and joins the workers it managed to start and reports that failure.
+
+For successful flights I can ask for something unusually strong. No worker sums floating-point contributions from other flights. The order in which the workers finish shouldn't change a single addition inside any one of them. In [24 six-hour comparisons](https://github.com/shikivaahan/leo-dynamics/blob/e070382f1560df6fbdb1842bf7ae80dc626f42f9/docs/multithreading/mt002-evidence/correctness.json), eight spacecraft at 721 saved times matched the serial calculation byte for byte, including all thirteen numbers for position, velocity, orientation and spin. That checks the recorded builds and inputs. It doesn't prove there are no races, promise identical results across compilers or tell me [how far to trust the trajectory](/horizon/).

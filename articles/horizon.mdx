@@ -1,0 +1,86 @@
+In a six-hour simulation of a compact satellite, I changed one coordinate of the Sun by thirty micrometres. The predicted final position of the satellite moved by eleven centimetres.
+
+This was a stress test, not the solar sail mission. The satellite had six panels and I'd shifted the application points of their loads by ten centimetres to make the body easy to turn. My [orbital propagator](/propagator/) looks up the position of the Sun to work out which faces are lit, how hard the light pushes and how much that push turns the vehicle. I'd been trying to save time by fetching the answer once a minute and filling in the gaps. The Sun is about 150 million kilometres away.
+
+## The failed shortcut
+
+I took the position and velocity from NASA's SPICE toolkit at each end of a time interval and fitted a cubic curve through the positions with those endpoint velocities. A nice property of this construction is that the Sun doesn't abruptly stop and jump to its next position, as it would if I just used the nearest entry in a table.
+
+On a month of checks at the knots and quarter intervals of the one-minute table, the largest difference from asking SPICE directly was **55 micrometres**. On identical spacecraft states, even in a set of tests concentrated around the edge of Earth's shadow, the largest difference in the sunlight force was less than $2\times10^{-13}$ newtons.
+
+Then I let each version fly its own spacecraft. The two positions after six hours differed by **3.48 metres**. The orientations differed by nearly **27 degrees**. I'd set limits of a centimetre and a millionth of a radian for accepting this shortcut. Even stranger, spacing the table entries *five* minutes apart brought the position discrepancy down to eleven centimetres. All four spacings [failed the original test](https://github.com/shikivaahan/leo-dynamics/blob/e070382f1560df6fbdb1842bf7ae80dc626f42f9/benchmarks/OPTIMISATIONS.md).
+
+This is where the thirty micrometres came in. I threw away the table, went back to calling SPICE every time and added that tiny displacement to just the $x$ coordinate it returned. I got the eleven-centimetre discrepancy in the opening sentence, quite separately from the five-minute result. I could make the problem appear without doing any interpolation at all.
+
+Even setting up that experiment needed care. A displacement of **one** micrometre produced perfect agreement. On inspection, every time the code added it to this very large coordinate, the result rounded straight back to the original number. The thirty-micrometre request actually moved the Sun by about 30.5 micrometres.
+
+## Was it the eclipse?
+
+There was an excellent suspect. Imagine a very thin crescent of sunlight just about to disappear behind Earth. The two apparent discs overlap. Calculate how much light remains by subtracting the covered area from the whole solar disc and you're asking for the difference between two almost equal numbers. Worse, the formula for the covered area itself subtracts large terms.
+
+In one test near contact my code left $2.19\times10^{-5}$ of the Sun visible. Integrating the widths of strips across the discs with 80-digit arithmetic gave $1.70\times10^{-15}$. I changed the calculation to work directly with the small exposed area near that limit. The [numerical audit](https://github.com/shikivaahan/leo-dynamics/blob/e070382f1560df6fbdb1842bf7ae80dc626f42f9/docs/numerical-audit/DEFECTS.md) turned up five genuine defects, including this one.
+
+But I had the original step histories. At **26.925 seconds** the two runs with and without the Sun displacement first differed in the solver's estimate of its own error. At 30 seconds they chose different lengths for the next step. By 60 seconds the saved spacecraft states differed. The first partial eclipse was still nearly seven minutes away.
+
+Turning off eclipses didn't stop the separation. Fixing all five defects didn't stop it either. The thirty-micrometre experiment now gave a **16 cm** difference.
+
+## Make the two clocks agree
+
+The solver tries a step, estimates how much error it made and decides whether to accept the step and how big a step to try next. Ask for a position every thirty seconds and both simulations will oblige. They can take different routes between those appointments. Once they do, they're sampling the changing forces at different times.
+
+I repeated the Sun displacement on a fixed schedule. At every stage of every step the two simulations now asked for the Sun at precisely the same time. Each still used its own evolving position, velocity, orientation and spin.
+
+<table>
+  <caption>Separation after six hours with and without the 30 µm request, after the fixes.</caption>
+  <thead><tr><th>Integration rule</th><th>Position</th><th>Orientation</th></tr></thead>
+  <tbody>
+    <tr><td>Adaptive Dormand–Prince</td><td>162 mm</td><td>0.0198 rad</td></tr>
+    <tr><td>Fixed RK4, 1 s</td><td>2.28 nm</td><td>2.96 × 10⁻¹⁰ rad</td></tr>
+    <tr><td>Fixed RK4, ½ s</td><td>1.68 nm</td><td>1.60 × 10⁻¹⁰ rad</td></tr>
+    <tr><td>Fixed RK4, ¼ s</td><td>161 nm</td><td>3.15 × 10⁻⁸ rad</td></tr>
+  </tbody>
+</table>
+
+That last row ought to discourage anyone from extrapolating a nice answer from the first two fixed steps. And I've changed both the schedule and the integration formula. What I can say is that **two calculations can agree to nanometres about the effect of moving the Sun and disagree by metres about where the spacecraft is**.
+
+Compare the *unperturbed* runs on the half-second and quarter-second grids. Even with exactly the same Sun, their [final positions differ by 8.44 metres](https://github.com/shikivaahan/leo-dynamics/blob/e070382f1560df6fbdb1842bf7ae80dc626f42f9/docs/numerical-audit/evidence/attitude-conditioning.json#L3458) and their orientations by 1.49 radians, about 85°. The two members of a pair can make almost the same mistake. Asking for the difference within the pair conceals it.
+
+## What sort of spacecraft was this?
+
+A deliberately awkward test case. I'd given a 10 kg object at 400 km altitude six panels of 2 m² each, a low initial spin and unequal moments of inertia. In the [benchmark geometry](https://github.com/shikivaahan/leo-dynamics/blob/e070382f1560df6fbdb1842bf7ae80dc626f42f9/benchmarks/cases/bench_support.hpp#L102-L110) each panel has its own point of application. Go half a metre out from the centre of mass along that panel's normal, then shift 10 cm along the spacecraft's positive $y$ axis. When air turns the body, it changes the area the air sees next. Changing that area changes both the braking force and the turning moment.
+
+I repeated the half-second versus quarter-second comparison. Doubling the common shift took the final disagreement to 2.61 radians. Leaving it alone and removing just the turning effect of drag, while still letting drag slow the spacecraft, brought it down to 0.00029 radians. Removing the shift but keeping all six distinct application points on their normals brought it down to $5.9\times10^{-11}$ radians.
+
+Those are different spacecraft or different equations. I can't fix the original simulation by moving its centre of pressure. But now I know where to look. Even on identical grids a tiny change in *initial orientation* can grow enormously. How much it grows depends on the grid. Calling the motion chaotic would take more evidence than that.
+
+## How long is the useful part of the run?
+
+Suppose I can afford 10 cm of numerical uncertainty in position and 0.01° in orientation. These are example allowances for a planning decision, distinct from the original test of whether the Sun table could replace direct calls. I compared finer steps, tighter tolerances and different integration methods at common output times. The table shows an empirical margin, twice the measured spread of the fine calculations, using the worst sampled state up to each time.
+
+<table>
+  <caption>The same off-centre stress case, without a Sun table.</caption>
+  <thead><tr><th>Time</th><th>Position margin</th><th>Orientation margin</th></tr></thead>
+  <tbody>
+    <tr><td>1 hour</td><td>0.044 mm</td><td>0.000049°</td></tr>
+    <tr><td>2 hours</td><td>0.32 mm</td><td>0.012°</td></tr>
+    <tr><td>3 hours</td><td>36 mm</td><td>0.235°</td></tr>
+    <tr><td>6 hours</td><td>19 m</td><td>over 180°</td></tr>
+  </tbody>
+</table>
+
+No pair of orientations is more than 180° apart by the shortest rotation. It's the *doubled* spread that runs off the scale. This margin is a warning, not a mathematical bound. All the methods could still share an error.
+
+At the times checked, I could use the position out to three hours and the orientation out to one. For a spinning rectangular satellite with a 1 mm offset and for a separate, provisional 9 m² sail model, both nominal calculations stayed inside those same allowances for the full six hours. There isn't a single answer to “how accurate is the propagator?” even for these three 10 kg spacecraft.
+
+<details>
+<summary>Can a six-hour experiment still tell me anything about drag?</summary>
+
+For the stress case, scale the density up and down by 10% and look only at the final instantaneous two-body semi-major axis, a measure of orbit size calculated from position and speed. The larger absolute change from nominal was 198 m. The empirical numerical margin including the perturbed runs was 13.7 m. That's enough to distinguish a coarse response in orbit size even though I wouldn't trust which face was pointing forward at the end.
+
+The [sensitivity study](https://github.com/shikivaahan/leo-dynamics/blob/e070382f1560df6fbdb1842bf7ae80dc626f42f9/docs/numerical-audit/SENSITIVITY.md) required a response at least ten times its numerical margin. It also required the slope estimated from the positive and negative perturbations to agree within 20% across methods and with a neighbouring perturbation size. For this quantity the disagreements were about 2% and 8%. Neither condition says that 10% is a likely density error. Nor is instantaneous semi-major axis a measure of [work done against drag](/eclipse/) in a gravity field that includes Earth's bulge.
+
+For the calculations and independent controls, see the [convergence tables](https://github.com/shikivaahan/leo-dynamics/blob/e070382f1560df6fbdb1842bf7ae80dc626f42f9/docs/numerical-audit/CONVERGENCE.md), [analysis corrections](https://github.com/shikivaahan/leo-dynamics/blob/e070382f1560df6fbdb1842bf7ae80dc626f42f9/docs/numerical-audit/experiments/ANALYSIS_AMENDMENT-v1.1.md) and [audit scripts and inputs](https://github.com/shikivaahan/leo-dynamics/tree/e070382f1560df6fbdb1842bf7ae80dc626f42f9/docs/numerical-audit). The fixed-grid solver shares the force code. The higher-precision state experiment still uses double-precision forces. Neither supplies an exact trajectory.
+
+</details>
+
+The [release comparison](https://github.com/shikivaahan/leo-dynamics/blob/e070382f1560df6fbdb1842bf7ae80dc626f42f9/docs/v0.1-release-readiness.md) against a separate implementation of the equations includes a case called `case_c_short`. That last word matters. It means one hour. The six-hour problem is still open, and I never established that any of the four Sun tables was a safe substitute on it. I found [time I could save elsewhere](/atmosphere/), without moving the Sun at all.

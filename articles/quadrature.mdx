@@ -1,10 +1,10 @@
 import Spectrum from '../app/quadrature/Spectrum'
 
-I can give you a routine for finding the area under a curve that passes test after test without looking at the curve. It returns zero.
+At 98 sample points the formula gives the area of a rectangle of width two and height one as 2. At 99 points it gives zero. At 100 it gives no number at all.
 
-That sounds like a bad choice of tests. The awkward part is that the tests come from an important mathematical property of the curves, and I can make the failure happen by evaluating a perfectly valid formula on a computer. Even if I catch the zeros, a more subtle mistake survives a test I like to use on whole simulations.
+This happens in a reconstruction of an expression from an older version of Nektar++. All three outcomes are easy to distinguish if you actually try the rectangle. The [library's historical tests](https://doc.nektar.info/doxygen/5.0.0/_polylib__test_8cpp_source.html#l00210) use a much more interesting family of curves. Unfortunately every one of those curves has the same signed area: zero.
 
-In [my MEng research](/trust/) I wanted a short mathematical contract that every implementation had to satisfy. But if I have to add a clause whenever I find a new failure, how is my specification any better than a growing pile of regression tests?
+In [my MEng research](/trust/) I wanted a short mathematical contract that every implementation had to satisfy. If I have to add a clause whenever I find a new failure, how is that any better than a growing pile of regression tests? For the integration problem there's a way to know when to stop.
 
 ## A test that cannot see the size of anything
 
@@ -20,7 +20,7 @@ $$
 
 If $w$ passes in exact arithmetic, so does $2w$. So does the all-zero vector. In floating point a tolerance might notice that a residual doubled, but making the weights smaller can only make this absolute residual test easier in exact arithmetic. Adding more homogeneous equations cannot determine the scale.
 
-### Can a real expression produce all zeros?
+### How all 99 weights vanish
 
 I didn’t want to settle for sabotaging a return value by hand. The [public Nektar++ 5.0.0 listing](https://doc.nektar.info/doxygen/5.0.0/_polylib_8cpp_source.html#l00217) provides a concrete arithmetic example. Specialise the Lobatto normalisation to the Legendre case. With $n$ nodes the weights divide a common factor by the square of $P_{n-1}$ at each node. The factor has two exactly equivalent forms:
 
@@ -30,7 +30,7 @@ $$
 
 I evaluated the products separately in binary64, using Python’s gamma function and SciPy for the nodes and polynomials. This isolates the expression, not a particular build or compiler. At 98 points both forms integrate one to 2. At 99 points the numerator is about $1.7773\times10^{308}$, just inside the range of a double. The denominator overflows. A finite positive number divided by positive infinity gives **zero**. All 99 polynomial values are finite and nonzero. All 99 weights vanish. Every positive-degree moment test passes exactly.
 
-The [historical integration loop](https://doc.nektar.info/doxygen/5.0.0/_polylib__test_8cpp_source.html#l00210) starts at degree two and stops short of $2n-3$. I’m not assuming it ran this order. Even extending its moment range to every degree from one through $2n-3$ would not distinguish that zero vector. At 100 points both products overflow and the quotient is NaN. A test that reports failure only if an absolute residual exceeds a tolerance has a second problem: an ordered comparison with NaN is false. Require finiteness **before** checking tolerances.
+The [historical integration loop](https://doc.nektar.info/doxygen/5.0.0/_polylib__test_8cpp_source.html#l00210) covers **5 through 15 points**, not 99. It starts at polynomial degree two and stops short of $2n-3$. Even extending its moment range to every degree from one through $2n-3$ at 99 points would not distinguish that zero vector. At 100 points both products overflow and the quotient is NaN. A test that reports failure only if an absolute residual exceeds a tolerance has a second problem: an ordered comparison with NaN is false. Require finiteness **before** checking tolerances.
 
 With the reduced factor the 99-point mass is 1.9999999999999991 and all the required positive-degree moments are below $10^{-12}$ in magnitude. [Run the isolated calculation](https://github.com/shikivaahan/shikivaahan.github.io/blob/main/experiments/quadrature/normalization.py). This is a historical formula, not an assessment of current releases.
 
@@ -56,13 +56,13 @@ The important word is **unique**. For $n$ distinct fixed nodes, suppose two rule
 
 There are limits to the conclusion. Unknown nodes introduce new degrees of freedom. A very ill-conditioned moment system can turn a tiny residual into a large weight error. With evaluation matrix $B_{ji}=p_j(x_i)$ for a square independent set of tests, a residual bound buys at most $\|B^{-1}\|\,\|Bw-m\|$ in the corresponding norm, even before accounting for error in $B$ or the target moments $m$.
 
-## Would a simulation notice?
+## Testing the rule inside a simulation
 
 My next question was whether a higher-level test could catch a fault the kernel tests missed. For this article I built an independent quadratic finite-element heat solver. The alterations below are deliberate, not findings about a particular software release.
 
 Think of how fast a hot object cools. Double the rate at which heat leaks out and it cools twice as fast. Double the heat required to change its temperature by a degree as well, and you’re back where you started. In the calculation below the same weights set both scales. The two matrices are the bookkeeping for heat storage ($M$) and heat flow ($K$).
 
-Imagine a rod with both ends held cold. Give it one smooth arch of temperature, highest in the middle. In suitable units the arch keeps its shape and shrinks by a factor $e^{-\pi^2 t}$ after time $t$. So I have a precise target: the slowest decay rate should approach $\pi^2$ as I divide the rod into shorter pieces.
+Imagine a rod with both ends held cold. Give it a temperature profile in the shape of half a sine wave, $\sin(\pi x)$ for positions from zero to one. In suitable units the arch keeps its shape and shrinks by a factor $e^{-\pi^2 t}$ after time $t$. So I have a precise target: the slowest decay rate should approach $\pi^2$ as I divide the rod into shorter pieces.
 
 <details>
 <summary>Building the two matrices for the rod</summary>
@@ -95,7 +95,7 @@ Try **Neither matrix** under doubling, then compare the three endpoint weights. 
 
 ## The false reassurance of fourth order
 
-Here are the absolute errors in the slowest decay rate from direct assembly. The last column was chosen **after** deriving the dispersion relation below, to test a cancellation it predicted.
+Here are the absolute errors in the slowest decay rate from direct assembly. I chose the last column after working out how the errors depend on the endpoint weight. It tests a predicted cancellation.
 
 <table>
 <caption>Absolute error relative to π². Both matrices use the same rule.</caption>
@@ -109,7 +109,7 @@ Here are the absolute errors in the slowest decay rate from direct assembly. The
 
 The half-weight rule converges to the right value at about second order. Check only the sign of improvement and it passes. The more surprising case is $3/5$. It gets the second moment even more wrong, yet the error falls by a factor of about sixteen per refinement, just as it does for the intended rule.
 
-The extra weight at the ends changes both the stored heat and the flow of heat. At one particular wrong weight, their leading errors in the decay rate cancel. It's like estimating a journey time by dividing a distance by a speed: overestimate both by the same percentage and the time comes out right.
+The extra weight at the ends changes both the stored heat and the flow of heat. For endpoint weight $w$ the leading error in the slowest rate contains the factor $(3w-1)(5w-3)$. It vanishes twice: once for the intended rule and again at $3/5$. The second rule still gives the wrong area for the bowl. A measure of how quickly the whole rod cools has failed to identify the local integration rule.
 
 <details>
 <summary>Why the leading error has two zeros</summary>
@@ -145,7 +145,7 @@ The fast modes distinguish them immediately. At 64 elements, the largest stable 
 
 ## What I would ask a proof to guarantee
 
-My work with Rocq and [Vellvm](https://github.com/vellvm/vellvm) concerns the distance between a mathematical requirement and a compiled numerical routine. The example changes how I’d divide that work.
+The [execution proof](/contracts/) and [numerical certificates](/certificates/) for a polynomial evaluator address parts of this calculation. Applying them to the integration rule would require three separate arguments.
 
 - **At the mathematical boundary**, specify the measure, node domain and exactness space. Prove that they identify the rule. For an evaluator used to construct the rule, prove the connection between its recurrence and an independently defined polynomial. Two programs implementing the same recurrence can share a mistaken coefficient.
 - **At the machine boundary**, identify the buffers read and written, allowable aliasing, degree and length ranges, floating-point operations and exceptional cases. A proof that compiled instructions implement a rounded recurrence doesn’t bound its error against real arithmetic. A small moment residual doesn’t prove memory safety either.

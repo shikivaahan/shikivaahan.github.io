@@ -39,7 +39,7 @@ For Yara, I asked for one operation at a time. Instead of writing “quick”, t
   </tbody>
 </table>
 
-Even if the model could have replied for free, I’d have spent 5,716 input tokens. And the replies themselves were longer than the explanation. Was there a case where the shorthand at least saved *output*?
+Even if the model could have replied for free, I’d have spent 5,716 input tokens. In a simpler problem I could at least save on the reply.
 
 Choose **Jack and Kate** below. Jack is older than Kate. Is Kate older than Jack? The model could answer in one checked operation. Turn off the input count, then put it back.
 
@@ -56,12 +56,14 @@ I’d made every move expensive to describe, then repeated the instructions for 
 
   The 50 direct calls used 3,451 tokens, the 50 explanations used 10,199 and the 146 step calls used 218,799. They sum to the run’s recorded 232,449. My original summary used a local text counter and reported 153,512 for the steps. Here I use the model-call usage fields throughout. Tokens measure traffic, not a bill or a count of arithmetic operations. Inputs, cached inputs and outputs can all have different prices.
 
+  The counts let you check the token arithmetic. The early rejected run, the 47 correct answers and the two mistaken verdicts below come from my development logs. The counts don't contain the replies or establish their correctness.
+
   These are small development examples. The step protocol had a prepared representation, including English source text, and its instructions differed from the baselines. I didn’t train a model on the notation or establish an end-to-end efficiency result.
 </details>
 
 ## Two wrong answers my checker accepted
 
-All three misses in the stepwise run involved contradictory evidence. One produced no accepted conclusion. The other two are more awkward.
+The experiment required different answers for “neither conclusion follows” and “both the claim and its negation follow”. The first means we're short of information. The second means our rules and facts contradict one another. All three misses in the stepwise run were of the second kind. One produced no accepted conclusion. In the other two my checker accepted the wrong verdict.
 
 Take Frank. The facts said he was happy and sad. One rule made happy people wise. Another made sad people **not** wise. Asked whether Frank was wise, the model declared that there wasn’t enough information. My checker accepted this without a single deduction.
 
@@ -69,11 +71,11 @@ It’s the difference between opening two envelopes and finding conflicting inst
 
 For Felix, the model followed a chain of three rules to a positive answer. My checker accepted that conclusion even though a second chain led to its opposite. Checking the steps I was shown didn’t tell me what the model had left out. To certify “underdetermined” here I could keep applying the rules until no new facts appear, then check that neither answer follows. For these little problems that would amount to solving them myself.
 
-## What if the model does the work before it writes?
+## Reasoning before writing
 
 Suppose I fix the format and get back three rule numbers. The model could have worked forward from “fast”, or worked backwards from “agile”, or settled on “yes” and then found a respectable argument for it. A successful replay would establish that the argument works. It couldn’t tell me which of those things had happened.
 
-This bothered me even before the first full run. If I used a reasoning model to produce the shorthand, wasn’t I defeating the purpose? I could pay for a long private calculation and then congratulate myself on how little it printed.
+I had worried about this even before the first full run. A reasoning model could spend a long time computing an answer in private. Measuring only the length of the shorthand it printed would miss that cost entirely.
 
 A model can even do extra work without writing any extra text, private or otherwise. Imagine passing the same numbers through a calculation repeatedly, using each result as the input for the next pass. A *looped* model can do that inside its neural network before choosing the next token. In a [September 2026 study](https://arxiv.org/abs/2609.35748), You and colleagues trained a model to decide which tokens warranted extra passes. Always looping could lose to a conventional model given the same amount of computation, while selective looping improved results on their maths tasks. This is a separate architecture, not a description of Haiku.
 
@@ -81,7 +83,7 @@ I wouldn’t now make a universal shorthand for thinking the centre of this proj
 
 ## Sometimes the answer is all the evidence you need
 
-In the next version I used logic puzzles about houses in a row. Each house has one occupant and each occupation appears once. Here’s a clue from a [real two-house example](https://github.com/shikivaahan/sparse-ir-lean/blob/dda964d1e73c5326e4e048df2b491364cd6b24b5/eval/gates/stage4_trace_parser/provider_stepwise/prompts.jsonl#L13): Arnold lives to the left of the doctor.
+In the next version I used puzzles from Lin and colleagues’ [ZebraLogicBench](https://github.com/shikivaahan/sparse-ir-lean/blob/dda964d1e73c5326e4e048df2b491364cd6b24b5/src/sparseir_harness/data/zebra/ATTRIBUTION.md) (CC BY 4.0). Each house in a row has one occupant and each occupation appears once. Here’s a clue paraphrased from a [two-house example](https://github.com/shikivaahan/sparse-ir-lean/blob/dda964d1e73c5326e4e048df2b491364cd6b24b5/eval/gates/stage4_trace_parser/provider_stepwise/prompts.jsonl#L13): Arnold lives to the left of the doctor.
 
 With only two houses, the doctor has to live in house 2. A [model-generated trace](https://github.com/shikivaahan/sparse-ir-lean/blob/dda964d1e73c5326e4e048df2b491364cd6b24b5/eval/gates/stage4_trace_parser/provider_stepwise/raw_outputs.jsonl#L13) placed Arnold in house 1, then **ruled out** the doctor in house 2, citing that very clue. My program successfully read the sequence. The prompt had explicitly waived logical correctness to test the format. This was a successful test of whether the program could read a bad argument.
 
@@ -93,7 +95,7 @@ For the question “give me *a* solution”, that’s enough. For “must the do
 
 ## A checker can agree with the wrong answer
 
-Add a third house. Arnold, the engineer, lives in house 1. A doctor and a nurse live in the other two. I’ve strengthened the clue by one word. Try dropping that word from the rule the program sees.
+For a new example I've added a third house. Arnold, the engineer, lives in house 1. A doctor and a nurse live in the other two. The new clue says Arnold lives **immediately** to the left of the doctor. Try dropping that word from the rule the program sees.
 
 <Translation />
 
@@ -103,13 +105,13 @@ The experiments started with rules supplied by the dataset. They bypassed this t
 
 I’d still like to let someone inspect a short statement of the problem before asking them to trust a long calculation. I’d generate that statement from the exact rules the checker uses. Asking the model for an English summary risks displaying “immediately” even when the machine has lost it. The [audit view](https://github.com/shikivaahan/sparse-ir-lean/blob/dda964d1e73c5326e4e048df2b491364cd6b24b5/docs/verification.md) was a proposal, not a tested feature. The two streets suggest a way to test it: measure how often readers spot a deliberately weakened clue, with and without a contrasting example.
 
-## Is there anything left to catch?
+## Counting the answers the checker withheld
 
 In an early DeepSeek V4 Flash run, 60 of 152 readable candidates broke a clue. That made the checker look indispensable. But I'd [requested a limit of 1,800 tokens](https://github.com/shikivaahan/sparse-ir-lean/blob/dda964d1e73c5326e4e048df2b491364cd6b24b5/src/sparseir_harness/stage6_mode0.py#L239-L265) for generation and another 16 for confidence. Truncation could have affected the harder puzzles, yet [one record](https://github.com/shikivaahan/sparse-ir-lean/blob/dda964d1e73c5326e4e048df2b491364cd6b24b5/eval/gates/stage6_mode0_h2_h3/results.jsonl#L150) reports 62,378 output tokens across the pair. I can’t tell how much room the model really had to reason from those settings. I withdrew the 39.5% figure as an estimate of the model’s failure rate.
 
 In a later comparison on 200 puzzles the same model produced 196 complete grids and **every one passed**. The other four attempts failed to produce usable answers. A simple format check looked just as good.
 
-In a separate run on 1,000 puzzles with reasoning enabled, 31 attempts yielded no usable grid. Of the remaining 969, **ten complete grids broke a clue**. Seven of the ten were on six-house puzzles. I couldn’t have told you which ten by inspecting the format. The checker could withhold them, but it couldn’t get a single extra puzzle solved.
+In a separate run on 1,000 puzzles with reasoning enabled, 31 attempts yielded no usable grid. Of the remaining 969, **ten complete grids broke a clue**: seven of 184 complete six-house grids and three of 785 smaller ones. I couldn’t have told you which ten by inspecting the format. The checker could withhold them, but it couldn’t get a single extra puzzle solved.
 
 Count those ten rather than celebrating zero errors among the accepted grids. I used the checker’s own verdict to label the answers. By that definition, a system that returns only answers the checker accepts can’t make an error.
 
@@ -148,8 +150,6 @@ The ten clue violations put a price on that decision. Suppose I keep those 1,000
 There’s good reason to include a plain retry. [Stechly and colleagues](https://arxiv.org/abs/2310.12397) found that much of the apparent benefit of iterative criticism on graph colouring came from giving GPT-4 several chances and recognising a good answer. But in [later maths experiments](https://arxiv.org/abs/2608.05643), Bilal and colleagues report gains from having models revise several attempts before voting. Their comparison included a learned judge that ranked answers, a different task from evaluating an exact rule.
 
 I’d compare fresh attempts, self-revision, feedback naming a broken clue and feedback naming a broken step. For the last strategy I’d also try collecting the steps from the start, since that might change the first answers and invalidate the ten-repair limit. Give each strategy the same spending limit, charge for the input as well as the output, and use the same independently audited rules to judge the final grids. If naming the clue gets me just as many valid answers as checking every step, I’d drop the trace.
-
-For Yara, I paid to see every arrow. For the doctor, two house numbers can be enough. The part I’d keep working on is deciding when I actually need the arrows.
 
 ### Evidence and limits
 

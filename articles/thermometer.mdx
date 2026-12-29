@@ -1,0 +1,112 @@
+For the IBM Z Datathon in 2024, I wanted to know whether you could give an online community a temperature. I had in mind something quite literal about the calculation. Give me a network, tell me which side of an issue each person is on, and let me work backwards from that one observation. No history of who changed their mind. No second observation.
+
+Our team built a simulation on a Reddit reply graph. We could set the temperature and watch what happened to the network. I never got as far as going the other way in the notebook. But there's enough information in one row of its output to try it now.
+
+Here's the row, with the temperature covered up and the decimals written as fractions:
+
+```
+Temperature    Energy    Magnetization    Correlation
+     ?         -56/57       51/57           -51/57
+```
+
+I can put my thumb over the last two columns as well. If the simulation has settled into its equilibrium distribution, `Energy` tells me as much about the temperature as the entire list of individual signs would. Whether the run was long enough for that is a separate question.
+
+## Whose opinions are these?
+
+They're random numbers. The distinction matters because we also ran a sentiment classifier on the actual comments. It's quite possible to read through the [feature engineering notebook](https://github.com/shikivaahan/IBM-Z-Datathon-Ising-Model/blob/3988ae58ac9d4fef87e003ea038d12432f4d908f/Notebooks/02_feature_engineering.ipynb), see the network coloured by sentiment and assume that this is the network of opinions we then simulated.
+
+The [simulation](https://github.com/shikivaahan/IBM-Z-Datathon-Ising-Model/blob/3988ae58ac9d4fef87e003ea038d12432f4d908f/src/Ising_Model/IsingModel.py) starts afresh at each temperature. It gives every account a fair coin toss, $+1$ or $-1$, called its *spin*. What survives from Reddit is which accounts are connected. A reply joins two accounts; a top-level comment joins its author to the author of the post. A hundred exchanges between the same two people still give one undirected edge.
+
+Imagine that every pair joined by an edge would prefer to agree. Charge the system one unit of energy for each disagreement and give it a credit of one unit for each agreement. That's the ferromagnetic Ising model with unit coupling and no external field. A spin can flip even if the change costs energy. The temperature controls how often the simulation will let it get away with that.
+
+One assumption matters for all the numbers that follow. The output doesn't identify the graph it used. I took the version saved alongside the results because it matches the labelled graph. The raw edge file changed later, and even one extra connection could alter the count below.
+
+There were 57 accounts and 62 edges in the saved graph. The [numbered version used here](https://github.com/shikivaahan/shikivaahan.github.io/blob/main/experiments/thermometer/count.py) keeps the connections without the account names. The program divides the energy by the number of accounts, so the total was $-56$. If every pair agreed, it would have been $-62$. Each disagreement adds two to that minimum. We have **three disagreements**.
+
+The program also added up all the spins and divided by 57. It saved this number under `Correlation` and its absolute value under `Magnetization`. A sum of $-51$ means 54 minus signs and three plus signs. That's a different three. Three people in a minority could have a great many more than three edges between them and the majority.
+
+## A thermometer that works on trees
+
+Suppose for the moment that the network is a tree. Pick a starting account and write a sign next to it. Walk outwards, deciding on each edge whether to copy the last sign or reverse it. You can make those decisions quite independently. There's only one route to each new account.
+
+The equilibrium assumption gives us odds for these decisions. At positive temperature $T$, the model gives a configuration of energy $E$ a weight proportional to $e^{-E/T}$, in units where Boltzmann's constant is one. Two extra units of energy multiply the weight by $e^{-2/T}$. On a tree that makes the odds of a disagreement on each edge
+
+$$
+\frac{p}{1-p}=e^{-2/T}.
+$$
+
+One of our 62 edges joins an account to itself. It always agrees, so put that one aside. If the other 61 decisions were independent, the obvious estimate would use three disagreements to 58 agreements:
+
+$$
+\widehat T_{\rm independent}=\frac{2}{\log(58/3)}\approx 0.675.
+$$
+
+Try the copying game on a triangle. Walk all the way round, reversing the sign once. You get back to the starting account with the wrong sign. Reversing it three times doesn't work either. Every trip round a loop must contain an even number of disagreements.
+
+Our graph has enough loops to make a difference, but few enough that we can account for every one of them.
+
+## Seven switches for 57 spins
+
+The graph breaks into three pieces of 41, 13 and 3 accounts. To reach everyone along a tree in each piece takes $40+12+2=54$ edges. That leaves seven of the 61. Each leftover edge closes a loop with the unique tree path between its ends. Check those seven loops and we're done: the tree has already assigned every sign, so each extra edge need only agree with what the tree says about its two ends.
+
+That gives a short way to count the possibilities. Keep seven switches, one for each loop, all initially off. Work down the list of edges. For each edge, consider both options:
+
+- Agreement leaves everything alone.
+- Disagreement adds one to the running count and flips the switch of **every** loop containing the edge.
+
+Whenever two histories have the same running count and switch positions, add their tallies together. No future edge can tell them apart. At the end, keep only the tallies with all seven switches off. Each surviving choice of disagreements gives eight spin configurations, since the starting sign in each of the three pieces is free.
+
+Instead of visiting $2^{57}$ configurations, we need at most $2^7=128$ switch settings per count. Here's the beginning of the resulting table. $D$ counts disagreements and $a_d$ counts spin configurations with $D=d$.
+
+```
+d                0       1       2        3        4
+a_d              8     304    5720    71280   664184
+```
+
+The second entry has a useful interpretation. If there's only one disagreement, it can't be on any loop. Just 38 edges qualify, giving $38\times8=304$ configurations. Our first thermometer assumed all 61 could do it.
+
+## Uncovering the temperature
+
+Every configuration in row $d$ has the same energy, $-62+2d$. The common factor $e^{62/T}$ cancels when we divide by the total weight. The chance of our observation is therefore
+
+$$
+P_T(D=3)=\frac{71\,280\,e^{-6/T}}{\sum_{d=0}^{61} a_d e^{-2d/T}}.
+$$
+
+The numerator favours high temperatures over very low ones, at which even three disagreements are expensive. At high temperatures we run into trouble in the denominator. There are so many ways to have *more* than three disagreements that our row gets very little of the total weight.
+
+The best fit comes where the equilibrium mean number of disagreements is exactly three. To see why, differentiate the log of that probability with respect to inverse temperature $b=1/T$:
+
+$$
+\frac{d}{db}\log P_b(D=3)=2\big(\mathbb E_b[D]-3\big).
+$$
+
+The slope decreases as $b$ increases: its derivative is $-4\operatorname{Var}_b(D)$, minus four times the variance of the disagreement count. Solving for zero slope with the full table gives a temperature of **0.792**. Accounting for the loops has moved the estimate up from 0.675. At low temperatures the loops suppress isolated disagreements, so we need a warmer model to see three on average.
+
+The hidden setting was **1.010**. It's the first positive temperature in the [saved run](https://github.com/shikivaahan/IBM-Z-Datathon-Ising-Model/blob/3988ae58ac9d4fef87e003ea038d12432f4d908f/Dataset/ising_data/soccer_ising.csv).
+
+How far off is that? At the actual setting, an equilibrium draw has about a 24% chance of giving us three disagreements or fewer. A central 95% confidence interval for temperature from this observation runs from about **0.487 to 1.355**. I found the low end by asking when the chance of three *or more* reaches 2.5%, and the high end by asking when the chance of three *or fewer* falls to 2.5%. With discrete counts this procedure can cover more than 95% of the time.
+
+That's the uncertainty if we draw once from equilibrium. The [notebook](https://github.com/shikivaahan/IBM-Z-Datathon-Ising-Model/blob/3988ae58ac9d4fef87e003ea038d12432f4d908f/Notebooks/03_ising_model.ipynb) made 50 passes over the accounts and kept the last state. It didn't establish how long it takes to reach equilibrium. The interval says nothing about errors from stopping early.
+
+Some rows don't give a finite estimate at all. At infinite temperature, signs are fair and independent, so the expected count is $61/2=30.5$. At every finite positive temperature it's lower. At the setting $T\approx13.13$ the file records a total energy of $+6$, or 34 disagreements. The more we turn up the temperature, the better the fit, all the way to infinity.
+
+This happens in **19 of the 50** positive-temperature rows. Fourteen have positive energy. Five more have exactly zero energy, which might seem like the natural reading for completely random spins. Remember the account that replied to itself. Its edge always contributes $-1$, so even zero energy means 31 disagreements, just over the limit.
+
+## The unused columns
+
+There are 71,280 ways to arrange the signs given three disagreements. In equilibrium they're equally likely at every positive temperature. Once we know the energy, even a complete list of who took which side would add no information about temperature under that assumption.
+
+We can spend that extra information on a different question. Among those 71,280 arrangements, how often would the split be at least as lopsided as 54 to 3? It's cheap to count directly: try all minorities of size zero, one, two or three, count the edges out of each minority, and keep the cases with exactly three such edges. Allow either sign to be in the majority.
+
+That gives 8,748 arrangements, about **12.3%**. There's no fitted temperature in this calculation. If a whole series of independent snapshots at different temperatures looked implausibly one-sided *given their respective energies*, changing the temperature assigned to each snapshot couldn't fix it. A shared preference for one side, represented by an external field, could change the answer. So could a sampling procedure that hadn't given the separate pieces of the graph time to explore both signs.
+
+I would want a check like this before trying to interpret a temperature fitted to real comments. There's an earlier problem even getting the signs. Someone who writes ‘What a dreadful decision’ and someone who writes ‘I'm delighted they reversed it’ could have opposite sentiment labels while taking precisely the same side. And if the strength of the preference to agree is an unknown $J$ rather than one, our odds depend only on $J/T$. Doubling both changes nothing we can observe here.
+
+The question I'd take back to the data is narrower. Pick one proposition, label agreement with it rather than the mood of the comment, and decide in advance how to handle people who never state a position. Then, for a given number of disagreements across replies, look at how the two sides divide up the people. We can make a prediction about that split before deciding what a degree of social temperature would mean.
+
+### Sources and reproduction
+
+The [original project](https://github.com/shikivaahan/IBM-Z-Datathon-Ising-Model) was a team effort. The [later methodology notes](https://github.com/shikivaahan/IBM-Z-Datathon-Ising-Model/blob/06a293fa3581a8c23ee4d80046d4912c3c51055d/docs/methodology.md) and [results audit](https://github.com/shikivaahan/IBM-Z-Datathon-Ising-Model/blob/06a293fa3581a8c23ee4d80046d4912c3c51055d/docs/results.md) explain why the two identical output files don't support a comparison between communities. Neither preserves the full spins. I excluded the negative temperatures: the code accepts every flip there, so 50 passes restore the random starting state.
+
+The inverse calculation is new. Run [count.py](https://github.com/shikivaahan/shikivaahan.github.io/blob/main/experiments/thermometer/count.py) with Python 3.10 or later. It includes the numbered edges without account names, counts states with integers and uses floating point for the probabilities and root finding. For the broader statistical problem, see Dagan, Daskalakis, Dikkala and Kandiros, [Learning Ising models from one or multiple samples](https://arxiv.org/abs/2004.09370).

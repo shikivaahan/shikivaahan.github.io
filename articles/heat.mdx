@@ -1,14 +1,12 @@
 import Fields, { Pulse } from '../app/heat/Fields'
 
-Take three neighbouring points on a hot rod. The middle one is warmer than the other two. In the next instant, it should cool. How far can I let it cool in a single step of a simulation?
+At step 86 of a calculation of heat flow along a rod, the largest of the growing error patterns has 37 half-waves. By step 256 it has lost out to a wave with 39. Change two starting temperatures, each by less than $2.23\times10^{-16}$ in the model's units, and a third pattern leads at the finish.
 
-Too far and the hottest spot becomes the coldest. Its neighbours do the opposite. Repeat that mistake all along the rod and you have a machine for drawing stripes. There's a particularly nasty way to miss this in testing: start with a smooth temperature profile and the calculation can get **more accurate** as you refine the grid, right up to the point where it falls apart.
+All three patterns look like stripes: a hot spot, a cold spot, a hot spot, a cold spot. The distinguishing feature is where the stripes fade away and start up again. That gives me a way to tell apart calculations that have gone so badly wrong that even the *size* of the error is hard to interpret.
 
-I had three estimates of just how badly it fell apart. My local run gave a maximum temperature error of $2.013641\times10^{27}$. An AI-generated worked table gave $2.4430\times10^{27}$. A later scalar Python calculation put it at $2.12\times10^{28}$.
+My local run gave a maximum temperature error of $2.013641\times10^{27}$. An AI-generated worked table gave $2.4430\times10^{27}$. A later scalar Python calculation put it at $2.12\times10^{28}$. I wanted to separate two explanations for the stripes: an inexact formula for the flow of heat between neighbouring points, and the rounding that happens when the computer stores a temperature.
 
-The explanation I wanted to check was that approximating the derivatives had introduced short waves, which the calculation then amplified. For this particular rod, even a very crude approximation of the derivative can’t create those waves on its own. Changing the last digit of just two starting temperatures, on the other hand, is enough to switch between the first two results.
-
-## What would happen without roundoff?
+## Two waves that should stay two waves
 
 Take a rod of unit length with both ends held at zero. In units where the diffusivity is one, $u_t=u_{xx}$. The exact solution for the initial profile I used is
 
@@ -24,7 +22,7 @@ $$
 u_j^{n+1}=\sigma u_{j-1}^n+(1-2\sigma)u_j^n+\sigma u_{j+1}^n.
 $$
 
-The weights always add up to one. Why object to a negative middle weight? Try neighbours at zero and a centre at one. At $\sigma=0.625$ the centre falls to $-0.25$ in a single step. The weighted sum reproduces constants but no longer keeps temperatures within their previous range.
+Each neighbour contributes a fraction of the difference between its temperature and the centre's. The weights add up to one, so a rod at uniform temperature stays uniform. That's a weak test. Try neighbours at zero and a centre at one. At $\sigma=0.625$ the centre falls to $-0.25$ in a single step. The hottest spot has become the coldest.
 
 That test says little about what happens to *this* initial profile. With zero endpoints the independent waves are $s_k(j)=\sin(k\pi j/N)$ for $1\le k\le N-1$. The two neighbours add to $2\cos(k\pi/N)s_k(j)$, so each wave keeps its shape and gains a factor
 
@@ -36,7 +34,7 @@ At $N=40$ and $\sigma=0.625$, eleven waves grow: $k=29$ through $39$. The initia
 
 With exact samples and arithmetic the answer would converge on refinement for this particular input. There is no contradiction. Stability asks how the scheme treats perturbations outside that two-dimensional space too.
 
-## Watch the error change hands
+## Watching one pattern overtake another
 
 The first reconstruction follows the console run. It takes 256 steps to reach $T=0.1$. Start near step 96, then go back ten steps. At 86 the growing waves together first exceed $0.01$ in maximum absolute temperature. The largest is **mode 37**, not 39.
 
@@ -139,7 +137,7 @@ The true solution never exceeds even the initial bound of 1.5. Going from 53 to 
 
 ## Two other ways convergence can mislead
 
-Watch what happens when two mistakes pull in opposite directions. One choice of time step makes an ordinary method appear exceptionally accurate. In a second calculation I get closer to the answer on paper by stopping a little too early. The giveaway in both cases is that changing *how* I refine the calculation spoils the result.
+Two other cancellations complicate the experiment. First, one choice of time step makes an ordinary method appear exceptionally accurate: the grid loses heat too slowly and the time update loses it too quickly. Second, stopping an iterative calculation early happens to offset part of the grid error. Tightening the tolerance in that run makes the calculated temperature *less* accurate.
 
 <details>
 <summary>Two cancellations: changing the step and tightening the solve</summary>

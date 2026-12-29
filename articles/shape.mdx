@@ -1,0 +1,75 @@
+One revision of my orbit determination program survived for a single commit. It asked a least-squares solver for five numbers. Two of them could have been set to almost anything in their permitted ranges without making the fit any worse.
+
+Those two numbers were the ones I wanted most: the size of the orbit and how elongated it was.
+
+## Ten positions, three of my choosing
+
+In March 2025 I had ten positions of a satellite, given as distances from the centre of the Earth, latitudes and longitudes, each with a time. The exercise assumed an ideal orbit under gravity alone. On those assumptions all ten points should lie in a plane through the Earth's centre. My first plot made Earth look oblong. After sorting out the scale of the axes I still had points out of plane.
+
+“Geocentric” tells me where to put the origin. It doesn't tell me whether the axes turn. Greenwich moves east as Earth spins. A satellite that kept exactly the same direction relative to the stars would acquire a changing terrestrial longitude. Before comparing two observations I need to turn each one back into the same set of axes, by a *different* angle at each timestamp. Rotating the whole plot can't flatten it.
+
+An indication of the scale: on a fresh reduction of the ten rows, fitting a plane to the directions without undoing Earth's rotation leaves one position over 27,000 km out of plane. With a simple sidereal rotation, the largest departure drops below a metre. These were exercise data, not a tracking station achieving sub-metre accuracy. The comparison tells me which coordinate convention the numbers support.
+
+I used a method due to Gibbs that recovers a velocity from three suitable position vectors under the two-body assumption. My way of asking which three to pick was to imagine putting them at twelve, four and eight on a clock. Three widely separated points pin down a curve better than three on a short, nearly straight arc. I chose observations 1, 4 and 7. It seemed wasteful to discard the other seven, so I also tried fitting the ellipse to all ten.
+
+## The request that changed the fit
+
+An orbit prediction needs to say where the satellite was at some reference time. One way to specify that is an angle called the *mean anomaly at epoch*, usually written $M_0$. It advances uniformly with time when continued along the orbit, unlike the actual angle of the satellite around Earth. I asked to remove $M_0$ from an AI-assisted fit. I only wanted the curve, not the satellite's place on it.
+
+I still think that's a reasonable request. If I hand you a collection of dots on a page, you don't need to know which one I drew first to fit an ellipse. But my implementation did two other things:
+
+1. It assigned the ten predicted positions angles of 0°, 36°, 72° and so on, in row order, starting at the closest approach to Earth.
+2. It divided each observed and predicted position vector by its own length before measuring their disagreement.
+
+The first choice imposed a very particular timetable in place of the one I'd removed. The actual gaps, after correcting for Earth rotation, ranged from about 33° to 72°. The observations were nearly equally spaced **in time**, but covered more than one revolution. Even over exactly one lap an orbiting body moves faster near its closest approach.
+
+The second choice is easier to see with tracing paper. Put the Earth at a pinhole and draw ten rays at the assigned angles. Draw a circle centred on the pinhole. Mark where it cuts each ray. Now draw a long thin ellipse with one focus at the pinhole and mark the new intersections. Slide every mark back along its ray until it is exactly one centimetre from the pinhole. The two sets of marks coincide.
+
+That's the entire prediction my solver got to see.
+
+### The cancellation
+
+Let $a$ be the semi-major axis (half the long diameter), $e$ the eccentricity, and $f$ the angle from closest approach as seen from the focus. A rotation $R$ sets the orientation in space. The [orbit equation](https://orbital-mechanics.space/the-orbit-equation/the-orbit-equation/) gives
+
+$$
+\mathbf r=\frac{a(1-e^2)}{1+e\cos f}\,R\begin{pmatrix}\cos f\\\sin f\\0\end{pmatrix}.
+$$
+
+For $a>0$ and $0\le e<1$, the fraction is positive. Dividing by the length removes it exactly. And because the program set $f$ from the row number, neither $a$ nor $e$ gets back into the calculation through the angle. In exact arithmetic the two corresponding columns of the matrix of sensitivities are zero.
+
+I reported a negative eccentricity and asked for bounds. The version I saved restricted eccentricity to between 0 and 0.99. That makes every returned value look respectable. It doesn't give the program a reason to prefer 0.2 to 0.9. Even a little movement away from the starting guess is inconclusive: a numerical derivative can amplify the last few bits left by the division.
+
+The generic explanation I got for the disagreement was that three-point methods are sensitive to noise while least squares smooths data. On perfect data this fit would still fail. The next revision dropped it.
+
+## A fit that really can forget the time
+
+Once the positions are in common inertial axes, put a pair of perpendicular axes in their plane. For each point, measure its angle $\theta$ from the first axis and keep its radius $r$. We don't yet know the direction of closest approach. Call that angle $\omega$ in our chosen plane, so $f=\theta-\omega$.
+
+The trick is to fit the **reciprocal** of distance. Turning the fraction upside down and expanding the cosine gives
+
+$$
+\frac1r=c+d\cos\theta+g\sin\theta.
+$$
+
+One column of ones, one of cosines and one of sines. The columns now come from the observations, and the three unknown coefficients enter linearly. The constant sets the scale; the size of the oscillation relative to the constant sets the eccentricity:
+
+$$
+e=\frac{\sqrt{d^2+g^2}}c,\qquad a=\frac{1}{c(1-e^2)}.
+$$
+
+Shuffling the rows changes nothing. With the fitted plane and all ten radii, my new calculation gives $a$ about 28,378 km and $e$ about 0.2, matching the values used in my later orbit plot. Even the largest radial discrepancy is under a tenth of a metre. The last digits say more about the construction of this example than about orbit determination in practice.
+
+<details>
+<summary>Choosing three out of ten, and what measurement noise would change</summary>
+
+I can now make the clock question precise *for this estimator*. For each triple, keep the plane estimated from all ten directions and ask how sensitive the three coefficients are to errors in the reciprocal radii. One measure, the matrix condition number, is the ratio of the most to the least visible change in the predicted data for equal-sized changes to the coefficients. Smaller is better. Across all 120 triples the best was 4, 7, 9 at 1.52. My 1, 4, 7 gave 1.86. The worst, 2, 3, 10, gave 43.50. Observation 10 comes round again close to 2 and 3. Row separation makes a poor substitute for angular separation.
+
+This ranks triples for the reciprocal-radius fit with the plane and angles held fixed. It isn't a ranking of velocity errors in Gibbs' method.
+
+Even zero-mean errors in range needn't average out in this fit. Take equally likely readings $r-b$ and $r+b$, with $0<b<r$. Their average is correct, but their reciprocals average to $r/(r^2-b^2)$, **larger** than $1/r$.
+
+</details>
+
+With noisy observations I'd want the instrument error model before choosing a fit. And with directions alone, I would keep the times. [Kepler's equation](https://orbital-mechanics.space/time-since-periapsis-and-keplers-equation/elliptical-orbits/) makes the predicted angles depend on both eccentricity and the period, which in turn depends on size. A telescope can learn a great deal from directions. My program had disabled the mechanism by which it could do so.
+
+[Run the reconstruction](https://github.com/shikivaahan/shikivaahan.github.io/blob/main/experiments/shape/fit.py) with Python and NumPy. The original course file isn't redistributed. The default example generates a unit ellipse with the same eccentricity at equal time intervals of 48° in mean anomaly. It checks the recovery after reversing and rescaling the track and repeats the failed comparison on a circle and an elongated ellipse. An optional CSV input implements the approximate sidereal conversion used here. The plane minimises squared perpendicular distances of the **unit directions**, then the fit uses original radii and angles projected into the plane.

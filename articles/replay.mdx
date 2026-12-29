@@ -1,0 +1,66 @@
+In February 2026 I wanted to record five minutes of activity on Polymarket. One market, selected by hand. If that worked, the next job was to have the program find its own way to the next five minutes. I could leave the analysis until later, provided I kept enough to reconstruct what had happened.
+
+That last condition did quite a bit of work. I wanted to be able to stop the program, restart it and carry on recording without counting anything twice. The [README of the resulting prototype](https://github.com/shikivaahan/polymarket-clob-collector/blob/be0d837b1886f5c755a9570cfb4fcf6efce6c3cc/README.md) calls it “restart-proof”. I'd retire that description. Consider what happens on a perfectly ordinary restart, using a message format the exchange announced ten months later.
+
+## The five-minute clock
+
+An order book is a list of prices and quantities. On one side are the amounts people are offering to buy at each price, on the other the amounts they're offering to sell. Each possible outcome of a market has its own book. The feed can send a whole book, called a *snapshot*, or report changes at individual prices. A change giving a quantity of 12 means “there are now 12 here”, not “add 12”. Nothing in that instruction tells you how many are left at the next price along.
+
+The program listens over a WebSocket, a connection the server can keep sending messages down. To subscribe, it needs identifiers for the outcomes. In the five-minute series each interval is a new market with new identifiers. I tried looking for the right market in lists of active ones. Getting an empty selection from a page of results was unhelpful: was the market missing, or just further down the list?
+
+A more useful observation came from comparing the number at the end of a market's web address with its published start time. They agreed to the second. For this series, take the current time in seconds since the Unix epoch, round down to a multiple of 300, and append that number to the series name. The [rotator](https://github.com/shikivaahan/polymarket-clob-collector/blob/be0d837b1886f5c755a9570cfb4fcf6efce6c3cc/src/pm_collector/rotator.py) looks up that name to get the identifiers. Even if the program has been off all weekend it can go straight to today's interval. This relies on a naming convention, and the lookup can still fail. In that case the program can fall back to its previous target, which may already have expired.
+
+There's a side effect of putting several series on one connection. At 12:05 the five-minute market changes. The 12:00–12:15 market has another ten minutes to run. The [collector closes the whole connection](https://github.com/shikivaahan/polymarket-clob-collector/blob/be0d837b1886f5c755a9570cfb4fcf6efce6c3cc/src/pm_collector/collector.py), refreshes its targets and subscribes again, including to that same fifteen-minute market. At 12:10 it does this again. Even on a machine with perfect uptime, the longer book needs to survive two interruptions of our own making.
+
+## A unit test from May
+
+For each incoming book the collector builds a piece of text called a key. PostgreSQL keeps the first row with that key. Try to insert another and [the database does nothing](https://github.com/shikivaahan/polymarket-clob-collector/blob/be0d837b1886f5c755a9570cfb4fcf6efce6c3cc/src/pm_collector/db.py). That's convenient if a write succeeded but the program died before it got the good news. It can try the write again.
+
+Here is the [test for a book with an empty hash](https://github.com/shikivaahan/polymarket-clob-collector/blob/72fc01797d2b7c34ff2c25f3070de14334443a09/tests/test_dedupe.py), a field normally used as a fingerprint:
+
+```python
+msg = {"event_type": "book", "market": "m", "asset_id": "a", "hash": ""}
+key = dedupe_key(msg)
+assert key == "polymarket:book:m:a:"
+```
+
+The colon at the end is where the fingerprint would go. The [key function](https://github.com/shikivaahan/polymarket-clob-collector/blob/be0d837b1886f5c755a9570cfb4fcf6efce6c3cc/src/pm_collector/dedupe.py) distinguishes a missing field from an empty one. Omit `hash` altogether and it takes a fingerprint of the entire parsed message instead. Supply the field and it uses the value as given. The prices, quantities, time, sequence number and even the identity of the recording session have no further say in the matter.
+
+On 9 December, Polymarket [announced a change for 18 December](https://docs.polymarket.com/changelog/predictions). The field would stay in the messages. Its value would be `""`.
+
+The May test still gets exactly the answer it asks for. Every subsequent empty-hash snapshot for that same market and outcome gets it too. The first such row wins for as long as it remains in the table, across connections and program restarts. A different outcome gets its own key, as do snapshots with distinct, nonempty fingerprints. This is a consequence of feeding the documented format to the published code, not a report of losses measured on a live system. The prototype predates the change.
+
+## Replay by hand
+
+Take just two prices on the buy side of the fifteen-minute book. Here are two possible histories. The numbers are illustrative; the sequence numbers follow the convention in the exchange's [market stream specification](https://docs.polymarket.com/market-data/realtime-data#keep-a-local-order-book-in-sync). Both histories stay within a single run of the publisher.
+
+```text
+                                      at 8¢    at 9¢
+41   snapshot before rotation            30       20
+42   change while disconnected            ?       20
+43   snapshot on return, history A       12       20
+     or the same snapshot number, B       7       20
+44   change received: set 9¢ to 25
+```
+
+Here change 42 sets the amount at 8¢ to either 12 or 7. Let 43 be an update at a third price, identical in both histories. The new snapshot includes both changes. Give both snapshots in each run an empty hash, as in the announcement.
+
+The collector stores snapshot 41, discards snapshot 43 as a duplicate and stores the change at 44. The surviving book and change rows are identical in A and B. The correct answer at 8¢ differs. Carrying forward 30 gives the wrong answer in *both* histories, even though the answer at 9¢ is up to date. A display of the highest bid alone could look fine throughout.
+
+This also separates two kinds of loss. The program never saw change 42. It did see the answer at 43 and chose to throw it away. Keeping that snapshot would restore the book at 43, without telling us which prices changed first during the interruption.
+
+There's a related problem with the smaller updates. The code keys a `price_change` message by market, millisecond timestamp and a fingerprint of the sorted, comma-separated list of inner hashes. With empty hashes, every one-entry list gives the same empty string. Two such messages for the same market in the same millisecond therefore compete for one row, even if they affect different prices. Messages in different milliseconds don't have that particular problem.
+
+## What I'd store
+
+For a file I can read again, a perfectly good checkpoint might be “I have dealt with the first 600 records”. Commit the results and that number in one database transaction. If the process dies, either both survived or neither did. Two identical malformed records at positions 599 and 600 deserve two entries in an error report. Reading position 600 again after a restart doesn't earn it a third. This works because opening the file again gives me the same first 600 records in the same order.
+
+The rotator can get me back to the right *market*. It has no corresponding operation to open the feed at record 601. I'd keep a small journal of what actually arrived, with a fresh connection identifier each time the socket opens and a counter for messages on that connection. Give a message its number once, before trying to write it. A retry of the write uses the same number. A fresh delivery of identical text gets a new one. If a message contains an array of books, keep the array together or number its elements and commit them together. The existing collector splits the array and commits one object at a time, so a crash can even leave part of one message in the database.
+
+Rebuilding the book is a separate job. For each outcome, begin with a snapshot. Where the feed supplies sequence numbers, a snapshot through 41 already includes 41. Apply change 42 next. If **change** 43 arrives before 42, set the book aside and resubscribe for a fresh snapshot. A **snapshot** through 43, on the other hand, can replace the book immediately. It restores the state without filling in the missing history.
+
+The sequence belongs to a run of the publisher, called an *epoch*; a restart of the publisher invalidates the old comparison. An update to one outcome and its mirror on the other can share a number. Counting across the whole connection would discard useful data again.
+
+The prototype already has a column called `ws_seq`. It looks only at the top level of a message. In the documented format the sequence for a change lives **inside each entry** of `price_changes`. It's recoverable from a stored message, but a blank column alone can't tell us whether the publisher sent it. The specification also allows an initial snapshot with no sequence number. In that case even a complete journal of deliveries cannot certify the stretch between the snapshot and the first numbered change.
+
+I'd keep the May input and change the test. Give the collector a book, break the connection, then give it a different book for the same outcome with the hash still empty. Retry the second database write. Ask for the quantity at a price that no subsequent update touches. The test should be able to recover both snapshots, count two deliveries, and leave a gap between them.

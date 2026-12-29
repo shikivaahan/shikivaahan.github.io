@@ -1,10 +1,6 @@
 import PowerMap from '../app/flight/PowerMap'
 
-If I had time for one more flight, should I fly a speed I’d never tried, or repeat one I’d already flown? I wanted a map of the fastest way to climb. On the map below, a repeat would put a white line almost exactly on top of another one.
-
-## The missing flights
-
-The white lines are the part of this picture I still trust. They show where I flew our team’s conceptual fighter trainer in X-Plane 10. In my flight analysis I wanted to know how much power the simulated aircraft had left to climb or accelerate. The colours were supposed to tell me.
+In June 2025 I flew six climbs in X-Plane 10 with our team's design for a fighter trainer. I'd planned the flights around the white lines in this plot. Each line was a speed I could hold on the cockpit indicator while I climbed. The colours were meant to show how much power the aircraft had left to climb or accelerate.
 
 <figure>
   <a href="/flight/pooled.png">
@@ -17,13 +13,15 @@ I had six climbs but only five nominal speeds. I held **150, 200 and 300 knots i
 
 The distinction matters even before calculating power. Imagine holding your hand out into a stream of air. To feel the same push in thinner air, you need a faster stream. The cockpit speed indicator responds to a pressure difference, so holding its reading steady in a climb can mean accelerating through the air. Even a perfectly flown test has to pay for that acceleration.
 
-My next idea was to fill the gaps: 175 and 225 KIAS at 40%, then 275 and 325 at 60%. But consider the two climbs at 150. At the same altitude and true airspeed, which one should set the colour? And if the point of the exercise was to find out what the aircraft could do at full power, why was I about to fly four more part-throttle climbs?
+## Planning four more climbs
 
-One proposed fix was to keep the higher power wherever two samples coincided. That sounds like a reasonable way to build an envelope. **It changes nothing at 250 or 350 KIAS.** There was no full-throttle run there to win the comparison.
+The next runs on my list were 175 and 225 KIAS at 40% throttle, then 275 and 325 at 60%. On paper that filled four gaps. In the simulator I'd already flown the experiment that showed why the plan was wrong. I'd flown 150 twice.
+
+At a given height the two 150-knot climbs occupy the same spot on the map. A single colour has to stand for two different amounts of power. I could keep the higher of the two, as one proposed fix suggested. That would make sense for a map of what the aircraft could do at full throttle. At 250 and 350 there was no full-throttle climb to win the comparison. Adding more part-throttle runs would put more measurements of the wrong quantity on the map.
 
 The original plots, processing code and short log excerpts survive. I don't have the complete time histories. There are two distinct questions I can still answer: what went wrong in the original calculation, and how badly the flight plan alone could mislead me even with perfect instruments.
 
-## A better-looking mistake
+## Two versions of the plot
 
 The first script kept points within 5 KIAS of each target, rejected sink rates below −50 ft/min, then discarded negative results anyway. It interpolated with a cubic surface and clipped the result to 0–5,000. Switching to linear interpolation made some of the bright streaks disappear.
 
@@ -48,7 +46,7 @@ $$
 
 $T_\parallel$ is thrust along the path and $D$ is drag. Specific excess power $P_s$ has units of speed. The last equality explains why the throttle setting matters. The middle one lets me measure the result without knowing thrust or drag. It also answers a question I had about filling the map with level runs: **a level acceleration measures power; a sequence of settled level speeds measures zeros.** The latter can still be useful if I record the thrust needed to hold each speed.
 
-## The clock can hide the same mistake
+## Which clock was running?
 
 After the acceleration term went in, one diagnostic reported a minimum of −620,965 and a maximum of +621,721 ft/s, with a median of 50.8. The code combined files, sorted all rows by time and differenced adjacent speeds. It also forced tiny time steps up to a millisecond. If two clocks overlap, the next row could be another flight. Even a 1 kt jump in 0.001 s at 300 kt contributes about 26,600 ft/s. Without the offending rows I can't tell which discontinuities produced those extremes.
 
@@ -83,7 +81,7 @@ Convert knots to ft/s first. Retain acquisition order, collapse identical repeat
 
 For a new numerical experiment I borrowed the jet in [Marchman's Example 5.3](https://pressbooks.lib.vt.edu/aerodynamics/chapter/chapter-5-altitude-change-climb-and-guide/). It weighs 35,000 lbf, has 530 ft² of wing area, and starts with a thrust-to-weight ratio of 0.429. **This is a textbook aircraft, not a fit to the trainer.** The advantage is that I can calculate the whole surface before hiding most of it from the reconstruction.
 
-Use the example's parabolic drag polar, take lift approximately equal to weight and set thrust proportional to density at fixed power setting:
+The textbook aircraft pays for flying fast and for flying slowly in different ways. The drag of the basic shape grows with speed squared. The drag associated with generating enough lift to hold the aircraft up falls with speed squared. The model relating the drag and lift coefficients is called a parabolic drag polar. Here I take lift approximately equal to weight and thrust proportional to air density at a fixed power setting:
 
 $$
 q=\tfrac12\rho V^2,\qquad C_L=\frac{W}{qS},\qquad
@@ -145,7 +143,7 @@ At 10,000 ft, in order of increasing input speed (150, 200, 300 KCAS), the weigh
 
 Even exact inputs can't protect against a missing force. As a stress test I added $0.005[\max(0,M-0.65)/0.15]^2$ to the drag coefficient, where $M$ is Mach number. This is an illustrative drag rise, not a correlation for the aircraft. At 20,000 ft the fastest fitted track barely touches the onset. The fit predicts 98.2 ft/s at 350 KCAS; the modified model delivers 87.3. I'd fly 350 at full power first. It tests the extrapolation where both noise and model error can do the most damage.
 
-## Where did the climb rate go?
+## The speed I remembered flying
 
 I later flew a full-throttle series from 150 to 400 KIAS in 50-knot steps, stopping each climb at zero vertical speed. I also questioned a calculated best-climb speed because I remembered the best low-altitude climb rates near 200 KIAS. A separate plot of the simulator's vertical-speed channel survives. It shows why I wouldn't now settle that argument by reading off a peak.
 

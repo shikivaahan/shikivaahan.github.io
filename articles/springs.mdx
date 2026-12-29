@@ -1,0 +1,90 @@
+The middle spring moves with the other two, but it ought to exert no force. I'd use it as the first test of my old C++ vibration code.
+
+Fix three identical linear springs in a line between two walls, with an identical mass at each of the two joins. Start with all three springs relaxed. Give both masses the same shove to the right. The left spring stretches and the right spring compresses, each pushing its mass back to the left by the same amount. As long as the two masses move together, the length of the middle spring never changes. There's nothing to start them moving apart.
+
+This is a particularly cheap test. I don't need to know the period of the oscillation. I don't even need a clock. At any instant, just look at the distance between the masses.
+
+## A loop over objects
+
+In January 2024 I was writing a simulator for an arbitrary number of masses. Each object kept a history of its displacements and velocities. I reported that the oscillation seemed to die away even with damping set to zero. The obvious suspects were real enough. An early version multiplied some increments by the time step twice and gave the wrong weights to the intermediate slopes. Another part of the program stopped a mass dead if it crossed a displacement limit.
+
+A version from five days later had the familiar fourth-order Runge–Kutta weights back in place. What survived the changes was the organisation of the calculation. Here's the part that matters, in pseudocode:
+
+```text
+for each time step:
+    for each mass, from left to right:
+        read the latest positions of both neighbours
+        integrate this mass for one step
+        append its new position and velocity
+```
+
+“Latest” has two meanings even on the first trip through the inner loop. For the left mass, the neighbour is still where it started. For the right mass, the neighbour has already moved. And during each individual integration the neighbouring position stays fixed through every intermediate stage.
+
+I can't identify which effect dominated the old observation from the surviving snippets. I can isolate what the order of the updates does. In the new calculation below there are no stops, no damping, no rounded output files to read back. Switch the two objects around in memory and change the visit order with them: the numerical lead changes sides.
+
+## Give the loop a perfect solver
+
+Choose units so both masses and all three spring constants are one. Let $x$ and $y$ be displacements to the right, not absolute positions. The left mass feels $-x$ from the wall and $y-x$ from the middle spring. The right has the corresponding forces:
+
+$$
+\ddot x=y-2x,\qquad \ddot y=x-2y.
+$$
+
+Set $x=y=0$ and both initial velocities to one. The exact answer is $x=y=\sin t$. Everything scales with the initial speed, so the test can be made as small as necessary to avoid contact.
+
+Now solve the first mass **exactly** with its neighbour frozen at zero. The left mass feels both springs pulling it towards its starting point, with twice the stiffness it should experience when the neighbour moves along with it. After one step of duration $h$ its displacement is
+
+$$
+x_1=\frac{\sin(\sqrt{2}h)}{\sqrt{2}}.
+$$
+
+The second mass starts its step with its neighbour already at $x_1$. It oscillates around a new equilibrium, halfway to $x_1$. Its own displacement at the end of the step is
+
+$$
+y_1=x_1+\frac{x_1}{2}\left(1-\cos(\sqrt{2}h)\right).
+$$
+
+For small positive $h$, the second mass leads. The difference in position starts at about $h^3/2$, but the difference in velocity is already about $h^2$. Solving the individual equations more accurately won't remove either term.
+
+## The test that would have convinced me too easily
+
+The unexpected property of this particular mistake is that it conserves the total mechanical energy **exactly** if the two separate solves are exact. Add the kinetic energies and the stored energies of the three springs:
+
+$$
+E=\tfrac12\left(\dot x^2+\dot y^2+x^2+(y-x)^2+y^2\right).
+$$
+
+During the left update, $y$ and the stored right velocity are just two numbers held constant. The only terms that can change are the left kinetic energy and the energies of its two adjacent springs. Their derivative along this partial motion is
+
+$$
+\dot x\left(\ddot x+2x-y\right)=0.
+$$
+
+The same argument works during the right update, now with the *new* left state fixed. Each update hands precisely the same total energy to the next. Some of it ends up in a spring that should have stayed relaxed.
+
+This also answers part of my old damping question. An amplitude measured at one mass can fall while energy moves elsewhere. Watching one trace shrink is insufficient evidence of energy loss. And in this test, checking total energy instead would have missed a visible error in the motion.
+
+## Three ways to change the loop
+
+The table uses 16 steps to reach $t=1$. The middle column is the change in separation, $y-x$, in the chosen length units. The initial energy is one. “Exact” applies only to each frozen-neighbour solve; the figures include computer rounding.
+
+<table>
+<thead><tr><th>Update</th><th>Separation change</th><th>Energy change</th></tr></thead>
+<tbody>
+<tr><td>Left first, local RK4</td><td>0.02189</td><td>−9.16 × 10⁻⁸</td></tr>
+<tr><td>Left first, exact</td><td>0.02189</td><td>below 10⁻¹³ in magnitude</td></tr>
+<tr><td>Same snapshot, local RK4</td><td>0</td><td>−0.04422</td></tr>
+<tr><td>Half left, right, half left</td><td>0.000278</td><td>−4.72 × 10⁻⁸</td></tr>
+<tr><td>Whole system RK4</td><td>0</td><td>−1.32 × 10⁻⁸</td></tr>
+</tbody>
+</table>
+
+**Take a snapshot.** This was the attractive fix from a software point of view. Read from one array and write to another, and the masses can be processed in parallel. Symmetry returns. But each mass still spends the whole step pulling against a stationary neighbour. Both are charged for stretching a spring that ends the step unstretched. The two updates no longer pass the same energy between them. In one unit of time we've lost 4.4%.
+
+**Keep the split, change the order.** Advance the left mass for half a step, the right for a whole step, then finish the left step. For exact substeps this sequence retraces itself under a negative time step, unlike the left-first sweep. This is the symmetric splitting construction associated with [Strang](https://doi.org/10.1137/0705041). It greatly reduces the false separation without forcing it to zero. With the local fourth-order steps used here, halving the step from 1/32 to 1/64 reduces the largest final state error by a factor of four, against about two for the original sweep.
+
+**Make the stage the unit of work.** Runge–Kutta estimates a slope, uses it to predict an intermediate state, and evaluates another slope there. For the coupled equations the intermediate state consists of *every* position and velocity. Compute the first slopes for all the masses before forming any second slopes. Now the middle spring stays relaxed even at the intermediate stages. The same refinement reduces the largest error by a factor of about sixteen, as expected of a fourth-order method.
+
+I'd still store results by mass if that made the plots easier to produce. The solver needs a different view of the data: a complete state at one instant, and enough temporary space to form the next stage. One loop can run in parallel across masses within a stage. The other, over stages, has to wait.
+
+[Reproduce all five updates](https://github.com/shikivaahan/shikivaahan.github.io/blob/main/experiments/springs/order.py) with standard Python. The error is the largest absolute component error in the dimensionless state at $t=1$. The single-mass and full-system calculations use the same RK4 function. This isolates the effect of the loop structure rather than comparing two libraries.

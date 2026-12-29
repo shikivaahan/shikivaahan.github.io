@@ -1,0 +1,98 @@
+I have two files, both sorted by shop. One is a pile of receipts. The other is a directory with one address per shop. I want the address alongside each receipt, but I also want to keep receipts from shops missing from the directory, and shops that didn't sell anything.
+
+Here are the complete files. The numbers identify individual pieces of paper; the letters identify shops.
+
+```text
+Receipts                 Directory
+r1   A   tea             d1   A   High Street
+r2   A   coffee          d2   B   Station Road
+```
+
+A [full outer join](https://www.postgresql.org/docs/current/queries-table-expressions.html#QUERIES-JOIN) on shop does the job. Make every pair that has the same letter. Then include each piece of paper that found no partner, with a blank on the other side. I'll write just the paper numbers from now on.
+
+```text
+r1  d1
+r2  d1
+ -  d2
+```
+
+Fold each file in half. Join the top halves, join the bottom halves and put the answers together.
+
+```text
+r1  d1
+r2   -
+ -  d2
+```
+
+Three rows, as before. Two for A, one for B. Every original piece of paper is accounted for. And apparently nobody knows where the coffee came from.
+
+## Three versions of the same memory fix
+
+I came at this from the other end. A merge in Python had run out of memory. I was trying smaller data types, garbage collection, different file formats, moving the work to a database. One error message was particularly useful: even an array costing just **one byte per entry** needed hundreds of megabytes. Reducing the cost of a single entry could only get me so far. I needed to know why there were so many entries, and whether I could do the work in batches.
+
+The folded files are a small example of one of the approaches I considered: read a chunk from each file at a time. With Python's [`zip`](https://docs.python.org/3/library/functions.html#zip) there's an additional nuisance if one file has more chunks than the other: by default the loop stops when the shorter file runs out. Fix that, or even arrange for the files to have exactly the same length as above, and the second receipt still misses its address. Sorting puts all the A's together **within** each file. It doesn't make the run of A's end on the same line in both.
+
+A tempting repair is to compare every chunk of the first file with every chunk of the second. Now the coffee receipt gets to meet the High Street address. Here are all four little outer joins:
+
+```text
+chunks compared     rows produced
+r1 against d1       (r1,d1)
+r1 against d2       (r1, -)   (-,d2)
+r2 against d1       (r2,d1)
+r2 against d2       (r2, -)   (-,d2)
+```
+
+This would work beautifully for the matching pairs alone, an *inner* join. Each pair meets exactly once. The trouble is the four extra rows. The Station Road shop has been reported twice, and both receipts have been reported as missing their addresses. Removing duplicate rows would still leave both false reports.
+
+A third version seems particularly reasonable for a directory. It's small, so keep the whole thing in memory and join each batch of receipts against it. The first batch gives `(r1,d1)` and `(-,d2)`. The second gives `(r2,d1)` and `(-,d2)`. We've printed Station Road twice again. Worse, if B makes its first sale in the last batch, every earlier batch has already reported that B made no sales.
+
+There's an inexpensive repair for this version. Keep the directory, and beside each entry put a tick box. As each receipt comes in, print all its matches and tick the directory entries you used. If it has no matches, print the receipt with a blank address straight away. Wait until the receipts run out before printing the unticked directory entries.
+
+The timing is asymmetric for a good reason. With the whole directory in front of you, you can decide immediately that a receipt has no address. To decide that an address has no receipts, you have to know something about the receipts you haven't read yet.
+
+## A split that works
+
+Several months later I had a much more convenient division of the data. I was combining daily reports from several outlets. I wanted to split the main table by outlet, merge each part with that outlet's own report on date, then put the parts back together.
+
+This works even if the files have wildly different lengths. A Tuesday at one outlet can never supply the missing figures for a Tuesday at another. To reproduce a full outer join on `(outlet, date)`, include every outlet from either side, keep its identity even on a row that came from just one file, and agree on what counts as a day before splitting. If one report uses calendar dates and another uses timestamps, that may mean converting to the outlet's local time before taking the date.
+
+In general, to run independent outer joins and concatenate their answers, put **every pair that could match in the same partition**, with each input row assigned once. Splitting by outlet uses only part of the key, which is fine. Within a partition you still compare the full key. A database can do much the same thing by assigning keys to numbered buckets. Both files must use the same assignment rule, including the same treatment of things like leading zeroes in identifiers. [Dask calls the rearrangement a shuffle](https://docs.dask.org/en/stable/generated/dask.dataframe.DataFrame.shuffle.html).
+
+For the two sorted files we started with, there's no need to rearrange anything. Read through all the A's on both sides. Once both files have advanced past A or ended, decide the fate of every A and move on. A batch boundary in the middle of the A's is just a place to refill a buffer.
+
+## How big should the answer be?
+
+One of my original questions was whether the result would be the size of the larger table if the smaller one was a subset of it. Try joining the receipts file **to itself**, on shop. It's certainly a subset of itself. The tea receipt matches both tea and coffee, and so does coffee. That's four rows from two. If I meant to match each receipt only to its own copy, I picked the wrong key.
+
+Count how often each key occurs in each file before carrying any prices, addresses or other columns through the join. For a key that occurs $a$ times on the left and $b$ times on the right, the full outer join contributes
+
+$$
+\begin{cases}
+ ab & \text{if both counts are positive},\\
+ a+b & \text{otherwise}.
+\end{cases}
+$$
+
+Sum over the keys. This also gives a useful list of suspects to inspect, in descending order of their contribution. A single key repeated 30,000 times on each side asks for 900 million pairs. That's an illustration of the arithmetic, not a diagnosis of my original files. No number of extra buckets will divide that one key if equal keys always go to the same bucket. If all the pairs really are wanted, the two groups can be read in blocks and their product written out in pieces. We already know that every row in both groups has a partner, so this time the inner join trick is safe.
+
+Before paying for that product, check what the key means. If each shop should have one address, [pandas can enforce that](https://pandas.pydata.org/docs/reference/api/pandas.merge.html) with `validate="many_to_one"`. Two addresses might mean the shop moved and we need the address valid on the date of sale. Keeping the first address arbitrarily would make the result smaller. It might also put every sale since the move on the wrong street.
+
+Missing keys deserve their own count. An ordinary SQL equality join doesn't match two nulls. Pandas `merge` does. With 30,000 missing shop codes on each side, that distinction alone can mean 60,000 unpaired rows in one system and 900 million pairs in the other. To check the SQL result, keep null-key rows out of the product calculation and count each once on its own side.
+
+## Checking a replacement
+
+For small cases I keep the paper numbers, run one unsplit join and compare the **bag of pairs**, ignoring order but keeping repetitions. In Python, if each implementation returns pairs of row numbers and uses `None` for a blank, the comparison is just:
+
+```python
+from collections import Counter
+
+assert Counter(batched) == Counter(unsplit)
+```
+
+Cut through a run of equal keys, put a shop's only sale in the last batch, and try an empty receipts file. In that last case a loop over receipt batches never runs. The entire directory should still come out.
+
+For a result too large to produce twice, there's a stronger use for the counts. Give each source row a unique number before splitting. For each key present on both sides, check that every output pair refers to real rows with that key, that no pair occurs twice and that there are $ab$ pairs. There are only $ab$ possible pairs, so none can be missing.
+
+For a key present on just one side, require exactly the original row numbers, each once with a blank opposite, and no others. Check against the union of the input keys, including any that vanished from the output, and reject extra keys. Sorting the narrow row-number pairs on disk can make the duplicate check practical without keeping the wide result in memory.
+
+That checks the pairing, not the other columns copied across. In the folded example it fails specifically on `r2`: there's a blank opposite it even though the directory count for A is one.

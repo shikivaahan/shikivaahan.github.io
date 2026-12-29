@@ -77,6 +77,12 @@ small {
   letter-spacing: 0.09em;
   display: block;
 }
+/* The serif heading's glyph box extends above its line box. */
+small a {
+  position: relative;
+  display: inline-block;
+  padding-block: 12px;
+}
 .feature {
   border-block: 1px solid var(--line);
   padding: 40px 0;

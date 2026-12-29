@@ -1,0 +1,82 @@
+At 20° north the Sun passes directly overhead twice a year. On neither day does a horizontal field receive its largest daily dose of sunlight, even on a perfectly clear planet with no atmosphere.
+
+If the angle at which light hits the ground determines the season, the best angle ought to be straight down. Give Earth a circular orbit and the two overhead passages at the equator are half a year apart. Further north they draw together, meeting at the Tropic of Cancer. That's the latitude I was given when I asked where two summers become one.
+
+It answers one version of the question. A watt per square metre at noon is a rate. A day's worth of sunlight is an amount of energy. A thermometer reports neither.
+
+## A competition between noon and the rest of the day
+
+Give Earth a circular orbit, an axial tilt of 23.44° and a constant beam of 1,361 watts per square metre facing the Sun. Imagine collecting the light above the atmosphere on a surface parallel to the local ground. At noon the only angle we need is the difference between our latitude and the latitude where the Sun is overhead. That second latitude is called the solar declination.
+
+Once the overhead Sun has passed north of our field, the beam at noon starts to weaken. But very slowly at first. Tilt a page slightly away from a lamp and its shadow on a screen behind it hardly shrinks. Mathematically, the cosine is flat at zero. Meanwhile the days are still getting longer, and the Sun can be higher than before for much of the morning and afternoon. At 20° north those gains keep winning right up to the June solstice.
+
+At the equator there's no competition from day length. We get twelve hours all year in this model. The two peaks in noon intensity survive intact in the daily total. Somewhere in between, the June solstice must change from a dip between two peaks to the peak itself.
+
+<table>
+<caption>Circular orbit. The last column measures the depth of the dip in daily energy, divided by 24 hours to express it as a mean power.</caption>
+<thead><tr><th>Latitude</th><th>Days between peaks across June</th><th>Dip (W/m²)</th></tr></thead>
+<tbody>
+<tr><td>Equator</td><td>182.6</td><td>35.75</td></tr>
+<tr><td>5° N</td><td>141.7</td><td>15.82</td></tr>
+<tr><td>10° N</td><td>93.8</td><td>3.63</td></tr>
+<tr><td>12° N</td><td>68.4</td><td>1.09</td></tr>
+<tr><td>14° N</td><td>26.7</td><td>0.027</td></tr>
+<tr><td>15° N</td><td>One peak</td><td>0</td></tr>
+</tbody>
+</table>
+
+At 14° the two best days are still nearly a month apart. The difference between them and the intervening low is only about six parts in a hundred thousand of the daily mean. Counting peaks would make this latitude sound far more like the equator than the actual energy supply suggests.
+
+## The latitude of the merger
+
+Write $\phi$ for latitude and $\delta$ for declination. Measure time from noon by the solar hour angle $h$, the angle through which the Sun appears to turn about Earth's axis. A full solar day is $2\pi$. The beam projected onto the ground is a constant part plus a part that rises and falls as we turn:
+
+$$
+I=S\left(\sin\phi\sin\delta+\cos\phi\cos\delta\cos h\right).
+$$
+
+One way to see the two terms is to resolve the local vertical and the direction to the Sun along Earth's axis and perpendicular to it. Their axial components always line up along that axis, with signs set by the hemispheres. Their equatorial projections turn relative to one another. At noon the formula reduces to $S\cos(\phi-\delta)$ as required.
+
+Use zero at night. Sunset occurs at the angle $H$ where the bracket vanishes, and sunrise at $-H$. Integrate from sunrise to sunset and divide by the length of the **whole** day:
+
+$$
+\cos H=-\tan\phi\tan\delta,
+$$
+$$
+Q=\frac S\pi\left(H\sin\phi\sin\delta+\cos\phi\cos\delta\sin H\right).
+$$
+
+Here we stay inside the tropics and treat declination as fixed over each rotation. This is the circular-orbit version of the [daily insolation calculation](https://climlab.readthedocs.io/en/latest/api/climlab.solar.insolation.html).
+
+The rate of change with **date** is zero at the solstice on both sides of the transition, because the Sun has stopped moving north for an instant. So looking for a zero date derivative there tells me nothing. Instead ask whether another small northward movement of the Sun would still help. Differentiate with respect to **declination**. The terms for moving sunrise and sunset cancel because the incident power at both limits is zero. The sign of the result is the sign of
+
+$$
+\tan\phi\,H-\tan\delta\sin H.
+$$
+
+Set $\delta=23.44^\circ$ and find the latitude making this expression zero. The merger is at **14.368°**, roughly nine degrees short of the tropic. For the time separation in the table I used $\sin\delta=\sin(23.44^\circ)\sin L$, where $L$ increases uniformly through one turn per year from the March equinox.
+
+<details>
+<summary>Why this counts the peaks rather than just locating a flat point</summary>
+
+Put $p=\tan\phi$, $y=\tan\delta$. The sign expression is $pH-y\sin H$. Its derivative with respect to $y$ is $(p^2+2p^2y^2-1)/\sin H$, strictly negative throughout the tropical range because both $|p|$ and $|y|$ are below 0.44. Thus the daily energy as a function of declination has at most one interior maximum. When it lies below the June limit, the Sun visits it twice. Otherwise the highest accessible declination is best. At fixed positive solstice declination the sign expression increases with $p$ (its derivative is $H+py(1+y^2)/\sin H$), so the northern transition is unique.
+
+</details>
+
+## A thermometer with a memory
+
+My next guess was that the temperature would lag behind the sunlight and smooth out the two peaks. A delay by itself can't do that. If today's reading is always the value from thirty days ago, every maximum just changes date.
+
+Heat storage does something different. As a small experiment, let a surface gain heat in proportion to the excess sunlight over its annual mean and lose it in proportion to its temperature above a reference. Scale the temperature anomaly $X$ into equivalent units of outgoing power. The resulting balance is
+
+$$
+\tau\frac{dX}{dt}+X=Q-\overline Q.
+$$
+
+The response time $\tau$ measures how slowly the surface adjusts. A sinusoidal variation at angular frequency $\omega$ comes through with its amplitude divided by $\sqrt{1+(\omega\tau)^2}$ and its phase delayed by $\arctan(\omega\tau)$. The twice-yearly variation is attenuated more than the annual one. The two also shift by different amounts of calendar time.
+
+I calculated the repeating response, so there's no arbitrary January starting temperature. With a ten-day response time, two local maxima survive up to about **13.3° N**. With thirty days the transition moves to **9.1° N**; with sixty days, **5.9° N**. At the equator the forcing repeats every half year, so this linear model still gives two identical cycles even when they're very small.
+
+These are calculations for this essay, not boundaries on a climate map. The actual Earth is closer to the Sun in January than in July. Clouds can remove more sunlight in the very months when the geometry supplies most of it. An island and a continental interior at the same latitude exchange heat with different surroundings. If I wanted to test the result against observations, I'd start with daily energy at the top of the atmosphere, then compare it with measured surface radiation, then with temperature. Each comparison asks about a different piece of physics.
+
+[Reproduce the latitude, peak separations and response-time sweep](https://github.com/shikivaahan/shikivaahan.github.io/blob/main/experiments/seasons/peaks.py). The lagged thresholds count local maxima on two increasingly fine time grids. No minimum prominence is imposed.

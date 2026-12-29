@@ -1,0 +1,152 @@
+For the slope of a particular quadratic, I have two error bounds on exactly the same calculation. In both, the coordinate supplied to the routine may differ from the intended coordinate by at most $e$. The answers are
+
+$$
+3e+7\cdot 2^{-50}
+\qquad\text{and}\qquad
+3e+2^{-50}.
+$$
+
+If the coordinate is exact, the second guarantee is seven times tighter. If it comes from a measurement good to about a millionth, the difference is of very little interest. No instruction changed and neither number measures the error that actually occurred.
+
+I wanted to be able to do this in a large numerical program. Start by proving a useful, fairly general bound for a routine. Let the rest of the program use it. If one caller needs more accuracy, find out whether that caller uses the routine in a particularly favourable way. Ideally, I should be able to improve the guarantee for that caller without going back through the proof of every loop and memory access.
+
+The first difficulty was getting a true general bound. An early proposed one was too small by about fourteen orders of magnitude.
+
+## Where the missing error went
+
+The routine is `jacobfd` in [Nektar++](https://doc.nektar.info/doxygen/5.0.0/_polylib_8cpp_source.html#l01050). A Jacobi polynomial of degree one is the line
+
+$$
+P_1^{(a,b)}(z)=\tfrac12\big[(a-b)+(a+b+2)z\big].
+$$
+
+Use binary64 numbers, usually called doubles, and round each operation to the nearest representable value, breaking ties towards an even last bit. Let $u=2^{-53}$, the gap immediately below one. Choose three exactly representable inputs:
+
+$$
+a=-1+u,\qquad b=-1+2u,\qquad z=1.
+$$
+
+The right endpoint of this line is $1+a=u$. To follow the program we have to take the long way round. The difference $a-b=-u$ is exact. The sum $a+b=-2+3u$ is halfway between available numbers because the spacing near $-2$ on this side is $2u$. Its neighbours are $-2+2u$ and $-2+4u$. The second wins the tie. Adding two now gives $4u$ rather than $3u$. Everything else is exact:
+
+$$
+\widehat P_1=\tfrac12(-u+4u)=\tfrac32u.
+$$
+
+The error is $u/2$, or 50% of the answer. The hat denotes the computed value. Here's the discarded estimate from the early specification, with $P_1$ denoting the exact value:
+
+$$
+\frac{6u}{1-6u}\big(|a-b|+|(a+b+2)z|+|P_1|\big).
+$$
+
+On our inputs the bracket is only $5u$. The estimate allows about $3.70\times10^{-31}$ against an error of $5.55\times10^{-17}$. It charges for numbers left over **after** cancellation. The addition that actually rounded was working at a magnitude close to two. No reasonable adjustment to the operation count will repair that omission.
+
+This was a proposed theorem, not a proof accepted by Rocq. It was removed. The counterexample is now itself machine-checked.
+
+## What the replacement promises
+
+The degree-one result in my research version is under review. For polynomial output only, it covers nonempty vectors of up to $2^{31}-1$ points with finite binary64 inputs
+
+$$
+-1\lt a,b\le 1,\qquad -1\le z_i\le 1.
+$$
+
+For every call meeting the [execution contract](/contracts/), a double read at the requested destination index on return gives a **finite** value $v_i$ with
+
+$$
+|v_i-P_1^{(a,b)}(z_i)|\le 2^{-48}.
+$$
+
+Here and below the numbers in real inequalities mean the real values of the stored doubles. $z_i$ is the sample **on entry**, even when the output overwrites it. This is an absolute bound. Our 50% error passes it easily.
+
+Three details make this more work than a bound on a formula. The target is defined independently by the [finite binomial sum for Jacobi polynomials](https://dlmf.nist.gov/18.5#E8), which reduces to the line above at degree one. The proof about the compiled routine identifies the returned bytes with the ordered floating-point calculation. And the numerical result applies to a typed read from that same returned memory, rather than to a second run that happens to give a good answer. The proof also constructs a permissible arrangement in the memory model for every advertised vector. This last step prevents an impossible storage requirement from quietly excluding difficult inputs.
+
+<details>
+<summary>Derivation of the absolute bound</summary>
+
+Put $D=2^{-50}=8u$. For an exact operation on the *actual operands* whose result has magnitude at most eight, half the local spacing is at most $D$. The [Flocq](https://flocq.gitlabpages.inria.fr/) rounding laws give a finite rounded result and this absolute allowance, including the range of very small numbers where a uniform relative-error model would fail.
+
+For the first difference and sum, the exact magnitudes are at most two. Adding two to the rounded sum gives a coefficient within $2D$ of $a+b+2$, hence of magnitude below five. Multiplication by $z$ cannot amplify the inherited error because $|z|\le1$. The product is within $3D$ of the intended product. Adding the rounded difference brings the error to at most $D+3D+D=5D$. The exact input to that last addition in magnitude is bounded by $2+D+4+3D$, well below eight. Halving cuts the inherited error in half and costs at most one more $D$, so the final allowance is
+
+$$
+\tfrac52D+D=\tfrac72D\le4D=2^{-48}.
+$$
+
+The spare half-unit here is deliberate. Even the sevenfold improvement below depends on the particular bounds chosen for comparison. It isn't an optimality result.
+
+</details>
+
+A bound can be true and give the caller nothing. In a review experiment the generic formalism even accepted this budget as a function of the inputs: run the numerical model, evaluate the exact polynomial and use their absolute difference. The final inequality then says the error is at most itself. Keeping the result out of the budget's argument list hadn't prevented this, because the inputs suffice to reconstruct it. In the concrete result above the budget is a fixed number. You can decide whether it's any use before doing the calculation.
+
+## The customer for a better bound
+
+The [derivative routine `jacobd`](https://doc.nektar.info/doxygen/5.0.0/_polylib_8cpp_source.html#l01140) uses the [shifted-parameter identity](https://dlmf.nist.gov/18.9#E15). For the Legendre quadratic, with $a=b=0$, this reads
+
+$$
+\frac{d}{dx}\frac{3x^2-1}{2}=\tfrac32 P_1^{(1,1)}(x)=3x.
+$$
+
+Although the **caller** has parameters zero, the function it calls receives ones. A beautiful proof restricted to zero parameters would be useless here.
+
+I'll use $D=2^{-50}$ as the absolute allowance for rounding one operation when its exact result has magnitude at most eight. The general bound above is $4D$.
+
+Write $x$ for the intended real point and $z$ for the stored one, $|z-x|\le e$, $|z|\le1$. Suppose the number $p$ returned by the line evaluator satisfies $|p-2z|\le R$. The caller scales it to $w=\operatorname{fl}(3p/2)$, where the scale $3/2$ is exact. The proof asks for $R\le1$. That's enough to put $|p|\le3$ and the exact product safely inside our rounding range. A merely finite $p$ wouldn't do: multiplying the largest finite double by $3/2$ overflows.
+
+Now separate three signed differences:
+
+$$
+w-3x=(w-\tfrac32p)+\tfrac32(p-2z)+3(z-x).
+$$
+
+The caller gets $|w-3x|\le D+\tfrac32R+3e$. The general result supplies $R=4D$, giving $7D+3e$.
+
+For **every** call this particular client makes in the stated domain, the line evaluator forms $1-1=0$, computes $1+1+2=4$, multiplies by $z$, adds zero and halves. Four times a stored point in this range is representable, and so is the final $2z$, even for the smallest subnormal with gradual underflow. So $R=0$ works. The same caller proof now gives $D+3e$. Exactness here means equality as real numbers. Adding positive zero can change the sign bit of negative zero.
+
+The tighter theorem has a smaller domain for the routine being called, but loses nothing from the domain of the caller. Here I'm keeping the same execution contract and changing just one input to the scaling proof: the radius $R$. A smaller radius alone wouldn't entitle me to replace a whole contract. The caller could also rely on which bytes are left alone, or how two errors are related.
+
+A separate exact case covers $a=b=0$ out to half the largest finite double. The two cases can be joined by “or”. Combining their parameter ranges and coordinate ranges independently would incorrectly promise safe multiplication by four at half the largest double.
+
+There are two different levels of completion here. The machine-checked numerical proof uses the actual returned polynomial cell of a linked `jacobfd` call for one point. The final multiply is a binary64 **model** of what `jacobd` does with it. I haven't proved that entire compiled caller, including its reload and final store. The [compiled root-finder fragment](/contracts/) is a different caller and has no such accuracy guarantee.
+
+## A reason to keep the signs
+
+Suppose a later calculation needs to know how well the two answers $p$ and $w$ agree with *each other*. Keep the same returned $p$ in the argument above. The caller proof also gives
+
+$$
+\left|(w-3x)-\tfrac32(p-2x)\right|\le D.
+$$
+
+Everything except the final rounding cancels. If instead I handed over just $|p-2x|\le R+2e$ and the separate bound on $w$, the triangle inequality would allow $D+3R+6e$. Both statements are sound. Only the first remembers that the two errors came from the same intermediate number. Tightening the individual rounding estimates won't bring that information back.
+
+This is also why a general-purpose rule to add up the worst errors of a library's primitives has limits. In [a recurrence for higher degrees](/recurrence/), discarding the shared history of two numbers at each step gave an error allowance larger than 600 for a polynomial bounded by one.
+
+## The other way to compute the slope
+
+The same library has a second route to the derivative. Request both outputs directly from `jacobfd` and, at degree two with zero parameters, [the derivative loop](https://doc.nektar.info/doxygen/5.0.0/_polylib_8cpp_source.html#l01094) evaluates the equivalent of
+
+$$
+\frac{-2zP_2(z)+2z}{1-z^2}.
+$$
+
+Choose $z=1-u$, the last double before one. This is an interior point, so the denominator is legal. In a replay of the strict, separately rounded compiled calculation the slope was **4**. The exact slope is $3-3u$. The error is about a third of the answer, at a point where the slope itself is perfectly well behaved.
+
+<details>
+<summary>Reproduce the four by hand, or in Python</summary>
+
+With $u=2^{-53}$ the gap above one is $2u$. The recurrence first rounds $1.5z$ to $1.5-2u$. Multiplying by $z$ gives $1.5-3.5u+2u^2$, which rounds to $1.5-4u$. Subtracting a half leaves $1-4u$ for the polynomial. Rounding $2z$ times that value gives $2-10u$, so the numerator is $8u$. The rounded square of $z$ is $1-2u$, leaving $2u$ below the division bar.
+
+```python
+# Binary64, round to nearest, no fused operations.
+z = 1.0 - 2.0**-53
+p = z * (1.5 * z) - 0.5
+num = p * (-2.0 * z) + 2.0 * z
+print(num / (1.0 - z*z))
+print((2.0 * z) * 1.5)  # shifted line, then scale
+```
+
+This short calculation specialises the operation order. It doesn't test call dispatch or memory.
+
+</details>
+
+The dividing formula uses a tiny difference to recover the answer from another tiny difference. A small absolute error in $P_2$ is amplified by roughly $1/u$. Even a proof that the computed denominator is nonzero would leave this problem untouched. The two formulas agree over the reals at this point. The degree-one certificate belongs to just one of the routes.
+
+There is substantial prior work on connecting numerical analysis to programs. [Appel and Kellison's VCFloat2](https://doi.org/10.1145/3636501.3636953) automates floating-point error proofs. [Tekriwal and colleagues](https://www.cs.princeton.edu/~appel/papers/jacobi.pdf) connected a C implementation of Jacobi iteration to accuracy and convergence under explicit hypotheses. Their Jacobi method is a linear solver, unrelated to the name of these polynomials. The issue I'm pursuing is how to attach different, caller-specific results to the same execution proof for imported compiler output. The line is a small enough case to see exactly what that buys.
