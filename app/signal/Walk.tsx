@@ -46,8 +46,7 @@ export default function Walk() {
         {spacings.map(spacing => {
           const lane = front(spacing, keepSpeed, clock.progress);
           const active = spacing === h;
-          return <button type="button" key={spacing} aria-pressed={active} onClick={() => setSpacing(spacing)}
-            aria-description={`Top speed ${lane.speed} metres per second`}>
+          return <button type="button" key={spacing} aria-pressed={active} onClick={() => setSpacing(spacing)}>
             <span>{spacing} m</span>
             <svg viewBox="0 0 320 40" preserveAspectRatio="none" aria-hidden="true">
               <rect x="80" width="240" height="40" fill="var(--hot)" opacity=".09" />
@@ -57,7 +56,7 @@ export default function Walk() {
               <path d={Array.from({length: lane.tick + 1}, (_, i) => `M${20 * spacing * i} 16v8`).join("")} stroke="currentColor" />
               <path d={`M${lane.x * 20} 20h.01`} stroke={lane.x >= 4 ? "var(--hot)" : "currentColor"} strokeWidth={active ? 13 : 9} strokeLinecap="round" />
             </svg>
-            <span>{lane.rate} ticks/s</span>
+            <span>{lane.rate} ticks/s<span className="sr-only">, top speed {lane.speed} metres per second</span></span>
           </button>;
         })}
         <div className={styles.track}>
