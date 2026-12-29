@@ -113,6 +113,10 @@ export const notes = [
     summary: "The curve hits every point and has zero second derivative at both ends. Three dots are enough to catch the mistake in between.", related: "contracts",
   },
   {
+    slug: "pendulum", group: "physics", field: "Hamiltonian mechanics", title: "Which rod turns first?",
+    summary: "Release a chain of pendulums from the horizontal. Every bob starts falling, but only one rod starts turning. A test for a simulation with any number of links.", related: "springs",
+  },
+  {
     slug: "shape", field: "Orbit determination", title: "The orbit fit that forgot the shape",
     summary: "Recovering an ellipse from ten positions without predicting where the satellite was at any particular time. A comparison with my discarded least-squares fit.", related: "thermometer",
   },

@@ -1,0 +1,93 @@
+import Release from '../app/pendulum/Release'
+
+Hold a row of three pendulum bobs out horizontally, joined by light rods, with the first rod pinned to the wall. Let go of all three at once.
+
+For the first instant each bob falls just as it would if you cut it loose. Gravity pulls down and the rods can only push or pull horizontally. So the first bob drops relative to the pin. The second bob drops by just as much as the first, and the third by just as much as the second.
+
+Only the first rod has any angular acceleration at release.
+
+## A request for more pendulums
+
+I originally asked for a Hamiltonian simulation of a double pendulum. My next request was to let me choose the number of pendulums. One useful choice would have been **one**.
+
+The proposed generalisation had a missing variable. Even supplying the missing momentum leaves a more interesting problem. Every term in the numerator of the angular velocity contains the sine of a difference between two angles. With just one angle that difference is always zero. Gravity can build up as much momentum as it likes. The pendulum stays horizontal.
+
+I've rebuilt the calculation here. Start with three rods and use **Inspect 0.10 s**. Look at the last row. The third rod is still almost horizontal, turning too slowly to register at three decimal places. Yet its momentum is already about $-0.98$ in the units shown.
+
+<Release />
+
+The angles here are measured from straight down, positive to the right, so the initial swing gives negative rates. The curious thing about the last row is what the word *momentum* means.
+
+## Moving one rod moves several bobs
+
+Imagine stopping the clock and turning just the first rod through a small angle. Keep the other rods at their old angles to the vertical. **Every bob moves.** Turning just the last rod would move only the last bob.
+
+The momentum belonging to an angle measures how much the kinetic energy changes per unit change in that angle's rate, holding the configuration and the other rates fixed. For the last rod, take the last bob's velocity along the tangent to its swing, multiply by its mass, then by the rod length. That velocity includes the motion of the joint it hangs from. At a tenth of a second the joint is carrying the bob down at nearly a metre per second.
+
+For two one-metre rods with one-kilogram bobs, write $\omega_i$ for the angular rates and $c$ for the cosine of the angle between the rods. In SI units the two momenta are
+
+$$
+p_1=2\omega_1+c\omega_2,\qquad
+p_2=c\omega_1+\omega_2.
+$$
+
+The factor two counts the bobs moved by the first rod. The cosine projects the motion due to one rod onto the tangent of the other. Set the rods at right angles and that contribution disappears. Line them up and it counts in full.
+
+At the horizontal release, gravity changes the two momenta at rates $-2g$ and $-g$ in these units. Since the angular rates start at zero, differentiating the two equations gives
+
+$$
+2\dot\omega_1+\dot\omega_2=-2g,\qquad
+\dot\omega_1+\dot\omega_2=-g.
+$$
+
+Subtract and the first rod gets $-g$, leaving zero for the second. Treat each momentum as belonging to an independent pendulum and you'd miss the cancellation.
+
+## Counting the shared bobs
+
+Number the rods from the pin outwards. Let rod $i$ have length $\ell_i$, absolute angle $\theta_i$ and a point mass $m_i$ at its far end. The rods are rigid and massless, with frictionless joints in a vertical plane. Ignore collisions and air resistance.
+
+The velocity of bob $k$ is the sum of the tangential velocities contributed by rods $1$ through $k$. In coordinates pointing right and down it is
+
+$$
+\mathbf v_k=\sum_{i=1}^k \ell_i\omega_i
+(\cos\theta_i,-\sin\theta_i).
+$$
+
+Square that sum to get the kinetic energy. A product involving rods $i$ and $j$ appears once you reach the later of those rods, and in every bob thereafter. Write $S_i=\sum_{k=i}^n m_k$. Collecting the products gives the mass matrix
+
+$$
+M_{ij}=S_{\max(i,j)}\ell_i\ell_j\cos(\theta_i-\theta_j),
+\qquad T=\tfrac12\omega^\mathsf{T} M\omega.
+$$
+
+So $p=\partial T/\partial\omega=M\omega$. At release the first column of $M$ is $S_i\ell_i\ell_1$ and gravity gives $\dot p_i=-S_i g\ell_i$. The entire vector of momentum rates is a multiple of that **one column**. Hence $\dot\omega_1=-g/\ell_1$ and every other angular acceleration is zero, even for unequal masses and lengths. This solution is unique: any nonzero set of rates moves at least the bob on the first turning rod, giving positive kinetic energy for positive masses and lengths.
+
+## What advances the clock
+
+Taking zero height at the pin, the Hamiltonian is
+
+$$
+H=\tfrac12 p^\mathsf{T}M^{-1}p-\sum_i S_i g\ell_i\cos\theta_i.
+$$
+
+At each evaluation I solve $M\omega=p$ for $\dot\theta=\omega$. For the other half of Hamilton's equations, differentiate $H$ with respect to the angles **at fixed momentum**. Differentiating $M\omega=p$ gives $M\,d\omega=-(dM)\omega$, so the kinetic part contributes $-\tfrac12\omega^\mathsf{T}(dM)\omega$ to $dH$. Taking the negative derivative gives
+
+$$
+\begin{aligned}
+\dot p_i={}&-S_i g\ell_i\sin\theta_i\\
+&-\sum_j S_{\max(i,j)}\ell_i\ell_j\,\omega_i\omega_j
+\sin(\theta_i-\theta_j).
+\end{aligned}
+$$
+
+There's the sine of an angle difference again. For one rod it vanishes, exactly as it should. It leaves $\dot p=-mg\ell\sin\theta$ and $\dot\theta=p/(m\ell^2)$. At small angles these give a period of $2\pi\sqrt{\ell/g}$, about 2.01 seconds for a metre with $g=9.81$ m/s². The horizontal swing in the figure takes longer. The small-angle test needs its own, much smaller release.
+
+## Two nearly identical swings
+
+Try four rods. Pause near the end and switch between the two step sizes. The picture scarcely changes. The energy readout usually changes by orders of magnitude.
+
+Both runs use classical fourth-order Runge–Kutta. One takes a single step between displayed samples, the other eight. Over six simulated seconds, sampling at 60 Hz, the largest absolute change in total energy for four rods falls from **0.00469 J** to **0.000000543 J**. I computed the energy from the bobs' heights and Cartesian speeds. A percentage would be awkward here: with my choice of zero height the initial energy is zero.
+
+There is no physical loss mechanism in this model. The integrator doesn't preserve energy exactly. Nor does a small energy discrepancy tell me that the bobs are in the right places. As a separate check I halved the finer step again. For each of the four chain lengths the two finer runs put the tip within 0.01 mm of each other at every sampled instant over those six seconds. That's agreement over a particular interval, not a bound on future motion.
+
+A pendulum that stayed horizontal forever with zero velocity would keep exactly the right total energy. I'd still start by checking that it falls.
