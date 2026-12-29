@@ -1,0 +1,89 @@
+import Scorekeeper from '../app/mixing/Scorekeeper'
+
+You're on six points when the dealer offers you a coin that wins only 9.5% of the time. Lose a point and the next coin wins 74.5% of the time. Quite likely, then, you'll be back on six in two turns, facing that dreadful coin again.
+
+I'd like to break that little circuit. My proposed substitute is a coin that loses more often than it wins.
+
+## Which score does the dealer see?
+
+Start at zero and allow negative scores. Every win adds one point and every loss takes one away. There are two games:
+
+- **A** always gives you the same coin. It wins 49.5% of the time.
+- **B** looks at your score. At a multiple of three, including zero, it gives you the 9.5% coin. Everywhere else you get the 74.5% coin.
+
+Play A on its own and you lose one point per hundred turns on average. Play B on its own and the long-run loss is about 0.87 points per hundred. I'll work that one out below.
+
+Now toss a fair coin at the start of **each** turn to choose the game. Keep two scores, one for A and one for B, and add them up at the end. An A turn merely interrupts B. When you return, the dealer sees exactly the score you left behind. Half of each loss gives a loss of about 0.93 points per hundred turns.
+
+Keep **one** score instead. If you're on six and A comes up, either outcome gets you off six, and you have a 49.5% chance of leaving on the high side rather than just 9.5%. From seven, B's good coin is more likely to carry you onwards to eight than to put you back on six.
+
+Try changing from one score to two without moving the slider. Watch how often B gets to deal the bad coin, at remainder zero.
+
+<Scorekeeper />
+
+At the halfway setting, one score gives a **gain of 1.57 points per hundred turns**. This reversal is an example of [Parrondo's paradox](https://www.nature.com/articles/47220). The calculation here is for the stated coin game, with independent tosses given the chosen coin and no stopping rule.
+
+## The price of a visit to zero
+
+On a bad B turn the expected change is $0.095-0.905=-0.81$ points. On a good one it's $0.745-0.255=+0.49$. So each time a bad coin replaces a good one, it costs **1.30 points** in expectation.
+
+If a fraction $f$ of B turns start at a multiple of three, the mean change per B turn is
+
+$$
+0.49(1-f)-0.81f=0.49-1.30f.
+$$
+
+B breaks even at $f=49/130$, about 37.69%. Played alone, B visits zero 38.36% of the time. In the equal random mix with one score, that falls to 34.51%.
+
+That's fewer than four visits saved per hundred B turns. But each is worth 1.30 points. Over fifty B turns the saving is about 2.50 points. Subtract the 0.93 points we'd have lost with two scores and there's our gain of 1.57. A still loses exactly as much per turn as it did before.
+
+## Counting visits without tossing a coin
+
+Write the possible remainders as $0,1,2$ in that order. From zero, a win takes you to one and a loss to two: for instance, $-1$ is one short of zero and two past $-3$. From two, a win wraps you back to zero.
+
+Here are the transition probabilities in thousandths. Pick the row for the current remainder and read across for the next one.
+
+$$
+P_A=\frac{1}{1000}\begin{pmatrix}
+0&495&505\\
+505&0&495\\
+495&505&0
+\end{pmatrix}
+$$
+
+$$
+P_B=\frac{1}{1000}\begin{pmatrix}
+0&95&905\\
+255&0&745\\
+745&255&0
+\end{pmatrix}
+$$
+
+With one score and probability $r$ of choosing A independently each turn, we can average these tables **entry by entry**:
+
+$$
+P=rP_A+(1-r)P_B.
+$$
+
+If the row vector $\pi$ gives the fractions of players at each remainder, then $\pi P$ gives the expected fractions one turn later. In the long run they settle to the stationary distribution, where $\pi P=\pi$ and the three entries sum to one. Every remainder can reach every other, with returns possible in both two and three turns, so there's no persistent cycle tied to the starting point.
+
+For the equal mix the win probabilities are $p=0.295$ at zero and $q=0.620$ elsewhere. To see where the fractions come from, count the arrivals at zero and one:
+
+$$
+\begin{aligned}
+\pi_0 &=(1-q)\pi_1+q\pi_2,\\
+\pi_1 &=p\pi_0+(1-q)\pi_2.
+\end{aligned}
+$$
+
+Substitute $\pi_2=1-\pi_0-\pi_1$ and solve. The result is $(588,433,683)/1704$. The choice of game is independent of the current score, so B sees that same distribution. In particular $f=588/1704$. Using B's probabilities instead gives $(32401,13031,39031)/84463$ for B alone.
+
+Averaging the two **finished** gain calculations would keep B's old visit frequencies. That's exactly what we arranged with two scores.
+
+## What if we take turns?
+
+The most tempting shortcut is to use A, B, A, B in order. Each gets half the turns. Try it in the figure.
+
+This time we need to follow the score from just before one B turn to just before the next. That's a B move followed by an A move. With row vectors the two-turn table is $P_B P_A$. Solve $\pi=\pi P_B P_A$ and the first entry is about 37.96%. B is back on the losing side of its threshold. Together the games lose about 0.67 points per hundred turns.
+
+I came to this question through a claim about trading. Even here, where we know every transition probability, the instruction to alternate two losing games gives the wrong prediction. To make a case in another setting I'd need to know what state one action leaves for the next, how often the next action sees each state and what it earns there after costs. These coins supply no evidence of a trading advantage.

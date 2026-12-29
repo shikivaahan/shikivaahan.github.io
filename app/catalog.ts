@@ -266,6 +266,11 @@ export const notes = [
     summary: "A table gives the right slope for every plane. Put alternating signs on the four corners of the base and it misses a slope you can read off the sides.", related: "quadrature",
   },
   {
+    slug: "mixing", field: "Probability", title: "Two losing games and one scorekeeper",
+    group: "mathematics",
+    summary: "Flip a coin to choose a game each turn. Whether you gain or lose in the long run depends on which score you show the dealer.", related: "quiet",
+  },
+  {
     slug: "duct", field: "Gas dynamics", title: "Acceleration in a pipe with friction",
     group: "physics",
     summary: "The wall always pulls backwards. Work out what the air on either side of a section does and the net force changes sign at the speed of sound.", related: "gauge",
