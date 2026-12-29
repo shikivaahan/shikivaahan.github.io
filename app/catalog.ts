@@ -41,6 +41,10 @@ export const notes = [
     summary: "An error estimate that fails for a line, a sharper guarantee for one caller and a quadratic whose computed slope is off by a third.", related: "recurrence",
   },
   {
+    slug: "river", group: "field", field: "Hydrology", title: "Where does the missing stream rejoin the river?",
+    summary: "Two gauges agree perfectly. Move the outlet, replace the missing water with a spring, then find a place to sample dye that can tell the difference.", related: "shape",
+  },
+  {
     slug: "recurrence", field: "Polynomial evaluation", title: "How a roundoff bound grew to 637",
     summary: "A rounding error travels down two paths. Keeping track of its sign on both turns a useless estimate into a bound you can work out by hand.", related: "heat",
   },

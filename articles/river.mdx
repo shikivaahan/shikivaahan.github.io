@@ -1,0 +1,45 @@
+import Reach from '../app/river/Reach'
+
+Suppose a river forks at the lip of a waterfall. One branch drops into the pool below. The other pours into a hole in the rock. A stick goes in with it. Nobody sees the stick come out.
+
+I wanted to know why the stick went missing if the water came back. Then I realised I'd skipped a question. Had anyone actually seen the water come back, or had they measured how much river there was left?
+
+## Give the gauges perfect accuracy
+
+Here's an imaginary river. Ten cubic metres of water pass the upper gauge every second. Six go over the visible fall, four into the hole. At the lower gauge we get all ten again. I'll even grant that the flow has held steady for days.
+
+One explanation is that the four come out under the pool. Another is that they travel underground for most of the distance to the lower gauge. I can move the outlet between those two places without changing either reading by a drop.
+
+There's a third possibility. Send the entire hidden branch out of the valley and put a spring worth four cubic metres a second just above the lower gauge. The arithmetic still works. It would take evidence about the surrounding ground to decide how seriously to take a spring that large. I only need it to show which assumption does the work.
+
+For water of constant density, write the balance over the same stretch of river and the same time interval as
+
+$$
+Q_{\rm upper}+G=Q_{\rm lower}+L+\frac{\Delta S}{\Delta t}.
+$$
+
+The flows are averages. $G$ is other water coming in, $L$ is water escaping elsewhere and $\Delta S$ is the change in volume held in the reach, including its hidden passages. Water that leaves the surface and comes back inside the reach never crosses the boundary. It doesn't appear in $L$ or $G$.
+
+Equal readings leave $L=G-\Delta S/\Delta t$. Rule out other inputs and any change in storage and the case for a return is strong: there's nowhere else for the four to go. Allow the store to drain and even a steady reading can be deceptive. To hide a loss of four cubic metres a second for one hour without a spring would take **14,400 cubic metres** out of storage. Keep measuring and the size of the required store soon becomes a useful test in its own right.
+
+## Put the dye in after the fork
+
+Dye released above the fork could turn up downstream by going over the visible fall. I'd mark only the water entering the hole.
+
+Start with **Near outlet** and sample at the lower gauge. Switch to **Far outlet**. The dye now arrives later. Give the far route a faster current by moving its peak to **6 minutes**. See if you can still tell the two routes apart from the graph. Then move the detector to the middle and switch routes again.
+
+<Reach />
+
+At six minutes the entire lower records match, right down to the rising and falling sides of the pulse. I chose the shapes to make that possible. Distance alone doesn't set the journey time, and a travel time doesn't give me a distance unless I know something about the speed.
+
+In the middle, the near outlet has already supplied its four cubic metres a second. The far outlet hasn't. In fact, **a third flow measurement would do** for those two alternatives. The dye earns its keep when I compare the far outlet with the spring. Even the middle flow agrees then. At the lower gauge only one of those rivers carries the mark.
+
+### Accounting for the dye
+
+The graph assumes a 120 g pulse of a dissolved tracer that travels with the water and suffers no loss. I've given it a triangular arrival curve four minutes wide wherever it passes a detector, with no further spreading between detectors. These are constructed examples, not measurements or predictions of how dye spreads in rock.
+
+The area under the triangle is half its width times its height. At a peak of 100 micrograms per litre, that's $120\ \mathrm{s}\times100\ \mathrm{\mu g/L}$. Multiply by the flow of 10,000 litres a second and we get 120 million micrograms, the full 120 g. This works because the concentration represents the whole flow. A bright streak along one bank wouldn't suffice.
+
+In a field test I'd want a background reading before release, samples across the stream to check mixing, and a record long enough to catch a late, dilute tail. A blank sample could mean the pulse has yet to arrive or has fallen below the detection limit. The [US Geological Survey's account of tracer measurements](https://water.usgs.gov/osw/pubs/disp/dispersion.html#Background%20and%20Techniques) shows how mixing affects the calculation.
+
+Even a convincing recovery at the lower gauge would leave the stick unaccounted for. A gap between two rocks can pass every litre of dyed water and hold a stick across its mouth. I wouldn't need a second destination for the water to explain that observation.
