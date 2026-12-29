@@ -1,0 +1,35 @@
+.lab svg { display: block; width: 100%; }
+.options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
+  gap: .7rem;
+  margin-bottom: 1.25rem;
+}
+.options label { font-size: .875rem; }
+.options select { display: block; width: 100%; margin-top: .2rem; }
+.line, .legend, .play {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: .65rem;
+  flex-wrap: wrap;
+}
+.legend { margin-top: 1.25rem; }
+.legend span { display: flex; align-items: center; gap: .45rem; }
+.legend span::before { content: ''; width: 1.5rem; border-top: 3px solid var(--blue); }
+.legend span + span::before { border-top: 2px dashed var(--ink); }
+.blue, .dash { fill: none; stroke: var(--blue); stroke-width: 3; vector-effect: non-scaling-stroke; }
+.dash { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.play { margin-block: 1rem; flex-wrap: nowrap; }
+.play button { background: var(--blue); color: white; width: 5rem; border-radius: .25rem; }
+.play button:hover { background: var(--ink); }
+.play button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.play input { flex: 1; min-width: 2rem; }
+.play span { width: 4rem; text-align: right; }
+.scores { padding-top: .75rem; border-top: 1px solid var(--line); }
+.scores strong { margin-left: auto; }
+@media (max-width: 420px) {
+  .options { grid-template-columns: 1fr 1fr; }
+  .lab .options select { padding-inline: .2rem; font-size: .875rem; }
+  .line, .legend { font-size: .85rem; }
+}

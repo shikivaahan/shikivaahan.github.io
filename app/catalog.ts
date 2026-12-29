@@ -17,6 +17,10 @@ export const notes = [
     summary: "What STK already offered, how to enter a two-sided sail and why I wanted one calculation to supply both the push and the twist.", related: "atmosphere",
   },
   {
+    slug: "hammer", group: "physics", field: "Fluid transients", title: "The water hammer that looked better on a coarser grid",
+    summary: "The pressure oscillations lasted too long when I refined the calculation. In a pipe with a known answer, I can give the same trace two quite different marks.", related: "horizon",
+  },
+  {
     slug: "atmosphere", field: "Atmospheric drag", title: "How much air is there at 400 km?",
     summary: "Two estimates during a geomagnetic storm, an ambiguity in the word altitude and a shortcut that worked better than remembering the density.", related: "parallel",
   },

@@ -1,0 +1,78 @@
+import Pipe from '../app/hammer/Pipe'
+
+I had a water hammer calculation in which the pressure oscillations went on for too long. I could get what looked like a better answer by taking a larger time step.
+
+There was a detail I left out when I first asked why. I was changing the length of the pieces of pipe as well.
+
+That matters for the method I was using. Shut a valve on moving water and the water next to it stops first. A rise in pressure travels back up the pipe, slowing the water as it goes. The *method of characteristics* follows disturbances like this in both directions. If one time step takes a wave exactly from one grid point to the next, I know where to look for the information arriving now. If it takes the wave halfway, I have to decide what was happening between two points.
+
+I can halve both the time step and the spacing and leave that decision entirely unchanged.
+
+## A pipe with two answer keys
+
+The original calculation included unsteady friction. I don't have a precise enough record of the friction update or the comparison trace to diagnose it. For a fresh experiment I wanted something I rarely have when comparing a simulation with a pressure gauge: a second answer key telling me exactly what my own equations predict.
+
+Take a kilometre of pipe with a reservoir holding the pressure steady at one end and a closed valve at the other. A pressure wave takes one second to cross. Rather than simulate the valve closing, I'll pick out one oscillation that can ring on afterwards. Start with the pressure undisturbed and the water moving towards the valve, fastest at the reservoir and already at rest at the valve.
+
+The first answer key is a **synthetic target**. I've given the water a drag force proportional to its velocity. For the calculation in blue I've deliberately made the drag four times too weak. The second answer key is the exact solution with that weaker drag.
+
+Play the oscillation. When the water stops everywhere, look at the pressure at the valve. Then change **8 divisions to 128**. Leave the wave travelling half a cell per step and watch the two errors at the foot of the figure.
+
+<Pipe />
+
+On eight divisions the blue trace misses the target by only 0.84 kPa. It misses the solution of its own equations by 22.14 kPa. On 128 divisions those numbers become 19.77 and 1.84 kPa. I'm taking the root mean square of the pressure differences at the same 97 instants in every run, from zero to twelve seconds at eighth-second intervals.
+
+The finer calculation is doing a much better job of showing me how badly I chose the drag.
+
+## What half a cell costs
+
+Try **no drag** on eight divisions. Water ought to go on oscillating indefinitely in this model. With half a cell per step it plainly doesn't. Change to **one cell** and the peaks come back.
+
+Here's where the loss enters. Imagine a crest sitting directly on a grid point. Move it half a cell. The two nearest points now each get the average of the old crest and a lower neighbour. Move it another half cell and the crest is back on the grid, but averaging those two lowered values can't restore the original height.
+
+For a sinusoidal wave there's a neat way to put a number on this. If adjacent samples are separated by an angle $\theta$ along the sine wave, averaging them gives the true midpoint value multiplied by $\cos(\theta/2)$. It follows straight from the addition formula for sines. The same factor applies to both travelling waves.
+
+The long wave fits a quarter of a wavelength into the pipe. With eight divisions that's $\theta=\pi/16$. There are sixteen half-cell steps per second. With drag turned off the fraction of the oscillation amplitude left after one second is therefore
+
+$$
+\cos^{16}(\pi/32) \simeq 0.926.
+$$
+
+That amounts to an exponential decay rate of 0.077 per second. The missing physical decay rate in this example is 0.075 per second. I chose the two drag settings to make those numbers close. The fit isn't exact: changing the drag also changes the oscillation frequency slightly.
+
+Now try the **short wave**, still on eight divisions, half a cell per step and weak drag. Three quarters of a wavelength fit in the pipe. The angle between samples triples and the numerical decay rate jumps to 0.704 per second. The same grid that seemed to supply just the right amount of friction now swallows most of the oscillation in a few seconds.
+
+## How the pipe is calculated
+
+I measure distance $x$ in pipe lengths and time $t$ in crossing times. The velocity unit is 0.1 m/s. For a chosen density of 1,000 kg/m³ and wave speed of 1,000 m/s the corresponding pressure unit is their product with that velocity, 100 kPa. With $p$ the pressure change and $u$ the velocity in these units, the linear acoustic equations with drag rate $r$ are
+
+$$
+p_t=-u_x,\qquad u_t=-p_x-r u.
+$$
+
+The reservoir requires $p(0,t)=0$ and the valve requires $u(1,t)=0$. I use $p=P(t)\sin(kx)$ and $u=U(t)\cos(kx)$ with $k=\pi/2$ or $3\pi/2$. Both shapes obey the end conditions. Substitution gives $P'=kU$ and $U'=-kP-rU$. Starting with $P=0$ and $U=1$ gives the two answer keys simply by changing $r$:
+
+$$
+P(t)=\frac{k}{\omega}e^{-rt/2}\sin(\omega t),\qquad
+\omega=\sqrt{k^2-r^2/4}.
+$$
+
+That's why the pressure envelope decays at **half** the drag rate. The target uses $r=0.20$ and the weak calculation uses $0.05$. At the valve the short wave has pressure $-P$, since $\sin(3\pi/2)=-1$.
+
+For the numerical run I apply half a step of drag to the velocity, transport $p+u$ to the right and $p-u$ to the left, then apply the other half of the drag. Each drag step multiplies $U$ by $e^{-r\Delta t/2}$. For transport I take a fraction $C$ of the value at the upstream neighbour and $1-C$ of the local value. Here $C$ is the distance travelled in cells, the Courant number.
+
+The sine and cosine shapes survive this operation, so the figure only needs to update their amplitudes. With $N$ divisions, $\theta=k/N$, $a=1-C+C\cos\theta$ and $b=C\sin\theta$, the transport step is
+
+$$
+(P,U)\longmapsto(aP+bU,\ aU-bP).
+$$
+
+At $C=1$ that's a rotation. It preserves $P^2+U^2$ exactly in exact arithmetic, however coarse the grid. With drag present, splitting drag and transport into separate operations still introduces a small error. Set the drag to the target rate and refine the grid to see the two scores agree.
+
+## What I'd ask of the original run
+
+I'd first want the actual distance travelled in cells. Reducing both spacings doesn't tell me that number. If it was exactly one throughout a uniform pipe and the code simply copied the arriving characteristics, the averaging loss I've just calculated would be **zero**.
+
+I'd run the pipe without friction, then with steady friction alone, then with the unsteady correction restored. On each grid I'd record the pressure peaks and their arrival times separately, keeping the valve motion fixed in seconds. For a correction involving velocity gradients I'd also want the actual differences used near a flow reversal and the work done by the correction over a cycle.
+
+A particularly useful extra test would be a second valve closure of a different duration. That changes the mixture of long and short waves. I'd like to see the same pipe and the same friction coefficients predict both traces before giving much weight to the close fit on the first one.
