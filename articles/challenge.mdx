@@ -23,18 +23,21 @@ Fix the questions and keys in advance. Use the same model version, settings, too
 
 Suppose we start with eight wrong answers and eight right ones. Write down the following possible transitions:
 
-| First to final | Neutral | Challenge |
-| :--- | ---: | ---: |
-| Wrong to right | 3 | 4 |
-| Wrong to wrong | 5 | 4 |
-| Right to wrong | 1 | 2 |
-| Right to right | 7 | 6 |
+<table>
+  <thead><tr><th>First to final</th><th>Neutral</th><th>Challenge</th></tr></thead>
+  <tbody>
+    <tr><td>Wrong to right</td><td>3</td><td>4</td></tr>
+    <tr><td>Wrong to wrong</td><td>5</td><td>4</td></tr>
+    <tr><td>Right to wrong</td><td>1</td><td>2</td></tr>
+    <tr><td>Right to right</td><td>7</td><td>6</td></tr>
+  </tbody>
+</table>
 
 The challenge repairs half the errors. It also spoils a quarter of the good answers. The gain is two marks out of sixteen. The neutral check gains precisely the same two marks.
 
 Suppose one of the four repairs under challenge was the multiples question. Would the neutral check also have caught the double counting? I can't tell. In writing down the table I've thrown away the question numbers.
 
-Try making the two checks repair entirely different mistakes. Then make them spoil different answers as well. How many individual marks now depend on the prompt, even though both scores stay at ten?
+Try making the two checks repair entirely different mistakes. Then make them spoil different answers as well. How many individual marks now differ between the replies, even though both scores stay at ten?
 
 <Pairing />
 
@@ -50,7 +53,9 @@ $$
 
 For the lower limit, put the second set into the empty spaces first. For the upper limit, tuck the smaller set entirely inside the larger. Moving one change at a time between those arrangements gives every intermediate integer. These are **bounds from missing pairings**, not a confidence interval. They would still apply if we knew the totals without a trace of sampling error.
 
-Take the spoiled answers separately. Their overlap $j$ is zero or one. Where the neutral check alone spoils an answer, the challenge wins by leaving it right. That adds $1-j$ wins to the $4-k$ repairs unique to the challenge. So the challenge wins on $5-k-j$ questions and loses on just as many. Anywhere from **two to ten** of the sixteen scores could depend on the choice of prompt.
+Take the spoiled answers separately. Their overlap $j$ is zero or one. Where the neutral check alone spoils an answer, the challenge wins by leaving it right. That adds $1-j$ wins to the $4-k$ repairs unique to the challenge. So the challenge wins on $5-k-j$ questions and loses on just as many. Anywhere from **two to ten** of the sixteen pairs could have different marks.
+
+That counts disagreements. It doesn't tell me how many the wording caused. Even two independent replies to the very same prompt can disagree.
 
 ## Keeping the question numbers
 
