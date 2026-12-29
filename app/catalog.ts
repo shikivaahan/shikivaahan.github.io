@@ -37,6 +37,10 @@ export const notes = [
     summary: "What needs to cross a function boundary, from a loop that runs once to a compiled root finder that borrows its caller’s memory.", related: "certificates",
   },
   {
+    slug: "optics", group: "physics", field: "Optics", title: "The gradient a shadowgraph cannot see",
+    summary: "A bundle of light moves sideways by four tenths of a millimetre. Follow the rays to see why only the edges give it away, then turn a schlieren knife through a right angle.", related: "shape",
+  },
+  {
     slug: "certificates", field: "Error analysis", title: "Seven times tighter, same arithmetic",
     summary: "An error estimate that fails for a line, a sharper guarantee for one caller and a quadratic whose computed slope is off by a third.", related: "recurrence",
   },

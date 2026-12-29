@@ -1,0 +1,60 @@
+import Bench from '../app/optics/Bench'
+
+Take two parallel rays of light a millimetre apart. Send them through a transparent layer that bends both to the right. A metre further on, each lands 0.4 mm to the right of its old mark. How far apart are they now?
+
+Still a millimetre. That small piece of arithmetic explains why a shadowgraph can miss quite a lot of bending.
+
+My original question was simply how shadowgraph and schlieren imaging worked. The following is a new calculation to put the two methods side by side. It uses a made-up layer with a particularly convenient property: across most of it, **every ray turns through the same angle**.
+
+## Where the extra light comes from
+
+Light takes longer to cross some parts of the layer than others. Plot that delay, in the equivalent distance light would travel in vacuum, and you have an optical path profile. Give it a steady uphill slope to the right. That side of an incoming wavefront falls behind, so its direction of travel tips to the right.
+
+A shadowgraph lets the light fall on a screen. Imagine a uniformly lit beam much wider than the ramp. In the middle, each strip of screen loses some rays to its right-hand neighbour and gains just as many from the left. The interesting places are where the slope begins and ends.
+
+In the first grey column below the rays start peeling away to the right. In the second they run into light that was going straight ahead. Predict which column gives the bright stripe, then slide the strength through zero. Watch the gaps between the rays as the stripes trade places.
+
+<Bench />
+
+At the initial setting, the left shoulder spreads one millimetre’s worth of light over 1.4 mm. The right shoulder squeezes the same amount into 0.6 mm. That gives about 71% and 167% of the original brightness. The bright stripe gains more in percentage points than the dark one loses. It’s narrower, too. Count the light over the whole screen and the books balance.
+
+## Put a blade in the way
+
+The second strip comes from a different arrangement. A lens brings parallel rays to a common point in its focal plane. Change their direction and the point moves. With a small square light source you get a little square image there. Slide a straight blade in from the left until it covers half the square. Further optics form an image of the test layer using whatever light gets past the blade.
+
+For light from one patch of the layer, a turn to the right now uncovers more of the square. The inset shows this for the heavy ray. The source spans one milliradian as seen through the collimator, so a turn of 0.4 milliradians shifts its image by four tenths of its width. The exposed fraction rises from 50% to 90%. That makes the ramp interior 1.8 times as bright as its surroundings in the schlieren image. Crop out those surroundings and you’d need a reference exposure to tell that anything had happened.
+
+Turn the edge horizontal. The square still slides sideways. Exactly half remains above the blade. Even the shoulders disappear.
+
+Now try **Bump** with positive strength and the vertical edge. At the very top of the bump the ray goes straight on. The schlieren image passes through ordinary grey there. On either side the rays lean inwards, so the shadowgraph is bright right across the top. Here the instrument that misses the uniform tilt can see something at a point where there’s no tilt at all.
+
+## What the derivatives refer to
+
+Write $z$ along the beam and $x,y$ across it. For an ambient refractive index $n_0$, define the excess optical path, divided by $n_0$, as
+
+$$
+P(x,y)=\frac{1}{n_0}\int (n(x,y,z)-n_0)\,dz.
+$$
+
+For small angles, the extra distance by which one side of a wavefront lags the other, divided by their separation, gives the tilt. In a thin layer we can evaluate the integral along the original straight rays. The resulting angle vector is $\boldsymbol\alpha\simeq\nabla_{\perp}P$, where the derivatives are **across** the beam. A knife edge selects the component perpendicular to the blade. Its brightness response is linear here because the square is uniformly lit, aligned with the edge and never fully covered or uncovered.
+
+For the shadowgraph in the drawing only $x$ varies. Put the screen a distance $L$ away. A ray entering at $x$ arrives at $X=x+L\alpha_x(x)$. Before any rays cross, conservation of light gives
+
+$$
+\frac{I(X)}{I_0}=\frac{dx}{dX}=\frac{1}{1+L\,d\alpha_x/dx}.
+$$
+
+That’s the calculation behind the stripes. The model joins the angles with straight lines: for the ramp they rise from zero to the chosen strength between $-4$ and $-3$ mm, stay there to $3$ mm and return to zero at $4$ mm. For the bump they go from zero at $-4$ mm to the chosen strength at $-2$ mm, its negative at $2$ mm and zero at $4$ mm. Integrating those lines gives the profiles above the rays.
+
+In two transverse dimensions it’s the **area** of a little patch of rays that matters. To first order its fractional expansion is the sum of its fractional stretches along the two axes. For weak distortion this gives the familiar shadowgraph rule
+
+$$
+\frac{I-I_0}{I_0}\simeq -L\,\nabla_{\perp}\!\cdot\boldsymbol\alpha
+\simeq -L\left(P_{xx}+P_{yy}\right).
+$$
+
+Small angles alone don’t guarantee that last brightness approximation. On the compressed shoulder it predicts 140% instead of 167%. A long enough flight can make a small difference of angles matter a great deal.
+
+These are geometrical images, with parallel illumination for the shadowgraph and ideal imaging for schlieren. Diffraction, source blur and imperfect focus can soften real bands. For photographs from both arrangements, see figure 2 of Desse and Deron’s [Shadow, Schlieren and Color Interferometry](https://aerospacelab.onera.fr/sites/default/files/2024-01/Al1-09_0.pdf).
+
+There’s one ambiguity that survives even a perfectly aligned pair of instruments. In the thin-layer approximation, put a second, opposite ramp immediately behind the first. The two contributions to $P$ cancel. No rotation of the knife can tell those layers apart from an empty beam path. To separate them you’d need information from somewhere else, such as a view from the side.
