@@ -1,0 +1,43 @@
+import Replay from '../app/retry/Replay'
+
+Checkout sends an instruction to move £40 from a customer to a shop. It waits five seconds for a receipt. Nothing comes back.
+
+I want the shop to get its £40, and I want the customer to pay it only once. Which button should checkout press?
+
+<Replay />
+
+## Two correct services
+
+Start with the lost reply. Suppose checkout promises to send the right amount, try once more on timeout and report success only on receipt. It gives each attempt a fresh reference. The payment service promises to move the requested amount once per distinct reference, debiting one account and crediting the other in a single transaction. It issues a receipt only after that transaction commits, meaning the change will survive a restart.
+
+Checkout sends A. The payment service moves £40. Receipt 1 goes missing. Checkout sends B. The payment service moves £40 and returns receipt 2. Both services kept their promises. Even the books balance: the customer is down £80 and the shop is up £80.
+
+The gap in the argument is a change of unit. The customer counts **orders**. The payment service counts **references**. Where did we establish that one order generates at most one reference?
+
+Stopping on timeout looks prudent until we run the other history. This time the instruction itself went missing. Checkout saw precisely the same five seconds of silence and the shop got nothing. Waiting longer doesn't distinguish these two histories if the missing message never arrives.
+
+## What has to survive a crash?
+
+Give the order a reference A before the first send, save it at checkout and reuse it even after a restart. The payment service keeps a record under A. On a repeat it looks up the record instead of moving the money again.
+
+Now try **Retry as A** and change the second history to a crash. There are two tempting orders for the writes.
+
+**Money first.** The transfer commits. The service crashes before it saves the receipt under A. After recovery the lookup misses, just as it would if the first request had never arrived. The second transfer is perfectly atomic too.
+
+**Marker first.** Reserve A before moving any money. A crash in the gap leaves the shop unpaid. Refusing every repeat protects the customer against a second debit, but the order can stay stuck indefinitely. Treating the marker as a receipt would be worse: checkout could announce a payment that never happened.
+
+Why not finish the transfer whenever we find a marker? Consider a crash *just after* moving the money but before replacing the marker with a receipt. The lookup still says “reserved”. If that's all recovery can see, finishing the transfer is right in one case and wrong in the other. The two crashes need different remedies, yet the proposed record throws away the very distinction recovery needs.
+
+## A stronger promise, with an expiry date
+
+In this example the payment service owns both accounts. It can make the transfer **and** the completed record for A one durable transaction. A unique claim on A must also settle races: if two attempts arrive together, only one can commit as the first, and the other must consult the committed result. Bind A to the payer, payee, currency and amount; reject a different instruction using the same identity. Two genuine orders for the same £40 still need distinct identities.
+
+The argument is short. Initially there is neither a transfer nor a record for A. A first commit creates both. A rollback creates neither. Subsequent matching attempts leave both alone. While the record survives, the number of committed transfers for A is exactly the number of completed records for A, either zero or one. With checkout's promise about references, that upper bound now applies to the order. Getting to *one* still requires an attempt to reach the service and commit. Learning that it did so requires a reply or a later enquiry.
+
+This is **idempotence** with respect to money moved. The two replies could say “paid” and “already paid” and the property would hold. Conversely, returning “paid” twice says nothing about how many times the accounts changed. Returning the original receipt is an extra convenience for checkout. Looking for duplicates is one way to obtain idempotence; setting a flag to true twice needs no duplicate detector at all.
+
+Try expiring the receipt. Here the payment service forgets the entire link from A to the transfer. The money stays put. The next lookup gives exactly the result of the money-first crash. A clean-up job has recreated the failure without a crash.
+
+There is a useful middle ground. Discard the bulky reply but keep a permanent unique order reference on the transfer itself. That can still prevent another debit even if the service can no longer reproduce the original reply. If even that evidence must go, one alternative is to give instructions an enforceable deadline and refuse stale ones, including delayed first deliveries. The price of bounding storage is now visible to the shop: a perfectly good order may need reconciliation rather than another automatic attempt.
+
+The [idea of composing contracts](/contracts/) survives the trip across a network. What changes is the evidence the caller needs. If another service actually moves the money, a local transaction around a receipt cannot establish the argument above. The service that can debit the account must participate in the guarantee.

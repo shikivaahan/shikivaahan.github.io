@@ -165,6 +165,10 @@ export const notes = [
     summary: "A parabola satisfies the equation at just one point. Balance the areas on either side, then give the right end more say.", related: "quadrature",
   },
   {
+    slug: "retry", group: "records", field: "Distributed systems", title: "Did the payment go through?",
+    summary: "One timeout hides two different ledgers. Retry the payment, then crash the service between moving the money and recording the receipt.", related: "contracts",
+  },
+  {
     slug: "gauge", field: "Wind tunnel", title: "A second reduction of the wind tunnel readings",
     summary: "My report put 85% of the drag down to friction. Reworking the pressure readings gives a negative number. A plan for a repeat test, starting with an empty tunnel.", related: "thermometer",
   },

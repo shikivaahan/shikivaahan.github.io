@@ -1,0 +1,20 @@
+.timeout { font: 520 clamp(1.2rem, 3vw, 1.55rem)/1.25 var(--serif); }
+.buttons { display: flex; gap: .4rem; flex-wrap: wrap; margin: 1rem 0; }
+.buttons button, .cut select {
+  background: white;
+  padding: .45rem .75rem;
+  border: 1px solid var(--blue);
+  color: var(--blue);
+}
+.buttons button:hover { text-decoration: underline; }
+.buttons button[aria-pressed=true] { color: white; background: var(--blue); }
+.cut { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.cut select { color: var(--ink); min-height: 2.75rem; padding-inline: .4rem; font-size: .875rem; }
+.pair { display: grid; gap: 1rem 2rem; margin-top: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+.trace { display: grid; grid-template-rows: 1fr auto auto auto; gap: .25rem; }
+.action { border-top: 1px dashed var(--muted); padding-top: .55rem; margin-top: .3rem; }
+.total { font-weight: 640; color: #943d1a; }
+.total[data-match=true] { color: var(--blue); }
+.total span { display: block; position: relative; margin: .5rem 0 .2rem; background: var(--line); }
+.total span::after { content: ''; position: absolute; inset: -4px auto -4px 50%; width: 2px; background: var(--ink); }
+.total i { display: block; height: .7rem; background: currentColor; }
