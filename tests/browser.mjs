@@ -216,6 +216,8 @@ try {
         assert.match(await p.locator("figure").last().innerText(), /58\.1%/);
       }
       if (slug === "signal") {
+        const figure = p.locator('[data-animation="signal-front"]');
+        const select = figure.locator("select");
         for (const [i, count] of ["0.00", "15.26", "38.67", "38.03"].entries()) {
           await select.first().selectOption({ value: String(2 ** -i) });
           assert((await figure.innerText()).includes(`Walk: ${count}`));
