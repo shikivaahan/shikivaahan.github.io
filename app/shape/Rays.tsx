@@ -45,7 +45,7 @@ export default function Rays() {
       <div className={css.pair}>
         <div>
           <svg viewBox="-260 -154 418 308" role="img" className={css.orbit}
-            aria-label={`${phase}. Earth at the cross. Trial radius ${dot.radius.toFixed(3)}, observed radius ${ring.radius.toFixed(3)}.`}>
+            aria-label={`${phase}. Earth at the cross. Trial radius ${dot.radius.toFixed(3)}, reference radius ${ring.radius.toFixed(3)}.`}>
             <g transform="scale(100 -100)" fill="none">
               <circle r="1" stroke="var(--muted)" strokeDasharray=".042 .04" strokeWidth=".014"/>
               <ellipse cx={-a*e} rx={a} ry={a*Math.sqrt(1-e*e)} stroke={blue} fill={blue}
@@ -71,7 +71,7 @@ export default function Rays() {
           </svg>
           <div className={css.key}>
             <span className={css.dot}>Trial {angle(trial)}°</span>
-            <span className={css.ring}>Observed {angle(actual)}°</span>
+            <span className={css.ring}>{tracing ? "Reference path" : "Observed"} {angle(actual)}°</span>
           </div>
         </div>
         <div className={css.inspector}>
