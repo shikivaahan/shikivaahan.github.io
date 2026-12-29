@@ -163,6 +163,11 @@ export const notes = [
     summary: "A change to one field in a data feed turns a passing unit test into a recipe for discarding every later snapshot.", related: "joins",
   },
   {
+    slug: "fog", field: "Microclimate", title: "The fog was in the middle",
+    group: "field",
+    summary: "A fog alert got the night right. The low edge of the field looked clear. How much of the difference could come from looking down instead of across?", related: "thermometer",
+  },
+  {
     slug: "seasons", field: "Solar geometry", title: "Where two summers become one",
     group: "physics",
     summary: "At 20° north the Sun passes overhead twice a year. Neither day gets the most sunlight. Noon, daily energy and temperature give three different boundaries.", related: "signal",

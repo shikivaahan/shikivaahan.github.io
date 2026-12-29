@@ -1,0 +1,50 @@
+import Beams from '../app/fog/Beams'
+
+I counted the alert as a success. There was fog. Then I reported that the very part of the field I'd been told to watch looked clear.
+
+I'd asked for a warning because I wanted to see fog *forming*. On an earlier night a shallow layer had covered the grass at the low edge of the field. It seemed to stop almost exactly at a path. A gentle climb took you to the centre, which was clear. The low patch often felt cooler, even on nights without fog.
+
+So the advice, when another opportunity came along, was quite specific. Look across the low grass. The centre might stay clear. This time it was the centre where I could see the fog.
+
+I had two snapshots in time. For all I knew the edge had fogged over first on both nights.
+
+## Give the low ground a head start
+
+There was a good reason to look there. On a clear night the ground can lose heat by radiation, cooling the air just above it. Cold, dense air can collect in a sheltered hollow. That's one way to get [patches of radiation fog](https://www.weather.gov/safety/fog-radiation).
+
+Suppose the edge really is a degree colder, even on the second night. How much drier would it have to be to lose that advantage?
+
+The dew point is the temperature at which the air would reach saturation if cooled at constant pressure without changing its water vapour content. Subtract it from the air temperature. The gap tells us how much cooling is still needed. Try these invented pairs:
+
+- **Edge:** air at 8°C, dew point 6°C. Two degrees to go.
+- **Centre:** air at 9°C, dew point 8°C. One degree to go.
+
+Cool both by one degree and the warmer patch reaches saturation while the colder one still has a degree to spare. The crossover is exact: for equal subsequent cooling and fixed dew points, the centre has the smaller gap whenever its dew point advantage exceeds its temperature disadvantage.
+
+I had no paired readings of temperature and humidity to try this with. And even if I'd had them, I was judging the field by eye. A reading of saturation tells me neither how much liquid water is suspended in the air nor how far I'm looking through it.
+
+## Lower the receiver
+
+Imagine laying out the same shallow blanket of mist on both patches. Put a small lamp 20 cm above the grass on each. Look down at one from standing height and straight across at the other from lamp height.
+
+The light coming up to you spends most of its journey above the mist. How much denser could the mist at the edge be and still let more light through? **Double the extinction** there, then lower its receiver until the two sight lines match.
+
+<Beams />
+
+Here extinction means the fractional rate at which scattering and absorption remove light from the direct beam per metre. If a thin slice takes a fixed fraction of whatever reaches it, successive slices multiply their effects. Over a length $L$ in uniform mist the fraction left is $e^{-\beta L}$, where I've chosen $\beta=0.05$ per metre for the centre. Air above the layer contributes no further loss in this example.
+
+At full height the ray rises 1.6 m. It only needs to rise 0.4 m to get out, so just the first quarter of the sloping ray is in mist. Even at twice the extinction, about 37% gets through, against 14% in the centre. Lower the receiver to 20 cm and the edge transmits barely 2%.
+
+That's a reversal with nothing happening to the weather. It's also a deliberately narrow experiment. An eye sees light scattered *into* the view too, against a background that may itself be lit. The percentages describe a direct beam, not the chance of noticing fog. I don't know the sight lines on either night.
+
+## What to put beside the path
+
+I'd start by trying to make the apparent boundary disappear. Set up identical short, horizontal light paths on either side of it and another in the centre. Keep the beams the same height above local ground, checking the ground profile between the ends. Repeat at a second height above the suspected layer. Give each receiver a clear-air reference, shield it from stray light and check the windows for dew. A wet window would make an excellent imitation of a fog bank.
+
+Record all the beams together, starting before the cooling begins. Photograph matching targets at equal distances with fixed exposure and lighting. Then change just one camera height while the beams keep recording. If the contrast difference follows the camera and the low beams agree, there's little reason to invoke a moisture difference to explain the photographs. If the matched low beams disagree persistently, viewing angle alone won't do.
+
+Alongside each beam I'd log shielded air temperature and humidity at the same height, comparing the sensors side by side beforehand. Watch the hours *before* the light starts to fall. Did the edge actually cool faster? Did a higher dew point in the centre already outweigh that lead? If the gaps differ by less than the sensor uncertainty, leave the order undecided. Wind and a sequence of images could also reveal a patch drifting in from elsewhere.
+
+For the original question I'd write down a rule before going out: record the first sustained drop below half the clear-air signal on each low beam, say for three consecutive one-minute samples. That's a chosen optical threshold, not a definition of fog. Keep nights when neither beam crosses it, and ties. A forecast can help choose when to look. It can't supply a missing sample.
+
+The pair of times I'd particularly like to catch is an early drop at the edge followed by a recovery there while the centre is still dim. Arrive then and I'd give exactly my second report, even though the advice about where to watch fog form had been right.
