@@ -1,5 +1,7 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { collections, notes, note } from "../catalog";
+import ReadingCopy from "./ReadingCopy";
 import stability from "../../articles/stability.mdx";
 import eclipse from "../../articles/eclipse.mdx";
 import heat from "../../articles/heat.mdx";
@@ -73,27 +75,66 @@ export async function generateMetadata(props: Props) {
     alternates: { canonical: `/${n.slug}/` },
   };
 }
+function SectionTitle({ children, ...props }: React.ComponentProps<"h2">) {
+  return (
+    <div className="section-title">
+      <h2 {...props}>{children}</h2>
+      <a href="#outline" aria-label="Back to outline" title="Back to outline">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <path d="M3 3h14M10 17V7m-5 5 5-5 5 5" stroke="currentColor" strokeWidth="1.6" />
+        </svg>
+      </a>
+    </div>
+  );
+}
+
 export default async function Article(props: Props) {
   const n = await lookup(props),
     Body = articles[n.slug],
-    related = note(n.related),
     collection = collections.find(c => c.entries.some(slug => slug === n.slug));
+  const entries: readonly (typeof n.slug)[] = collection?.entries ?? [];
+  const index = entries.indexOf(n.slug);
+  const previous = entries[index - 1];
+  const next = entries[index + 1];
+  const destinations = [
+    { slug: next, label: "Next in this collection" },
+    { slug: previous, label: "Previous in this collection" },
+  ];
+  if (n.related !== previous && n.related !== next) {
+    destinations.push({ slug: n.related, label: "Related investigation" });
+  }
   return (
-    <article>
-      <small>
-        {collection && <><a href={`/collections/${collection.slug}/`}>{collection.title}</a> / </>}
-        {n.field}
-      </small>
+    <article className="investigation">
       <h1>{n.title}</h1>
-      <Body />
-      <aside>
-        <small>Related investigation</small>
-        <a href={`/${related.slug}/`}>{related.title} →</a>
-        {collection && (
-          <a href={`/collections/${collection.slug}/`} className="text-lg">
-            All {collection.entries.length} articles in {collection.title}
+      <small className="reading-context">
+        <span>{n.field}</span>
+        {collection ? (
+          <a href={`/collections/${collection.slug}/`}>
+            {collection.title} ({index + 1} of {entries.length})
           </a>
+        ) : (
+          <Link href="/#notes">All notes</Link>
         )}
+      </small>
+      <ReadingCopy>
+        <Body components={{ h2: SectionTitle }} />
+      </ReadingCopy>
+      <aside className="reading-next" aria-label="Continue reading">
+        {destinations.map(({ slug, label }) => slug && (
+          <a key={slug} href={`/${slug}/`}>
+            <span>{label}</span>
+            {note(slug).title}
+          </a>
+        ))}
+        <div>
+          {collection ? (
+            <a href={`/collections/${collection.slug}/`}>
+              All {entries.length} articles in {collection.title}
+            </a>
+          ) : (
+            <Link href="/#notes">All notes</Link>
+          )}
+        </div>
       </aside>
     </article>
   );

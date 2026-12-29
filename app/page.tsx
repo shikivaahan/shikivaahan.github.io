@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { collections, essays, note, type Slug } from "./catalog";
-import ReadingList from "./ReadingList";
+import { note, type Slug } from "./catalog";
+import Archive from "./Archive";
 
 function articlePath(slug: Slug) {
   return `/${slug}/`;
@@ -9,52 +9,31 @@ function articlePath(slug: Slug) {
 export default function Home() {
   return (
     <>
-      <section className="intro">
-        <h1>Engineering investigations</h1>
-        <p>
-          I’m Shiki Vaahan, an Aeronautical Engineering MEng student at Imperial
-          College London. I build spacecraft simulations and study how to check
-          the mathematics inside scientific software.
-        </p>
+      <section className="opening">
+        <h1>I build spacecraft simulations and study how to check the maths inside scientific software.</h1>
+        <p>I’m Shiki Vaahan, an Aeronautical Engineering MEng student at Imperial College London.</p>
       </section>
-      <section className="feature grid gap-10 md:grid-cols-2" aria-label="Featured investigations">
-        {[note("eclipse"), note("trust")].map(note => (
-          <div key={note.slug}>
-            <small>{note.field}</small>
-            <h2><a href={articlePath(note.slug)}>{note.title}</a></h2>
-            <p>{note.summary}</p>
-          </div>
-        ))}
+      <section className="feature" aria-label="Featured investigations">
+        <Link className="cover" href="/eclipse/" prefetch={false}>
+          <h2>{note("eclipse").title}</h2>
+          <p>{note("eclipse").summary}</p>
+          <span>Read the investigation</span>
+        </Link>
+        <div className="selections">
+          {[note("trust"), note("heat")].map(({ slug, title, summary }) => (
+            <a key={slug} href={articlePath(slug)}>
+              <h2>{title}</h2>
+              <p>{summary}</p>
+            </a>
+          ))}
+        </div>
       </section>
-      <section id="notes">
-        <h2>Collections</h2>
-        {collections.map(collection => (
-          <div className="row" key={collection.slug}>
-            <small>{collection.entries.length} articles</small>
-            <div>
-              <h3><a href={`/collections/${collection.slug}/`}>{collection.title} →</a></h3>
-              <p>{collection.summary}</p>
-              <ul className="mt-3">
-                {collection.entries.map(slug => (
-                  <li key={slug}>
-                    <a className="inline-block py-1 text-(--blue)" href={articlePath(slug)}>
-                      {note(slug).title}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        ))}
-      </section>
-      {essays.map(({ id, heading, entries }) => (
-        <section key={id} id={id}>
-          <h2>{heading}</h2>
-          <ReadingList entries={entries} />
-        </section>
-      ))}
+      <Archive />
       <section id="projects">
-        <h2>Engineering &amp; research</h2>
+        <div className="work-heading">
+          <h2>Engineering &amp; research</h2>
+          <a href="#software">Software projects</a>
+        </div>
         <div className="row">
           <small>Industry</small>
           <div>
@@ -115,6 +94,7 @@ export default function Home() {
           </div>
           <span aria-hidden>→</span>
         </Link>
+        <h2 id="software">Software projects</h2>
         {[
           [
             "leo-dynamics",

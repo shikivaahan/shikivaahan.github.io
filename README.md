@@ -6,4 +6,4 @@ Add an MDX body under `articles/`, a stable slug, summary and related slug in `a
 
 Keep recorded measurements separate from simulations. Include a script, input conditions and independent checks for each new study. Checked-in data makes the web build independent of Python. Run the scripts from the project root; the article footnotes describe study-specific dependencies. The quadrature study uses NumPy/SciPy, the SparseIR recount uses Python 3.10+ with network access to pinned public records. `tests/models.mjs` compares the interactive spectrum with the assembled CSV and checks the control and floating-point calculations.
 
-Push to main to publish the exported site via GitHub Actions. Pages source must remain GitHub Actions. No environment secrets or external data are required. The project design skill lives in `.agents/skills/emil-design-eng/`; verify detection with `omp render-system`.
+Push to main to publish the exported site via GitHub Actions. Pages source must remain GitHub Actions. No environment secrets or external data are required. Verify the project-local Impeccable skill with `omp render-system`.

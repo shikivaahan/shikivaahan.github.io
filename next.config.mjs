@@ -29,7 +29,7 @@ function outline() {
             { type: "text", value: "In this investigation" },
           ]),
           element("ol", links),
-        ]),
+        ], { id: "outline" }),
       );
   };
 }

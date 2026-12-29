@@ -9,7 +9,7 @@
     "test": "node --experimental-strip-types --test tests/models.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource-variable/public-sans": "^6.0.1",
     "@fontsource-variable/source-serif-4": "^6.0.2",
     "@mdx-js/loader": "^3.1.1",
     "@mdx-js/react": "^3.1.1",

@@ -121,31 +121,31 @@ export const collections = [
     slug: "space", title: "A sail in low Earth orbit",
     summary: "Project Svarog and the simulator I built to study it. Start with the work sunlight can do in one lap, or with the engineering of a thousand flights.",
     introduction: "Our team could test whether a folded sail would open in the stratosphere. That flight couldn't tell us whether a deployed sail would gain orbital energy. In low Earth orbit the same sheet that reflects sunlight catches the air. The answer depends on how the sheet turns and where the spacecraft spends the next few weeks.",
-    route: "The first two pieces set out the mission and the model. For a software route, start with the eight-worker timing study. The final piece explains why I couldn't use one expensive simulation as the answer key for the cheap ones.",
+    route: ["The first two pieces set out ", ["eclipse", "the mission"], " and ", ["propagator", "the model"], ". For a software route, start with the ", ["parallel", "eight-worker timing study"], ". The ", ["horizon", "final piece"], " explains why I couldn't use one expensive simulation as the answer key for the cheap ones."],
     entries: ["eclipse", "propagator", "atmosphere", "parallel", "horizon"],
   },
   {
     slug: "verification", title: "Proving a numerical calculation",
     summary: "My MEng research on Nektar++. Follow a number from a mathematical definition, through compiled instructions, into the next calculation.",
     introduction: "When a flow simulation needs the slope of a curve, another routine may have to supply the curve's value first. A proof about the slope is of little use if the first routine wrote its answer over an input the second still needs. Even with the right numbers in memory, the calculated slope can be too large by a third.",
-    route: "Start with the straight line. The contracts essay follows the memory and control flow; the next two follow errors. The final heat experiment stands on its own as an example of a test that cannot distinguish two different algorithms. The research is ongoing, and the articles distinguish checked proofs from calculations on paper.",
+    route: ["Start with ", ["trust", "the straight line"], ". The ", ["contracts", "contracts essay"], " follows the memory and control flow; the next two follow errors. The final ", ["quadrature", "heat experiment"], " stands on its own as an example of a test that cannot distinguish two different algorithms. The research is ongoing, and the articles distinguish checked proofs from calculations on paper."],
     entries: ["trust", "contracts", "certificates", "recurrence", "quadrature"],
   },
   {
     slug: "measurements", title: "What the measurements leave out",
     summary: "An aircraft performance map, a wind tunnel, ten satellite positions and a network of replies. Which conclusions survive a second look at the observations?",
     introduction: "The flight map and the wind tunnel report both gave me numbers I could plot to far more precision than I could defend. In one I had mixed up operating conditions. In the other I had subtracted two estimates without establishing that they shared a reference.",
-    route: "The orbit and network studies both reduce a complicated observation to a simpler one. Keeping only directions cost my orbit fit the information I wanted. On the network, one count preserves all the information about temperature at equilibrium, yet loses a useful way to check the model itself.",
+    route: ["The ", ["shape", "orbit"], " and ", ["thermometer", "network"], " studies both reduce a complicated observation to a simpler one. Keeping only directions cost my orbit fit the information I wanted. On the network, one count preserves all the information about temperature at equilibrium, yet loses a useful way to check the model itself."],
     entries: ["flight", "gauge", "shape", "thermometer"],
   },
   {
     slug: "numerics", title: "Tests for a simulation",
     summary: "A motion forbidden by symmetry, a sum read backwards, a pattern in rounding errors. Small experiments for finding out what a program actually computes.",
     introduction: "Before refining the grid or buying more computing time, it helps to have a prediction the code can't talk us out of. Two equally kicked masses should move together. Shuffling a list of weighted samples should leave the integral alone. A temperature made from two sine waves should excite just those two waves in a particular heat solver.",
-    route: "The first three studies reconstruct old calculations. The last two are supporting notes on the precision needed to store a change in velocity and the difference between eventual stability and a practical clearance limit.",
+    route: ["The first three studies reconstruct old calculations. The last two are supporting notes on the ", ["precision", "precision needed to store a change in velocity"], " and the difference between ", ["stability", "eventual stability and a practical clearance limit"], "."],
     entries: ["springs", "bessel", "heat", "precision", "stability"],
   },
-] satisfies Array<{ slug: string; title: string; summary: string; introduction: string; route: string; entries: Slug[] }>;
+] satisfies Array<{ slug: string; title: string; summary: string; introduction: string; route: (string | [Slug, string])[]; entries: Slug[] }>;
 
 export const essays = [
   { id: "records", heading: "Records and reasoning", entries: ["dependencies", "labels", "sparse", "joins", "replay"] },
