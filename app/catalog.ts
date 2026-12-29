@@ -189,6 +189,10 @@ export const notes = [
     summary: "One spin copies its neighbour. The other insists on disagreeing. Their energy table is identical to that of two spins that prefer to agree.", related: "thermometer",
   },
   {
+    slug: "frozen", group: "records", field: "Python", title: "The frozen record that changed",
+    summary: "A rejected row now passes its own check. Trace the dictionary and the list inside it to see which edits a frozen dataclass remembers.", related: "trust",
+  },
+  {
     slug: "thermometer", field: "Statistical physics", title: "Taking a temperature from one snapshot",
     summary: "An old network experiment, 57 binary choices and seven independent cycles. How much can one frozen pattern tell us about the process that produced it?", related: "shape",
   },

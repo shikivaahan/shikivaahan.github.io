@@ -1,0 +1,57 @@
+import Sharing from '../app/frozen/Sharing'
+
+A row says it contains two samples. I count one, so I put the row aside. By the time I come back to explain why I rejected it, the second sample is there.
+
+I'd actually like this to happen. If I'm helping someone correct the data, I want to be looking at the very row they're editing. Where that gets awkward is if I also want to keep a record of what went wrong.
+
+## Which object gets the assignment?
+
+Here's a small version in Python. `n` is the promised count and `xs` is the list of samples.
+
+```python
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Flag:
+    row: dict
+
+row = {"n": 2, "xs": [4]}
+flag = Flag(row)
+row["xs"].append(9)
+print(flag.row)         # {'n': 2, 'xs': [4, 9]}
+print(flag.row is row)  # True
+```
+
+That last test asks whether the two ways of getting to the dictionary lead to **one object**. Two dictionaries with identical contents would pass `==` but fail `is`. Two names for the same object are called aliases.
+
+Try these two lines separately:
+
+```python
+flag.row = {}       # FrozenInstanceError
+flag.row["n"] = 3   # succeeds
+```
+
+The first asks the flag to replace its `row` attribute. Python's [frozen dataclass](https://docs.python.org/3/library/dataclasses.html#frozen-instances) rejects ordinary attribute assignment and deletion. In the second line, the flag's job is over as soon as it hands back the dictionary. **The dictionary** gets the instruction to store `3`.
+
+The same distinction settles a question about side effects. If I pass an integer to a function that does `x = x + 1`, the assignment changes which integer the local name `x` denotes. Nobody had to make a private copy of the argument. If I pass the dictionary instead and the function does `x["n"] = x["n"] + 1`, the name is just as local, but I can see the edit from outside.
+
+## How much of the row should I keep?
+
+Start this time with a correct row, one sample and a count of one. Make three frozen flags before doing anything else.
+
+```python
+from copy import deepcopy
+
+row = {"n": 1, "xs": [4]}
+original = Flag(row)
+shallow = Flag(row.copy())
+deep = Flag(deepcopy(row))
+```
+
+Predict which flags will see a second sample. Then compare appending to the list with replacing it. Each edit starts afresh. The last three rows of the table show what you'd read through each flag's `row` attribute.
+
+<Sharing />
+
+The [shallow copy](https://docs.python.org/3/library/copy.html) gets its own dictionary but takes the list straight from the old one. The deep copy gets its own list too. Even then, `deep.row["xs"].append(9)` would work. Independence from the input and protection against later edits are separate requirements.
+
+For this particular rejection I can keep the live row and save just two integers alongside it: `row["n"]` and `len(row["xs"])` at the moment of rejection. Now I can say “expected two, received one” even while showing the corrected row. If I also need to know *which* samples arrived, I'd save `tuple(row["xs"])`. That works here because the samples are integers. A tuple of lists would put me right back where I started.
