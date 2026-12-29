@@ -121,6 +121,10 @@ export const notes = [
     summary: "Reconstructing two MATLAB integration errors. The comparison turns on how frequently a circle is sampled and the order in which the program visits its points.", related: "quadrature",
   },
   {
+    slug: "distance", group: "mathematics", field: "Geometry", title: "Why do we square the coordinates?",
+    summary: "An appeal to rotations seemed circular. Adding and subtracting two numbers gets me as far as the square root of two, but so does a ruler with an octagonal unit ball.", related: "shape",
+  },
+  {
     slug: "heat", field: "Heat equation", title: "Why roundoff draws stripes",
     summary: "A simulation puts hot and cold spots at alternate points along a rod. Changing just two starting values changes which pattern wins.", related: "signal",
   },

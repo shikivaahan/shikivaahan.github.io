@@ -1,0 +1,69 @@
+import Diagonals from '../app/distance/Diagonals'
+
+In three dimensions I add three squares. In a hundred dimensions I add a hundred squares. I wanted to know why the number of terms changes but the power stays at two.
+
+The answer I got was that a rotation must preserve distance. My objection was to the word *rotation*. How had we decided which changes of coordinates counted as rotations? If the test was $R^T R=I$, we had already required the columns to have sums of squares equal to one.
+
+I can get quite far with a different question. What happens if I replace two numbers by their sum and their difference, **twice**?
+
+## A change of scale I can work out backwards
+
+Write $H(x,y)=(x+y,x-y)$. Try it on a pair of numbers:
+
+$$
+(3,1)\longrightarrow(4,2)\longrightarrow(6,2).
+$$
+
+The second application always doubles both inputs. Suppose I have a ruler that assigns a length $N$ to each displacement. I want a norm: length is positive except at zero, scaling a vector by $a$ scales its length by $|a|$, and a detour can't shorten the trip. Distance between points is the length of their difference.
+
+Now for an extra assumption. Suppose applying $H$ changes every length by the **same factor** $c$. I haven't specified that factor. But two applications multiply length by $c^2$, and doubling a vector doubles its length. So $c=\sqrt 2$.
+
+If the first coordinate step has length one, the step $(1,1)$ must therefore have length $\sqrt 2$. This already settles the contest between the usual power rules
+
+$$
+N_p(x,y)=(|x|^p+|y|^p)^{1/p},\qquad p\ge 1.
+$$
+
+They give $2^{1/p}$ for that step. Only $p=2$ works. It really does work for every input: expand $(x+y)^2+(x-y)^2$ and the two mixed terms cancel.
+
+## A ruler that gets the diagonal right
+
+Here is the catch. Take the largest of three readings:
+
+$$
+N(x,y)=\max\left(|x|,|y|,\frac{|x|+|y|}{\sqrt 2}\right).
+$$
+
+This is a norm. Each reading separately obeys the triangle inequality, so their maximum does too, and the only point where all three vanish is the origin. The points within one unit lie in a square with its four corners clipped off.
+
+This octagonal ruler even passes the *whole* sum-and-difference test. Of $|x+y|$ and $|x-y|$, the larger is $|x|+|y|$ and the smaller is the difference between the two magnitudes. So after applying $H$, the largest of the first two readings is $|x|+|y|$, and the third is $\sqrt 2\max(|x|,|y|)$. Together they give exactly $\sqrt 2$ times the old length.
+
+Try a more demanding test. For two steps $u$ and $v$ the diagonals of their parallelogram are $u+v$ and $u-v$. Compare the sum of their squared lengths with the sum for all four sides. Start with the octagon and move the top edge. Then switch to $p=2$.
+
+<Diagonals />
+
+The move makes one diagonal $(2,1)$. Its squared length on the octagonal ruler is $9/2$ instead of $5$. Every other line in the drawing gets the same reading on both rulers. That's the entire half-unit shortfall in the sum of squares.
+
+## Where the squares come from
+
+It would be a bit cheeky to assume the parallelogram law and announce that I'd explained why we use squares. I put squares into the test. What I can ask instead is what I want to *do* with lengths.
+
+Suppose I want to measure how much of one displacement lies along another. For each unit direction $e$ I want a signed reading $P_e(x)$ that adds when I join two trips and scales with the signed amount of travel. I want $P_e(e)=1$. And for two unit directions I want the reading of either along the other to be the same: $P_e(f)=P_f(e)$. These are extra geometric assumptions. No angles are needed to state them.
+
+For a nonzero reference vector $y$, multiply the reading along it by its length:
+
+$$
+B(x,y)=N(y)\,P_{y/N(y)}(x).
+$$
+
+Set $B(x,0)=0$. By construction this is linear in $x$. Write $x=a e$ and $y=b f$ with positive lengths $a,b$ and unit directions $e,f$. Then $B(x,y)=abP_f(e)=abP_e(f)$, so it's symmetric and therefore linear in $y$ too.
+
+Now use the same trip as both the displacement and the reference. Its length enters once as the reading and once as the multiplier. That gives $B(x,x)=N(x)^2$. This symmetric, bilinear measurement with positive self-readings is a real inner product.
+
+Expanding $B(u+v,u+v)$ and $B(u-v,u-v)$ cancels the mixed readings. That's why any ruler with these projections has to pass the parallelogram test for **every** pair. The converse is the Jordan–von Neumann theorem: if a real norm passes for every pair, the inner product can be recovered as
+
+$$
+B(u,v)=\frac{N(u+v)^2-N(u-v)^2}{4}.
+$$
+
+Finally choose unit coordinate steps that give zero readings along one another. In $B(x,x)$ each coordinate gets multiplied by itself, and all the cross terms vanish. With a hundred such steps there are a hundred surviving products. The two in the exponent counts the two places I put the displacement, regardless of how many coordinates it takes to describe it.
