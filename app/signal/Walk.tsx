@@ -71,6 +71,7 @@ export default function Walk() {
         <strong className={styles.blue}>Tick {tick} of {rate} · {tick / rate} s</strong>
         <span>RMS width: {+width.toFixed(3)} m</span>
       </div>
+      <div className="text-sm text-(--muted)">Black curve: diffusion at 1 s, held fixed</div>
       <div className={styles.plot}>
         <svg viewBox={`20 0 280 ${ceiling}`} preserveAspectRatio="none" role="img" aria-label={`Density from zero to ${ceiling} per metre. Root mean square width ${width.toFixed(3)} metres. Detector at four metres.`}>
           <g transform={`translate(0 ${ceiling}) scale(1 -1)`}>
