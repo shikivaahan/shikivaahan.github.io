@@ -1,0 +1,39 @@
+.control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1rem;
+}
+.control span { min-width: 15rem; }
+.control input {
+  flex: 1 1 12rem;
+  height: 2.75rem;
+  accent-color: var(--blue);
+  cursor: pointer;
+}
+.comparison {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1.25rem 2rem;
+  margin-top: .75rem;
+}
+.case {
+  border-top: 1px solid var(--line);
+  padding-top: .8rem;
+}
+.case strong { font-size: 1.08rem; }
+.head { margin-block: .85rem; }
+.head > div {
+  display: flex;
+  justify-content: space-between;
+  gap: .25rem;
+  flex-wrap: wrap;
+}
+.head .track {
+  height: .85rem;
+  margin-block: .25rem;
+  background: #acb8cb;
+  justify-content: flex-end;
+}
+.track div { background: var(--blue); }
+.head b { color: var(--blue); }

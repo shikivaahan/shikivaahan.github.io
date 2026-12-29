@@ -21,6 +21,10 @@ export const notes = [
     summary: "A free plate edge seems to need three boundary conditions. Replace each twist by a pair of forces and watch what survives at the corners.", related: "springs",
   },
   {
+    slug: "heads", group: "records", field: "Machine learning", title: "Do attention heads get slices of a token?",
+    summary: "Two numbers go in and two heads get one number each. Change the second input and see what happens to the first head.", related: "sparse",
+  },
+  {
     slug: "propagator", field: "Software design", title: "Why I built an orbital propagator",
     summary: "What STK already offered, how to enter a two-sided sail and why I wanted one calculation to supply both the push and the twist.", related: "atmosphere",
   },

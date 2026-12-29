@@ -1,0 +1,53 @@
+import QuerySplit from '../app/heads/QuerySplit'
+
+A token enters an attention layer carrying 512 numbers. There are eight heads, each with room for 64 numbers in its query. The arithmetic works out so neatly that it suggests a division of labour: give the first head numbers 1 to 64, the next head numbers 65 to 128, and so on.
+
+There really can be a split into eight equal pieces in the code. The question is **which array gets split**.
+
+## Change the last number
+
+Shrink the problem to two numbers and two heads. A query is what a head uses to decide how much to take from each token. Here each query is a single number. For an input $(a,b)$, compare two ways of making the pair of queries:
+
+- Slice the input: $(a,b)$.
+- Take the sum and the difference: $(a+b,a-b)$.
+
+Both give one number to each head. Only the second allows the last input to affect the first query.
+
+Let's follow that change all the way through attention. Use two token positions, $A=(0,1)$ and $B=(1,t)$. We are sitting at B, looking back at A and at B itself. Each position supplies a **key** for comparison with the query and a **value** to put into the answer. For both heads, choose the first coordinate for both jobs. That gives A a key and value of zero, and B a key and value of one. Moving $t$ now changes only queries.
+
+Start at zero and move $t$ to one. Which head ends up dividing its attention equally between the two tokens?
+
+<QuerySplit />
+
+With slicing, both queries are now one. With the sum and difference, the second head asks with $1-1=0$. That makes it indifferent to the keys. The first head asks with $1+1=2$ and gives B about 88% of its attention.
+
+Here is the arithmetic behind the bars. Multiply the query $q$ by each key to get scores $0$ and $q$. The usual division by the square root of the key width does nothing at width one. Softmax turns the scores into shares by exponentiating each and dividing by the total. B's share is
+
+$$
+p_B=\frac{e^q}{1+e^q}.
+$$
+
+The head returns a weighted average of the **values**, here $(1-p_B)\,0+p_B\,1=p_B$. That last equality is a convenience of the example. In general the attention weights alone won't tell you what a head returns.
+
+## The split comes after multiplication
+
+Write the sum and difference as a single matrix multiplication:
+
+$$
+(a,b)\begin{pmatrix}1&1\\1&-1\end{pmatrix}
+=(a+b,\ a-b).
+$$
+
+Split the result between the heads. Each gets one **column's worth of arithmetic**, involving both rows of the matrix. Replacing the matrix with the identity gives the slicing experiment. You couldn't tell which calculation had run by inspecting the dimensions of the answer.
+
+In [standard multi-head attention](https://arxiv.org/abs/1706.03762) (§3.2), training determines the entries. In the 512-wide example, each head's query matrix has 512 rows and 64 columns. Place the eight matrices side by side, multiply once, then reshape the 512 outputs into eight groups of 64. A reshape rearranges how we index the results. The multiplication did the mixing.
+
+The key and value projections work the same way, with their own parameters. Our hand-picked example makes those projections identical across heads to isolate the query effect. Ordinary dense attention permits different ones; multi-query and grouped-query attention deliberately share keys and values across all or some query heads. Full input width **allows** dependence on every coordinate. A zero coefficient can still leave a coordinate out.
+
+## Which weights changed?
+
+The matrix above stayed put. In ordinary inference the same projection acts at every position in the layer. Applied to A, it always gives queries $(1,-1)$. Applied to B, it gives $(1+t,1-t)$. The percentages in the bars are also called weights, but these are computed afresh from the current queries and keys.
+
+At the other end, collect the head outputs **for the same position**. If a program stores them head first, it can transpose the head and position axes before joining the head vectors. Joining puts the numbers next to each other. A separate learned output matrix $W_O$ can mix them into the update added to the token's working representation.
+
+For $W_O$ the experiment uses another copy of the sum-and-difference matrix. Try $t=1$ and $t=-1$ in the projected case. The heads exchange answers. The first coordinate of the update stays exactly the same, while the second changes sign. Looking only at the first coordinate, you'd miss the change in **both** heads.
