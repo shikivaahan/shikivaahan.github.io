@@ -1,0 +1,33 @@
+## Can you tell which way the pressure changed?
+
+At one pressure tap on a NACA 0015 aerofoil, the liquid level moved from 21.8 to 21.9 cm. At the nose it moved from 21.8 to 8.7 cm. Both readings came from the same inclined scale. At the first tap, even the sign of the pressure difference is in doubt.
+
+The scale measures distance along the tube. Only the vertical component contributes to the pressure head. Taking a fall in liquid level as positive, write $d=h_i-h_f$ in metres. For a tube inclined at $\theta$ above horizontal,
+
+$$
+\Delta p=\rho_\ell g\,d\sin\theta.
+$$
+
+The surface measurements used $\theta=30^\circ$, $\rho_\ell=789\,\mathrm{kg/m^3}$ and $g=9.81\,\mathrm{m/s^2}$. Each millimetre along the scale therefore represents 3.87 Pa. The two nominal pressure differences are $-3.87$ Pa and $507$ Pa.
+
+## Two readings and one angle
+
+The scale divisions were 2 mm apart. Allowing half a division for each visual reading gives $\pm1$ mm at each end. If the two readings miss in opposite directions, their difference can be off by 2 mm. A fixed zero offset, by contrast, cancels in the subtraction.
+
+The pencilled angle marks were hard to sight, so the allowance was a full degree. Trying both extremes of $d$ at both $29^\circ$ and $31^\circ$ gives a range of about **−12 to +4 Pa** at the first tap and **484 to 530 Pa** at the nose. These limits hold for the stated allowances with density and gravity fixed.
+
+<Experiment />
+
+## What a shallower tube buys
+
+For a fixed pressure difference, lowering the tube angle spreads the same vertical rise over more divisions. The price is greater sensitivity to the angle setting. To first order,
+
+$$
+\delta p\approx\rho_\ell g\left[\sin\theta\,(\delta h_i-\delta h_f)+d\cos\theta\,\delta\theta\right],
+$$
+
+with $\delta\theta$ in radians. At the nose, a one-degree change shifts the result by about 15 Pa. At the other tap it shifts it by just 0.12 Pa. Those are responses to a hypothetical change, not measured errors. A single tilt adjustment affects every tap together.
+
+## Which pressure does a wind speed give?
+
+As a separate example, air at $20\,\mathrm{m/s}$ with density $1.225\,\mathrm{kg/m^3}$ has dynamic pressure $q=\rho_{\rm air}U^2/2=245\,\mathrm{Pa}$. A Pitot-static probe measures this difference at low speed. To infer the static pressure itself, you also need a reference. For lossless acceleration from still air at the same elevation, the static pressure is 245 Pa below that upstream pressure.

@@ -1,0 +1,33 @@
+I wanted to know whether a solar sail could gain orbital energy without steering throughout each revolution. A fixed sail attitude sounds like a bad starting point. If sunlight pushes the same way on the outward and return legs, shouldn’t the work cancel?
+
+## Draw one chord
+
+Freeze the Sun direction and attitude for one orbit. Approximate the radiation acceleration in full sunlight by a constant vector $\mathbf a$. On a prescribed closed path its work per unit mass is exactly zero:
+
+$$
+\oint \mathbf a\cdot d\mathbf r=\mathbf a\cdot(\mathbf r_{\rm end}-\mathbf r_{\rm start})=0.
+$$
+
+Now turn the force off between shadow entry $P$ and exit $Q$. The path is unchanged in this first-order calculation. The work left over is
+
+$$
+\Delta\mathcal E=-\mathbf a\cdot(Q-P).
+$$
+
+The curved part of the path drops out. All I need is the directed chord across the eclipse. If the acceleration pointed against that chord, the missing work was negative. Sunlight on the rest of the orbit then makes a positive contribution.
+
+<Experiment />
+
+## Can a sail actually do that?
+
+Take a circular orbit in the Sun–Earth plane and a cylindrical shadow. The chord runs across the shadow, perpendicular to the incoming sunlight. A face-on sail pushes straight away from the Sun. Its dot product with the chord is zero. A tilted reflector can supply a transverse component, but rotating it also reduces the intercepted light.
+
+For an ideal specular mirror, projecting the collecting area contributes one cosine of the tilt $\alpha$. Reversing the normal component of photon momentum contributes another. Define positive tilt towards the exit along the chord. Dividing the work by face-on acceleration times chord length gives
+
+$$
+w=-\cos^2\alpha\sin\alpha.
+$$
+
+Set $s=\sin\alpha$. The slope of $s^3-s$ vanishes at $s=\pm1/\sqrt3$. The best positive result in this geometry is about 0.385 at −35.26°. Edge-on, the sail intercepts nothing.
+
+This is a sign check, not a prediction of altitude gain. A real orbit needn’t close, the shadow can miss the spacecraft, and atmospheric drag can outweigh the optical work. My [LEO dynamics project](https://github.com/shikivaahan/leo-dynamics) models panel forces and attitude together. The calculation above is independent of that simulator.

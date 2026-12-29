@@ -1,0 +1,41 @@
+My first sketch was wrong before I’d drawn the second point. I’d given a system two eigenvalues of 0.99 and imagined each step taking it a little closer to rest. Try multiplying out the first step:
+
+$$
+x_{k+1}=0.99\begin{pmatrix}1&1\\0&1\end{pmatrix}x_k,\quad x_0=\begin{pmatrix}0\\1\end{pmatrix}.
+$$
+
+Both coordinates become 0.99. The distance from the origin jumps from 1 to about 1.40. What bothered me more was the proposed proof of stability. It added up squared distances. Surely that sum was growing too?
+
+## Which end of the sum moves?
+
+Imagine drawing a vertical bar for each squared distance. If I keep the bars behind me, the area grows. If I keep the bars from today onwards, each step removes one bar. Call that remaining area $V$:
+
+$$
+V(x_k)=\sum_{j=k}^\infty \|x_j\|^2.
+$$
+
+<Experiment />
+
+The trick only works if the sum is finite. Strip off the factor 0.99 and each step adds the second coordinate to the first, leaving the second alone. After $k$ steps the distance is
+
+$$
+d_k=0.99^k\sqrt{k^2+1}.
+$$
+
+It peaks at step 99, about 36.61 times the starting distance. The exponential eventually beats the linear growth. More generally, starting from $(a,b)$ gives $0.99^k(a+kb,b)$, so the squared distances sum to a finite quadratic function of any starting state. It’s positive away from zero because the very first term is positive. And
+
+$$
+V(x_{k+1})-V(x_k)=-\|x_k\|^2.
+$$
+
+That makes $V$ a strict Lyapunov function. A decreasing certificate can coexist with a large excursion. If the state represents a physical displacement, I’d still have to check the clearance.
+
+## Why not rotate the axes?
+
+I can combine the cross terms of a quadratic measurement. For any real matrix $A$, the scalar $x^TAx$ is unchanged if I replace $A$ with $(A+A^T)/2$. That symmetric matrix has orthogonal principal axes. But replacing the **update** this way would change the experiment. The symmetric part here has eigenvalues 0.495 and 1.485. It would predict a growing direction forever. The original shear has just one independent eigenvector, so no change of basis diagonalises it.
+
+For the plot, set $q=0.99^2$ and expand $(k+i)^2+1$ inside the tail. Summing the geometric series and its first two derivatives gives
+
+$$
+V(x_k)=q^k\left[\frac{k^2+1}{1-q}+\frac{2kq}{(1-q)^2}+\frac{q(1+q)}{(1-q)^3}\right].
+$$

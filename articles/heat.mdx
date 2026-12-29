@@ -1,0 +1,39 @@
+Doubling the number of grid intervals from 10 to 20 cut the maximum temperature error by a factor of four. Doubling it again sent the error from about $0.002$ to $2\times10^{27}$. Why did an unstable method give such a convincing first impression?
+
+## Two waves that never grow
+
+Consider the heat equation $u_t=u_{xx}$ on the unit interval, with both ends held at zero. The exact solution is a sum of two decaying waves:
+
+$$
+u(x,t)=e^{-\pi^2t}\sin(\pi x)+\tfrac12 e^{-9\pi^2t}\sin(3\pi x).
+$$
+
+Divide the interval into $N$ equal pieces of width $h=1/N$. With $\sigma=\Delta t/h^2$, forward time, centred space (FTCS) gives
+
+$$
+u_j^{n+1}=u_j^n+\sigma(u_{j-1}^n-2u_j^n+u_{j+1}^n).
+$$
+
+For a sampled sine wave $s_k(j)=\sin(k\pi j/N)$, the two neighbours add up to $2\cos(k\pi/N)s_k(j)$. So each step preserves the wave’s shape and multiplies its amplitude by
+
+$$
+G_k=1-4\sigma\sin^2\!\left(\frac{k\pi}{2N}\right).
+$$
+
+Even at $\sigma=0.625$, both initial waves ($k=1,3$) decay on every grid tested. With exact initial samples and exact arithmetic, no other wave would ever appear. The method gets the decay rates slightly wrong, but that alone cannot cause the blow-up.
+
+## What the sign tells us
+
+The shortest wave on this grid is $s_{N-1}(j)=(-1)^{j+1}\sin(\pi j/N)$. Its sign alternates **between neighbours**. A negative $G_{N-1}$ also reverses the pattern **between time steps**. Only the magnitude tells us whether it grows.
+
+As the grid gets finer, $G_{N-1}$ approaches $-0.6$, $-1$ and $-1.5$ for $\sigma=0.4$, $0.5$ and $0.625$, respectively. At the usual stability limit $\sigma=0.5$, the actual factor is $-\cos(\pi/N)$: the oscillation still fades on a finite grid.
+
+<Experiment />
+
+## Why refinement makes it worse
+
+Roundoff can seed many waves. At $\sigma=0.625$ the shortest one grows fastest, so a regular pattern can emerge from irregular errors. Reaching $T=0.1$ takes $0.16N^2$ steps: 16, 64, 256, 1,024 and 4,096 on successive grids. Each doubling gives the disturbance four times as many opportunities to grow.
+
+The opening errors came from one floating-point run. At $N=160$ it overflowed. The precise errors depend on rounding; the growth factor follows directly from the update.
+
+I repeated the calculation with Python floats, sampling the two waves with `math.sin` and keeping the endpoints exactly zero. At 40 intervals the maximum absolute error was $2.12\times10^{28}$, more than ten times the original value. Both runs overflowed at 160. I’d trust the mode analysis to predict which disturbance grows, but I wouldn’t use the final error of an unstable run as a reproducibility target.

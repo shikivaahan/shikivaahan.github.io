@@ -1,0 +1,31 @@
+## Two climbs at 150 knots
+
+I flew the same climb twice in X-Plane 10, once at 80% throttle and once at full throttle. Both times I held 150 knots indicated airspeed (KIAS). I wanted a contour map showing how much power a simulated fighter trainer had left to climb or accelerate at each combination of altitude and true airspeed.
+
+The two runs exposed a flaw in my plan. Where their tracks overlapped, which run should determine the colour of the map?
+
+My first six climbs covered 150, 200 and 300 KIAS at full throttle, and 150, 250 and 350 KIAS at 80%. The alternating speeds made the coverage look promising. But interpolating from 200 to 250 KIAS would blend a change in speed with a change in throttle. Adding climbs at 40% and 60% would fill more of the picture without answering the full-throttle question. I discarded the pooled map.
+
+## Where the power goes
+
+In still air, with constant gravity, write the aircraft’s mechanical energy per unit weight as an equivalent height. For altitude $h$ and true airspeed $V$,
+
+$$
+E_s = h + \frac{V^2}{2g}.
+$$
+
+Specific excess power is the rate of change of that height. In a point-mass model with thrust component $T_\parallel$ along the flight path, drag $D$ and weight $W$,
+
+$$
+P_s = \dot h + \frac{V\dot V}{g} = \frac{(T_\parallel-D)V}{W}.
+$$
+
+The force balance explains why throttle matters. The energy balance explains why the speed on the instrument panel matters too. As the air thins, holding indicated speed generally means gaining true airspeed. Some of the excess power goes into that acceleration.
+
+My first calculation used $V\dot h/g$. Its units are feet, not feet per second. It also gives zero for level acceleration, precisely when the aircraft is gaining kinetic energy.
+
+## What the runs can establish
+
+I later flew full-throttle climbs from 150 to 400 KIAS in 50-knot steps, ending each at zero climb rate. That endpoint alone doesn’t establish zero excess power. True airspeed must also be steady.
+
+For each uninterrupted run, estimate average power from the change in energy height divided by elapsed time. Plot those estimates along the recorded tracks, retain negative values and leave wide gaps blank. Compare runs at similar weight and load factor. The tracks describe the simulated aircraft under those conditions. They cannot establish a real aircraft’s ceiling or pinpoint an optimum between untested speeds.
