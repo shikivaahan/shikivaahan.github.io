@@ -49,6 +49,10 @@ export const notes = [
     summary: "The transient dies away. Read the output at every upward crossing of the input and it seems to settle at minus a half. The downward crossings tell a different story.", related: "stability",
   },
   {
+    slug: "probe", group: "records", field: "Model interpretation", title: "Who computed the XOR?",
+    summary: "A decision tree reads a hidden layer perfectly. Change what the rest of the network does with those same numbers and the tree never notices.", related: "sparse",
+  },
+  {
     slug: "parallel", field: "Parallel computing", title: "Why eight workers took longer than one",
     summary: "The spacecraft never interact. The programs simulating them still have to queue. A timing study of 64 flights, three ways of running them and the cost of sharing memory.", related: "horizon",
   },

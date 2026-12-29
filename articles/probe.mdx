@@ -1,0 +1,53 @@
+import Corners from '../app/probe/Corners'
+
+Suppose I stop a neural network halfway through a calculation and save the numbers at that layer. I want to know whether the network has worked out that two switches are in different positions.
+
+I could train a second classifier, a *probe*, to answer that question from the saved numbers. Why restrict myself to a straight line if a few decision trees would give me a better answer?
+
+Here a single tree can give me a perfect answer. I can even **delete the rest of the network** and it will still do so.
+
+## Four possible recordings
+
+Let the hidden layer simply copy the two switch positions, $x$ and $y$, each either zero or one. The label I want is one when they differ and zero when they agree. This is exclusive OR, or XOR.
+
+Take all four settings equally often. Try the tree first. Leave it in place and change the model from copying $x$ to taking the absolute difference. Follow each arrow from one setting to the other.
+
+<Corners />
+
+The tree asks for $x$. If it's zero, return $y$. If it's one, return $1-y$. The comparison I was looking for happens inside the probe. The model that copies $x$ could have its wire from $y$ cut without affecting a single output.
+
+The other model computes $|x-y|$ from precisely the same recording. Two ordinary rectified units suffice: add the positive part of $x-y$ to the positive part of $y-x$. This model really does compare the switches. No test on the recordings and labels alone can tell these two models apart, because those pairs are identical in both cases.
+
+## Why bother with the line?
+
+Select **Line**. Predicting one when $x+y>1/2$ gets three corners right. It mistakes two switches on for a disagreement. Could a better tilt fix that?
+
+Take any score $s(x,y)=ax+by+c$. The two diagonals have the same midpoint, so the average score on each diagonal is the same:
+
+$$
+ s(0,0)+s(1,1)=s(1,0)+s(0,1).
+$$
+
+If both disagreements scored above a threshold and both agreements at or below it, the right side would be larger. So three out of four is the **best possible** for a single affine threshold. That's a statement about the geometry of the hidden layer. It holds even for the model whose next calculation gets all four right.
+
+Conversely, add a third recording $z=|x-y|$ but leave the first model wired only to $x$. Now a linear probe reading $z$ is perfect too. Even a ready-made answer can go unused.
+
+## Which switch to move
+
+Try **Change x**. Both models now change output on both arrows. If I only counted changes, I might think I had evidence for the comparison in both. Yet when $y=1$, increasing $x$ makes one output rise and the other fall. With **Change y** even the counts distinguish them. The average *signed* change would still be zero for both: one rise cancels one fall in the difference model.
+
+These are exact calculations on the entire input space, not fitted accuracies. Every edit lands on another possible recording. In a real probing study I'd reserve unseen examples, keep near duplicates together when splitting the data and fit the same probe to shuffled training labels as a control. I'd then look for matched cases where competing explanations predict different downstream responses. An arbitrary edit to a hidden vector might produce a state the model never encounters. Even a plausible edit may change more than the feature of interest.
+
+## A score of one half for a one-in-ten event
+
+There's another way to change the answer without touching the recordings. Suppose disagreements are now rare and I'm only allowed to change the loss. Consider a probe that sees just $x$, with a disagreement probability $p=0.1$ at either value of $x$. Its input tells it nothing useful.
+
+Give positive examples nine times the weight of negatives in binary cross-entropy. This weights *every* positive example, even one already on the correct side of a decision threshold. For a predicted score $q$, the expected loss at a given $x$ is
+
+$$
+ -9p\log q -(1-p)\log(1-q).
+$$
+
+At its minimum, $9p/q=(1-p)/(1-q)$, so $q=9p/(9p+1-p)=1/2$. The extra weight balances the two classes in the loss. It hasn't made disagreement any more likely. If I want a probability, I'd check calibration against the original frequencies on held-out data. If I want a decision, I'd choose a threshold using the costs of the two kinds of mistake.
+
+Neither change requires the original network to do anything differently. To find out what it does with the switches, I still need to follow the wires beyond the recording.
