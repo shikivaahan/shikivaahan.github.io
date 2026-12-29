@@ -1,0 +1,55 @@
+import FrameTrace from '../app/frames/FrameTrace'
+
+I'd like to put a function away once I've proved it correct. Give me its contract and let me get on with proving the next line of the program.
+
+Here is the entire next line:
+
+```
+pop()
+```
+
+Before the call I had an empty frame to pop. The function had no permission to write to my memory. It returned normally, and I can even have a guarantee that every byte of mine kept its value at every step. Can I go ahead?
+
+## One frame too few
+
+A frame here is a group of allocations that expire together. Pushing opens a new group. Popping closes the most recent group and ends the lifetime of everything in it. This is a model of storage, separate from the mechanism that takes control back to the caller. There are no return addresses hidden in the groups.
+
+Start with just one group, B, containing nothing. Compare doing nothing with popping B. Both leave exactly the same collection of live bytes: none. Now try the caller's `pop()`. In the first case it closes B. In the second there is nothing left to pop.
+
+I prefer a slightly larger example because the caller's instruction can now **succeed**. Put an older frame A underneath B, with one byte in it, worth 7. After closing B the caller still needs to read that byte.
+
+Try **Pop** first. Then reverse the order of the two instructions in **Push, pop**. Each push creates a fresh empty frame C.
+
+<FrameTrace />
+
+In the first run, who got rid of the 7? The caller did. A log of every change to the byte during the call would be blank. Even a check that the byte was still live on return would pass. The function changed which group the caller's perfectly ordinary cleanup instruction would close.
+
+This is a small reconstruction of the gap in a proposed verification rule discussed in [A proof the caller can use](/contracts/). The extra byte and the caller's next two operations are here to make the consequence visible. These are candidate behaviours to test a specification against, not traces of a compiled numerical routine. In particular, the model deliberately lets us attempt a pop without first proving we own the frame. Putting that check into the instruction would assume the very restriction we're trying to justify.
+
+## Would counting frames do?
+
+For the missing B, yes. In fact if all we cared about was that last read of A, we'd have a hard time arguing against **Pop, push**. It restores the depth. It leaves an empty group on top. The caller pops it and reads 7, just as intended.
+
+But suppose instead that on opening B the caller received a ticket to close *that particular group*. A checked close compares the ticket with the identity at the top before popping. With **Push, pop** the comparison is B against B. With **Pop, push** it's B against C. The second close fails even though the two stacks have identical contents if you erase the names.
+
+That extra observation matters. If a language makes empty groups completely interchangeable, this example alone doesn't justify insisting on their identity. If the public promise is that an existing resource remains yours, replacing it with a fresh one needs a much stronger argument than a count.
+
+## What the caller can use
+
+Write $P$ for the list of frame identities at entry, oldest first. For a call with no permission to end any of those lifetimes, a useful rule is that at each step $i$ the stack has the form
+
+$$
+S_i = P \mathbin{\|} T_i,
+$$
+
+where the bar joins two lists and $T_i$ contains only frames opened during the call. Initially $T_i$ is empty. A push adds a fresh identity to its end. Permit a pop only when $T_i$ is nonempty and it removes the last member of $T_i$. Neither operation can change $P$. That's the whole induction for this little machine.
+
+One more condition is easy to miss. Select **Push** alone. A and B survive every step, yet the caller's pop removes C. Require the temporary list to be empty again at return. Equivalently, *once we have the prefix guarantee*, we can use the depth check to finish the job:
+
+$$
+|S_{\rm return}| = |P| + |T_{\rm return}| = |P|.
+$$
+
+Now the caller can reason without knowing whether the function made no pushes or a thousand. Its own pop takes $[A,B]$ to $[A]$. In this machine an allocation can die only with its group, so the byte in A is still live. The separate byte guarantee supplies the 7.
+
+For storage that can be freed individually, that last argument about lifetime breaks down. A contract must also say which allocations survive. I might lend a routine permission to overwrite the 7 with its answer and still need the very same allocation back to read it.

@@ -1,0 +1,43 @@
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin-bottom: 1.3rem;
+}
+.choices legend { font-weight: 600; margin-bottom: .5rem; }
+.choices button {
+  border: 1px solid var(--blue);
+  color: var(--blue);
+  padding: .4rem .75rem;
+}
+.choices button:hover { text-decoration: underline; text-underline-offset: .18em; }
+.choices button[aria-pressed=true] { background: var(--blue); color: white; }
+.row {
+  display: grid;
+  grid-template-columns: 1.45fr repeat(3, 1fr);
+  gap: .3rem;
+  align-items: center;
+  margin-block: .4rem;
+}
+.frame {
+  text-align: center;
+  padding: .45rem .1rem;
+  background: white;
+  border: 1px solid var(--muted);
+}
+.frame strong { color: var(--blue); }
+.none { grid-column: span 3; padding-block: .5rem; }
+.audit {
+  display: flex;
+  gap: .35rem 1.1rem;
+  flex-wrap: wrap;
+  border-block: 1px solid var(--line);
+  padding-block: .85rem;
+  margin-block: 1rem;
+}
+.result { margin-top: .8rem; }
+@media (max-width: 530px) {
+  .frame strong { display: block; }
+  .audit { display: grid; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; }
+}

@@ -165,6 +165,10 @@ export const notes = [
     summary: "Three monthly bills agree to the penny with two opposite rankings of Tuesday and Friday. Which ten prints would I cost separately?", related: "thermometer",
   },
   {
+    slug: "frames", group: "records", field: "Program verification", title: "Who popped the empty frame?",
+    summary: "A function returns with every byte intact. The next instruction belongs to the caller, and it frees the wrong object.", related: "contracts",
+  },
+  {
     slug: "saturn", group: "physics", field: "Attitude control", title: "Can sunlight steer a gyroscope at Saturn?",
     summary: "Give a spinning sail a week to turn through 30°. How much of that week can I spend easing the torque on and off?", related: "flip",
   },
