@@ -1,7 +1,22 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { section } from '../app/stability/region.ts';
-import { energy, gain } from '../app/models.ts';
+import { contour, section, verticalLaunch } from '../app/stability/region.ts';
+import { energy, gain, tail } from '../app/models.ts';
+
+test('the vertical launch breaches the stop while passing through shrinking cost contours', () => {
+  let x = 0, y = 1;
+  for (let k = 0; k <= 500; k++) {
+    const point = verticalLaunch(k);
+    assert.ok(Math.hypot(point.x - x, point.y - y) < 1e-11);
+    assert.equal(3 * Math.hypot(x, y) > 100, k >= 63 && k < 149);
+    const { width, tilt, height } = contour(tail(k));
+    const u = x / width, v = (y - tilt * u) / height;
+    assert.ok(Math.abs(u * u + v * v - 1) < 1e-12);
+    assert.ok(Math.abs(energy(0.99, width, tilt) - tail(k)) < 1e-8);
+    assert.ok(Math.abs(tail(k) - tail(k + 1) - (x * x + y * y)) < 1e-8);
+    [x, y] = [0.99 * (x + y), 0.99 * y];
+  }
+});
 
 function peak(x, y) {
   let max = 0;

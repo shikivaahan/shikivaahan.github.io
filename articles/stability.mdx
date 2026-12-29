@@ -1,15 +1,15 @@
 import {Stability, Envelope} from '../app/figures'
 import {Clearance} from '../app/stability/Clearance'
 
-For a circular clearance of 100 mm, a familiar stability proof certifies initial displacements up to about 1 mm. The actual limit in this example is 2.73 mm. A 3 mm disturbance can bring the mechanism into contact with the stop.
+I got the first step wrong. I’d put the disturbance on the horizontal axis, where it simply shrinks by 1% each tick. Put it on the vertical axis instead and a 3 mm disturbance can carry the mechanism past a stop **100 mm** away.
 
-These figures refer to a discrete model. Both coordinates measure displacement, clearance is checked at every tick, and after the initial disturbance there are no further inputs. The update comes from a control exercise: add the second coordinate to the first, then shrink both by 1%. Start one unit straight above the origin:
+The update comes from a control exercise: add the second coordinate to the first, then shrink both by 1%. Both coordinates measure displacement. Start one unit straight above the origin:
 
 $$
 x_{k+1}=0.99\begin{pmatrix}1&1\\0&1\end{pmatrix}x_k,\quad x_0=\begin{pmatrix}0\\1\end{pmatrix}.
 $$
 
-After one tick the distance from the origin has grown from one to about 1.40. With a unit of 3 mm, contact takes a gain of just over 33. The solid curve below reaches that gain well before the motion dies away.
+The first move is to $(0.99,0.99)$, already about 1.40 units from the origin. Both eigenvalues are 0.99. What, then, is getting smaller at every step?
 
 ## The sum in the stability proof
 
@@ -19,7 +19,11 @@ $$
 V(x_k)=\sum_{j=k}^\infty \|x_j\|^2.
 $$
 
+Play from the start and watch the dot cross the stop while the orange boundary closes in. Each axis shows displacement in millimetres, with 3 mm per model unit. Select **First breach** and advance one tick. The next bar is taller, yet there’s less orange area left.
+
 <Stability />
+
+The stop is a clearance check at each tick, not a collision model. The calculation continues without contact forces or further inputs. At step 62 the distance is 99.76 mm. At step 63 it’s 100.35 mm, and it stays outside until step 149. The horizontal coordinate eventually turns back while the vertical one keeps falling. Even this linear update traces a curved path.
 
 The trick only works if the sum is finite. Strip off the factor 0.99 and each step adds the second coordinate to the first, leaving the second alone. After $k$ steps the distance is
 
@@ -35,6 +39,8 @@ $$
 
 That makes $V$ a strict Lyapunov function. A decreasing certificate can coexist with a large excursion. If the state represents a physical displacement, I’d still have to check the clearance.
 
+Remove the 1% damping altogether and the distinction gets sharper. The identity and the undamped shear both have two eigenvalues equal to one. The identity leaves every point fixed; the shear sends $(0,1)$ to $(k,1)$ after $k$ ticks. One motion is bounded and the other isn’t. Neither has a finite sum of squared distances for this launch.
+
 <details>
 <summary>Changing axes and evaluating the sum in the plot</summary>
 
@@ -49,6 +55,8 @@ $$
 </details>
 
 ## Choosing the disturbance direction
+
+For the 100 mm clearance, the largest safe launch radius turns out to be about 2.73 mm. A direct bound from the decreasing sum certifies only about 1 mm. Where does the difference come from?
 
 The vertical launch in the exercise gives one way to hit the stop. To specify a safe limit I need to consider all launch directions, including ones that peak at a different time.
 

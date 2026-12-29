@@ -6,6 +6,18 @@ const lambdaMin = 2 * determinant / (a + d + Math.hypot(a - d, 2 * b));
 const level = radius ** 2 * lambdaMin;
 export const certRadius = Math.sqrt(d * level / determinant);
 
+export function verticalLaunch(k: number) {
+  const y = r ** k;
+  return { x: k * y, y };
+}
+
+// Map the unit circle (u,v) to V = cost by completing the square:
+// d(y + bx/d)² + (det P/d)x² = cost.
+export function contour(cost: number) {
+  const width = Math.sqrt(cost * d / determinant);
+  return { width, tilt: -b * width / d, height: Math.sqrt(cost / d) };
+}
+
 // A unit shear over k steps has norm at most k+1 by the triangle
 // inequality. After the peak of this bound it decreases to zero.
 const constraints = [] as { k: number; scale: number; limit: number }[];

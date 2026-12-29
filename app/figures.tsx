@@ -1,6 +1,8 @@
 "use client";
-import { useState } from "react";
-import { distance, tail, gain, energy, peakStep } from "./models";
+import { useRef, useState } from "react";
+import { gain, energy, peakStep } from "./models";
+import { usePlayback } from "./usePlayback";
+import { Trajectory, lastStep } from "./stability/Trajectory";
 function Slider({
   title,
   value,
@@ -48,81 +50,32 @@ function Slider({
 }
 const blue = "#214eb0",
   rust = "#a24421";
-function Plot({
-  lines,
-  x,
-  description,
-}: {
-  lines: number[][];
-  x: number;
-  description: string;
-}) {
-  const at = (i: number) => 5 + (490 * i) / (lines[0].length - 1),
-    y = (v: number) => 95 - 85 * v;
-  return (
-    <svg
-      role="img"
-      aria-label={description}
-      viewBox="0 0 500 190"
-      className="my-4 w-full"
-    >
-      <path
-        d="M5 10H495M5 52.5H495M5 137.5H495M5 180H495"
-        stroke="#ccd3dc"
-        strokeDasharray="2 4"
-      />
-      <path d="M5 95H495" stroke="#8995a6" />
-      <path d={`M${at(x)} 5V185`} stroke="#687485" strokeDasharray="4 4" />
-      {lines.map((line, j) => (
-        <g key={j} stroke={j ? rust : blue}>
-          <polyline
-            fill="none"
-            strokeWidth="2.5"
-            strokeDasharray={j ? "6 4" : undefined}
-            points={line
-              .map((v, i) => `${at(i).toFixed(2)},${y(v).toFixed(2)}`)
-              .join(" ")}
-          />
-          <circle
-            cx={at(x)}
-            cy={y(line[x])}
-            r="5"
-            fill="white"
-            strokeWidth="3"
-          />
-        </g>
-      ))}
-    </svg>
-  );
-}
 const series = (n: number, f: (i: number) => number) =>
   Array.from({ length: n + 1 }, (_, i) => f(i));
-const growth = [
-  series(500, (k) => (2 * distance(k)) / distance(99) - 1),
-  series(500, (k) => (2 * tail(k)) / tail(0) - 1),
-];
 export function Stability() {
-  const [k, set] = useState(99);
+  const figure = useRef<HTMLElement>(null);
+  const { progress, playing, play, pause, seek } = usePlayback(figure, 16, { poster: 99 / lastStep });
+  const k = Math.round(progress * lastStep);
+  const set = (step: number) => seek(step / lastStep);
   return (
-    <figure>
-      <div className="flex flex-wrap justify-between gap-2 font-medium">
-        <span style={{ color: blue }}>
-          Distance · {distance(k).toFixed(2)}×
-        </span>
-        <span style={{ color: rust }}>
-          Remaining · {((100 * tail(k)) / tail(0)).toFixed(2)}%
-        </span>
+    <figure ref={figure} data-animation="shrinking-tail">
+      <Trajectory k={k} />
+      <Slider title="Step" max={lastStep} value={k} set={set} />
+      <div className="flex flex-wrap gap-x-4 font-medium text-blue-900">
+        <button type="button" className="min-w-20 bg-blue-900 px-3 text-white" onClick={playing ? pause : play}>
+          {playing ? "Pause" : progress === 1 ? "Replay" : "Play"}
+        </button>
+        <button type="button" onClick={() => set(0)}>Start</button>
+        <button type="button" onClick={() => set(63)}>First breach</button>
+        <button type="button" onClick={() => set(99)}>Peak</button>
+        <button type="button" disabled={k === lastStep} onClick={() => set(k + 1)}>Next tick</button>
       </div>
-      <Plot
-        lines={growth}
-        x={k}
-        description="Distance peaks at 99 while the remaining sum decreases throughout."
-      />
-      <Slider title="Step" max={500} value={k} set={set} />
       <figcaption>
-        Solid: distance relative to its peak. Dashed: sum left relative to its
-        initial value. Both scales run from zero to 100%. The distance readout
-        uses the starting distance as one unit.
+        Above: the blue path joins tick positions. The vertical scale is enlarged;
+        only part of the current equal-cost ellipse and the 100 mm circle is shown.
+        Below: distance (solid) and squared distance (bars) each use their own peak
+        as 100%. The dashed curve gives the fraction of the initial sum left,
+        including all terms beyond step 500.
       </figcaption>
     </figure>
   );
