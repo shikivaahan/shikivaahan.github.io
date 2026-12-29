@@ -1,0 +1,60 @@
+import Projection from '../app/wobble/Projection'
+
+I wanted to steer a spinning solar sail in stages. Turn it a little, let the wobble die down, then turn it again. How much spin would I have left after a few such manoeuvres?
+
+Put a rate gyro on the sail with its sensitive axis perpendicular to the sheet. There’s a curious possibility even before we get to the steering. During the settling phase the gyro reading can **double** while the spacecraft loses nearly half its rotational energy.
+
+## Two ways to stop the wobble
+
+Replace the sail with a thin circular disc. Its normal, the line through the centre perpendicular to the face, sweeps out a cone about the angular momentum vector. I’ll use a conspicuously wide starting cone: the angle between those two lines is 60°. The gyro reads 1 rad/s.
+
+Imagine first that something inside the disc flexes and heats up a little on every cycle. Nothing outside twists it. The angular momentum stays fixed in space, but as the disc settles, more of that same vector lies along the normal.
+
+Now try an external brake instead. Apply a torque that continually opposes the sideways part of the angular velocity, with no torque about the normal. This time we can take the sideways angular momentum away **without putting any more along the normal**.
+
+Move the slider to zero to see the two cases coincide. Then take out all the sideways momentum. Watch where the tips land on the vertical axis.
+
+<Projection />
+
+The two discs finish with no wobble. One gyro reads 2 rad/s. The other has read 1 rad/s throughout. Both discs have slowed down if you use all three gyro channels and take the length of the angular velocity vector.
+
+## Where the extra spin comes from
+
+Let $A$ be the moment of inertia about any diameter and $C$ the moment about the normal. For a thin disc $C=2A$: each speck of mass contributes its squared distances from two perpendicular diameters added together, times its mass. I chose $A=1$ and $C=2$ in kg·m².
+
+Write $H$ for the magnitude of the angular momentum and $\theta$ for the cone angle. The normal component is $H_z=H\cos\theta$ and the transverse component has magnitude $H_\perp=H\sin\theta$. Divide each by its own moment of inertia to get the respective rates:
+
+$$
+\omega_z=\frac{H_z}{C},\qquad
+\omega_\perp=\frac{H_\perp}{A}.
+$$
+
+That distinction matters. The 60° is an angle to **angular momentum**. Using it to project angular velocity would give the wrong gyro reading.
+
+Initially $H=4$ N·m·s, so $H_z=2$ and $H_\perp=\sqrt{12}$ in the same units. Here is the energy calculation for internal damping:
+
+$$
+T=\frac{H_z^2}{2C}+\frac{H_\perp^2}{2A}.
+$$
+
+The axial motion starts with 1 J and the sideways motion with 6 J. At alignment the entire 4 N·m·s lies along the normal. The axial motion now carries 4 J. Of the six joules the sideways motion lost, three went into spin and three became heat.
+
+This argument compares states of a **nearly** rigid body. It neglects changes in the moments of inertia and any appreciable momentum or stored energy in the moving parts of the damper. A perfectly rigid, isolated, axisymmetric disc conserves both $H$ and $T$. It would keep tracing the original cone indefinitely.
+
+## When energy loss makes the cone wider
+
+Substitute $H_\perp^2=H^2-H_z^2$ into the energy:
+
+$$
+T=\frac{H^2}{2A}+\frac{H_z^2}{2}\left(\frac1C-\frac1A\right).
+$$
+
+At fixed $H$, the sign of the bracket decides which way the blue point can move as energy falls. For the disc, $C>A$, so $|H_z|$ grows. For a long, slender cylinder spinning about its length, $C<A$. The axial reading falls in magnitude and a small initial wobble grows towards end-over-end rotation. For equal moments the energy has no preference. None of these comparisons tells us how quickly a damper works, or even whether a particular damper will keep dissipating all the way to the minimum.
+
+## What sunlight can change
+
+The external brake takes a different route because $d\mathbf H/dt=\boldsymbol\tau_{\rm ext}$ in inertial space. For a rigid symmetric body Euler’s axial equation reduces to $C\dot\omega_z=\tau_z$. The other two rates drop out because the two transverse moments are equal. That explains the horizontal path in the diagram: the brake does negative work but has $\tau_z=0$.
+
+An ideal flat reflecting sail gives a useful example of that torque geometry. Let the light push along the normal through a point displaced in the sheet from the centre of mass. The torque $\mathbf r\times\mathbf F$ lies in the sheet. It has no axial component, but its power $\boldsymbol\tau\cdot\boldsymbol\omega_\perp$ can have **either** sign.
+
+That last detail is the difficulty with the two-stage plan. A fixed offset on a spinning sheet needn’t oppose the wobble. To imitate the brake, I’d have to arrange the offset at the right phase, and check separately how far the momentum direction moved during the steering phase. Actually shifting mass also introduces internal motion that the rigid-disc calculation leaves out. A smaller cone alone wouldn’t tell me how much spin I had saved.

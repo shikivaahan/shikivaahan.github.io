@@ -129,6 +129,10 @@ export const notes = [
     summary: "A rectangle five units high can run under a six. Follow a stack of unfinished rectangles to see exactly when each one has to stop.", related: "axes",
   },
   {
+    slug: "wobble", group: "physics", field: "Spacecraft dynamics", title: "Does damping a wobble slow the spin?",
+    summary: "A spinning disc loses three joules and its axial rate doubles. Apply a braking torque instead and the same gyro can miss the whole manoeuvre.", related: "eclipse",
+  },
+  {
     slug: "quadrature", field: "Numerical integration", title: "The wrong rule that converged at fourth order",
     summary: "A routine returns nothing but zeros and passes a family of tests. Even a working heat solver can hide a scale error.", related: "bessel",
   },
