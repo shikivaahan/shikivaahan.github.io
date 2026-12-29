@@ -47,7 +47,7 @@ export default function Walk() {
           const lane = front(spacing, keepSpeed, clock.progress);
           const active = spacing === h;
           return <button type="button" key={spacing} aria-pressed={active} onClick={() => setSpacing(spacing)}
-            aria-label={`${spacing} metre spacing, ${lane.rate} ticks per second, top speed ${lane.speed} metres per second`}>
+            aria-description={`Top speed ${lane.speed} metres per second`}>
             <span>{spacing} m</span>
             <svg viewBox="0 0 320 40" preserveAspectRatio="none" aria-hidden="true">
               <rect x="80" width="240" height="40" fill="var(--hot)" opacity=".09" />

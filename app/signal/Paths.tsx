@@ -37,7 +37,8 @@ export default function Paths() {
   const count = Math.round(points[tick - 2 * target].mass * total);
   const selected = mode === 0 ? paths.slice(0, 1) : paths;
   const last = Math.min(7, tick);
-  const move = coins[last];
+  const toss = Math.ceil(time);
+  const move = coins[toss - 1];
   const at = (p: number[]) => p[last] + (p[last + 1] - p[last]) * (time - last);
   const showSample = mode === 1;
   const ceiling = Math.max(points[tick].mass, showSample ? .5 : 0);
@@ -56,7 +57,7 @@ export default function Paths() {
       }}>New tosses</button>}
     </div>
     <div className={styles.ruler}>
-      <strong>{mode === 2 ? "Always right" : `Toss ${last + 1}: ${move} · ${move === "HH" ? "right" : move === "TT" ? "left" : "stay"}`}</strong>
+      <strong>{mode === 2 ? "Always right" : toss === 0 ? "Before the first toss" : `Toss ${toss}: ${move} · ${move === "HH" ? "right" : move === "TT" ? "left" : "stay"}`}</strong>
       <span className={styles.trip}>Detector at +4 m</span>
     </div>
     <div className={styles.map}>
