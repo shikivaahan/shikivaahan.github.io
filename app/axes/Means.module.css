@@ -1,0 +1,79 @@
+.controls {
+  display: flex;
+  gap: .4rem .75rem;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: .85rem;
+}
+
+.controls label {
+  display: flex;
+  gap: .5rem;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.controls button {
+  padding: .3rem .6rem;
+  border: 1px solid var(--muted);
+}
+
+.controls button:hover {
+  text-decoration: underline;
+}
+
+.controls button[aria-pressed="true"],
+.lab .pair tbody td.traced {
+  color: white;
+  background: var(--blue);
+}
+
+.controls button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1.5rem;
+  padding-top: .6rem;
+}
+
+.shape {
+  color: var(--muted);
+  margin-block: .2rem .75rem;
+}
+
+.lab .pair table {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+  margin: 0;
+}
+
+.lab .pair table :is(th, td):nth-child(n) {
+  text-align: center;
+  padding: .3rem 0;
+  white-space: nowrap;
+}
+
+.lab .pair td {
+  background: white;
+  font-size: 1.125rem;
+}
+
+.lab .pair td span {
+  display: block;
+  font-size: .8125rem;
+}
+
+.lab .pair td:last-child {
+  background: var(--wash);
+  border-left: 1px solid var(--line);
+}
+
+.error {
+  border-block: 1px solid var(--line);
+  padding: 1rem 0;
+}

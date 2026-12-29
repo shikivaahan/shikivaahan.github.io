@@ -49,6 +49,10 @@ export const notes = [
     summary: "A routine returns nothing but zeros and passes a family of tests. Even a working heat solver can hide a scale error.", related: "bessel",
   },
   {
+    slug: "axes", group: "mathematics", field: "Array programming", title: "The square array that hides a bug",
+    summary: "Subtract a mean from every entry. The shape is right, the grand total is zero and every diagonal entry is correct. Try looking one place to the right.", related: "quadrature",
+  },
+  {
     slug: "flight", field: "Flight testing", title: "The contour map I threw away",
     summary: "I had six simulator climbs and gaps in a performance map. The most useful extra flight would have put a new line right on top of an old one.", related: "gauge",
   },

@@ -1,0 +1,64 @@
+import Means from '../app/axes/Means'
+
+I wanted to know how NumPy knew which way round a vector went. I could multiply a matrix by a one-dimensional array with `x @ q`. When I tried to subtract a one-dimensional array of row averages, I needed an extra dimension.
+
+Here's a case where I'd have been better off getting an error. Take these three rows:
+
+```python
+import numpy as np
+
+x = np.array([[1, 4, 1],
+              [7, 2, 6],
+              [9, 8, 7]])
+
+m = x.mean(axis=1)  # 2, 5, 8
+y = x - m
+```
+
+I want to *centre* each row: measure every entry relative to the average of its neighbours and itself. The 4 in the first row is two above average. What number does the code put in its place?
+
+## Follow the five
+
+The 5 came from the second row. Trace where the subtraction uses it. Then drop the last row by choosing **2 × 3**. Nothing about the 4 or its neighbours has changed.
+
+<Means />
+
+On the square, the 4 becomes **−1**. It lost 5 because it's in the second *column*. The numbers being subtracted are still **row** means. We haven't accidentally centred the columns either.
+
+There are two separate decisions here. `axis=1` tells NumPy to average across the columns, leaving one number for each row. By default the axis we averaged over disappears. We get a list of three numbers, shape `(3,)`. The subtraction gets no record of which axis disappeared.
+
+For subtraction, [NumPy lines up shapes from the right](https://numpy.org/doc/stable/user/basics.broadcasting.html). Two lengths can match exactly, or one can be 1, in which case the same entry serves every position along that axis. Missing leading axes count as ones. So the three means line up with the three columns and the same list serves every row. Drop a row and two means can't line up with three columns.
+
+[Keeping the reduced axis](https://numpy.org/doc/stable/reference/generated/numpy.mean.html) leaves a place for the columns, of length one:
+
+```python
+y = x - x.mean(axis=1, keepdims=True)
+```
+
+Now the means have shape `(3, 1)`. Moving across a row, there's only one mean to choose from. If I already have the list `m`, I can get the same effect with `x - m[:, None]`. The repeated numbers in the diagram show which values get used. NumPy needn't store a full grid of means to do this, though the subtraction does produce a full grid of differences.
+
+## Three checks that pass
+
+Back on the original square, both answers have the expected shape. They agree on the diagonal, where the row and column numbers coincide. Even the sum of the entire answer is zero: either way, each of the three means gets subtracted three times.
+
+The giveaway is the sum of **each row separately**. Row one starts with a total of 6. It should lose three lots of 2. Instead it loses $2+5+8=15$, leaving $-9$. Row three picks up the compensating $+9$. Row two happens to sum to zero even though two of its entries are wrong.
+
+A test I like better still: **add 3 to row 2**. Its mean goes up by 3 as well, so the whole centred array should be unchanged. Watch what happens to the 4 in row one. Changing a different row has moved its result from $-1$ to $-4$.
+
+These small integers and their means are exact here. For general floating-point data I'd allow a tolerance, and check against a simple reference that takes one row at a time:
+
+```python
+expected = np.stack([row - row.mean() for row in x])
+assert y.shape == x.shape
+np.testing.assert_allclose(y, expected, rtol=1e-12, atol=1e-12)
+```
+
+Those tolerances are for double precision at the scale of this example. I'd include a rectangle with both dimensions greater than one. A single row is an unusually forgiving test: the lone mean works everywhere. A single **column** gives a more interesting failure. Try **3 × 1**. Subtracting `(3,)` from `(3, 1)` produces all nine pairwise differences. The three zeros I wanted are there, on the diagonal.
+
+## Why the matrix product worked
+
+In `x @ q`, suppose `q` holds one weight per column. To get the first answer, multiply each entry of the first row by its weight and add the products. For weights `[1, 2, 3]`, that's $1+8+3=12$. The column index has done its job and disappears. This operation is called a *contraction*.
+
+For a one-dimensional right operand, [NumPy's matrix product](https://numpy.org/doc/stable/reference/generated/numpy.matmul.html) temporarily treats `(3,)` as `(3, 1)` and removes that final axis afterwards. With two input rows the result has shape `(2,)`. Supply an actual column `(3, 1)` and the result stays `(2, 1)`. Supply an actual row `(1, 3)` and the inner lengths 3 and 1 don't match.
+
+So I can use exactly the same vector of three weights in `x - q` and `x @ q`. With subtraction I get three differences per row. With the product I get one weighted sum per row. My list of means only looked like a list of weights because I happened to have as many rows as columns.
