@@ -145,6 +145,10 @@ export const notes = [
     summary: "A shallower tube stretches the distance between two readings. A degree of error in the pencil marks can more than undo the gain.", related: "gauge",
   },
   {
+    slug: "arrow", group: "mathematics", field: "Statistical mechanics", title: "Can an arrow survive an Ising energy?",
+    summary: "One spin copies its neighbour. The other insists on disagreeing. Their energy table is identical to that of two spins that prefer to agree.", related: "thermometer",
+  },
+  {
     slug: "thermometer", field: "Statistical physics", title: "Taking a temperature from one snapshot",
     summary: "An old network experiment, 57 binary choices and seven independent cycles. How much can one frozen pattern tell us about the process that produced it?", related: "shape",
   },

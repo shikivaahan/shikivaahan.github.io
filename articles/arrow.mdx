@@ -1,0 +1,52 @@
+import Square from '../app/arrow/Square'
+
+If I follow you and you don't follow me, which way should I draw the arrow? The record of the follow points from me to you. If the arrow means that I might read something you wrote and change my mind, I'd draw it the other way round.
+
+I was trying to decide how to represent interactions between accounts in an Ising model. I wanted to put a plus or minus sign on each account according to its position on a particular question. Even granting that I could do this reliably, I had a more basic problem. Would it make any difference which way I drew the arrow?
+
+The [simulation we ran on a reply graph](/thermometer/) used undirected edges. Here I'll keep the arrows right up to the point of calculating the energy, on a graph small enough to see exactly where they go.
+
+## The cost of changing one mind
+
+Call the two signs, or *spins*, $a$ and $b$. Give the arrow from A to B a weight $u$, and the return arrow a weight $v$. A positive weight rewards agreement, a negative one rewards disagreement. Write down a contribution from each arrow and take their average, so that two unit weights give the usual unit interaction:
+
+$$
+E(a,b)=-\frac{u\,ab+v\,ba}{2}=-\frac{u+v}{2}ab.
+$$
+
+I can give the whole weight to one arrow, split it equally, or even give one arrow a weight of $3$ and the other $-1$. As long as the sum is $2$, agreement scores $-1$ and disagreement scores $+1$. That accounts for all four possible states. I could give you the energy of **every** state and you still couldn't tell which graph I'd used.
+
+Suppose I want to update B. It's tempting to look up the arrows pointing into B, work out how much worse or better B would do by flipping, and call that the change in energy. But flipping B also changes the product on the arrow **leaving** B. Subtracting the two energies gives
+
+$$
+E(a,-b)-E(a,b)=(u+v)ab.
+$$
+
+Take $u=0$, $v=2$. Nothing points into B. Yet if the spins disagree, flipping B lowers the energy by two. The choice between summing incoming arrows and computing an energy difference has just decided whether a spin with no input changes its mind.
+
+## One lap of the square
+
+Here's a different use for the same numbers. On B's turn, let B copy A if $u$ is positive and take the opposite sign if it's negative. On A's turn use $v$ instead. A zero weight means leave the spin alone. Nobody gets to consult an outgoing arrow.
+
+Start with $u=3$ and $v=-1$. B copies A on the first turn. Now they agree. Predict what A will do on the second turn, then compare the two rules. Under **Lower the energy**, a spin flips only if doing so strictly lowers $E$.
+
+<Square />
+
+With the incoming rule, A breaks the agreement that B has just made. B diligently copies A again. Four flips take us through every state and back to the start. Move the slider all the way to the left and B initially sits still. Then they go round the square the other way.
+
+The two stops just either side of the centre are worth trying too. Here there's only one arrow. From the same initial disagreement, one setting ends with two pluses and the other with two minuses. So even if I insist on nonnegative weights, the direction can decide whose sign survives. I needed the negative weight for the lap, not for the distinction.
+
+The lap rules out a more ambitious rescue. Perhaps I just wrote down the wrong energy. Could *some other* number assigned to each pair of signs decrease strictly whenever the incoming rule makes a flip? After four decreases it would have to be smaller than itself. This argument depends on changing one spin at a time and requiring strict descent. A thermal simulation that sometimes accepts an uphill move has made no such promise.
+
+## What the multiplication forgets
+
+On a larger graph write $J_{ij}$ for the weight from $i$ to $j$. The same cancellation takes place separately on every pair in $-s^{\mathsf T}Js/2$. In fact the signs don't matter. For any real vector $x$, transposing a single number leaves it unchanged, so
+
+$$
+x^{\mathsf T}Jx=x^{\mathsf T}J^{\mathsf T}x
+=x^{\mathsf T}\frac{J+J^{\mathsf T}}{2}x.
+$$
+
+I can replace the matrix by its symmetric part **inside that expression**. Do the same thing to the incoming signals $J^{\mathsf T}s$ and I've changed the experiment. With both spins positive, the signals in the example with opposing weights are $(-1,3)$. Symmetrising turns them into $(1,1)$ and stops the chase.
+
+This puts a limit on what I'd learn by getting better at labelling comments. Even a perfect record of which pairs agree, scored with this energy, would leave the split between the arrows undetermined. To test the copying rule I'd want to know, among other things, what B saw *before* B changed sign. A reply tells me who addressed whom. It doesn't tell me what B would have done without it.

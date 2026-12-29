@@ -1,0 +1,43 @@
+.square svg {
+  display: block;
+  margin: 0 auto 1rem;
+  width: 26rem;
+  text-anchor: middle;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.controls button {
+  background: white;
+  color: var(--blue);
+  border: 1px solid currentColor;
+  padding: .45rem .75rem;
+  border-radius: .25rem;
+  font: inherit;
+}
+
+.controls button[aria-pressed='true'] {
+  background: var(--blue);
+  color: white;
+}
+
+.controls button:disabled {
+  border-color: var(--line);
+  color: var(--muted);
+}
+
+.controls button:enabled:hover { text-decoration: underline; }
+
+.weights {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  max-width: 24rem;
+  margin: 1.25rem auto 0;
+  font-weight: 600;
+}
