@@ -27,7 +27,7 @@ function Tube({ angle, slip, wall, stress }: {
   return <div className={styles.tube} style={{ color: colour }}>
     <strong>{open ? "Slit" : "Intact"}</strong>
     <div>{degrees.toFixed(open ? 2 : 4)}°</div>
-    <svg viewBox="0 0 184 256" width="100%" aria-hidden="true">
+    <svg viewBox="0 0 184 260" width="100%" aria-hidden="true">
       <g fill="none" stroke="currentColor">
         {[0, 1].map(h => <ellipse key={h} cx="92" cy={146 - 97 * h} rx="70" ry="31" strokeDasharray="3 3" opacity=".4" />)}
         {mesh.slice(1, -1).map(s => <path key={s} d={`M${point(s, 0)} L${point(s, 1)}`} opacity={s > .25 && s < .75 ? .14 : .35} />)}
@@ -44,7 +44,7 @@ function Tube({ angle, slip, wall, stress }: {
         const dx = (open ? n : 1) * 49 * stress / (open ? fullLoad.slitStress : fullLoad.closedStress);
         if (!dx) return null;
         const head = Math.sign(dx) * Math.min(5, Math.abs(dx) / 2);
-        return <g key={n} transform={`translate(92 ${231 + n * 10})`}>
+        return <g key={n} transform={`translate(92 ${231 + n * 23})`}>
           <path d={`M0 0 H${dx} m${-head} -3 L${dx} 0 l${-head} 3`} fill="none" stroke="currentColor" strokeWidth="1.8" />
         </g>;
       })}
