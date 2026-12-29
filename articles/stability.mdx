@@ -1,12 +1,16 @@
 import {Stability, Envelope} from '../app/figures'
 
-My first sketch was wrong before I’d drawn the second point. A control exercise gave me two eigenvalues of 0.99. I imagined each step taking the system a little closer to rest. Try multiplying out the first step:
+Suppose a disturbance moves a mechanism 3 mm from its resting position. There's a stop 100 mm away in every direction. I can prove that, left alone, the mechanism always returns to rest. Is it safe to leave it alone?
+
+Here's a two-coordinate model from a control exercise. At every tick, add the second coordinate to the first. Then shrink both by 1%. Start one unit straight above the origin. In matrix notation:
 
 $$
 x_{k+1}=0.99\begin{pmatrix}1&1\\0&1\end{pmatrix}x_k,\quad x_0=\begin{pmatrix}0\\1\end{pmatrix}.
 $$
 
 Both coordinates become 0.99. The distance from the origin jumps from 1 to about 1.40. What bothered me more was the proposed proof of stability. It added up squared distances. Surely that sum was growing too?
+
+Scale that starting unit to 3 mm. To hit the stop, the distance would have to grow by a factor of just over 33. Keep an eye on the solid curve below.
 
 ## Which end of the sum moves?
 
@@ -124,5 +128,9 @@ $$
 Each step loses $x_1^2$. Starting at $(0,0,1)$ gives values $1,1,1,0,0,\ldots$. Infinitely many flat steps follow, but no nonzero **starting** state can survive three flat steps. Add the three losses: $x_1^2+x_2^2+x_3^2$. Equivalently, the only trajectory that remains in the zero-loss plane forever is the origin.
 
 This is the invariant-set question behind LaSalle’s principle in miniature. It also suggests a way of building a strict certificate from a weak one: sum $V(x)+V(Ax)+V(A^2x)$. Its one-step change telescopes to $V(A^3x)-V(x)=-V(x)$. The same moving-tail idea works again, this time with just three bars.
+
+I ran into the same question when thinking about control. If an actuator can’t change the energy at this instant, is there any point in having it? Picture a mass on a spring at the end of its swing. Its velocity is zero, so any finite force delivers zero power at that instant. A damper that applies a force $-cv$ at velocity $v$ removes power $cv^2$. Right now it does nothing.
+
+But the spring pulls the mass away from the turning point. It can’t *stay* there. With positive stiffness and damping, the only motion that keeps losing no energy is rest at the centre. That’s the distinction I missed: no influence on the instantaneous energy change doesn’t imply no influence on the trajectory. And if the stop is too close, neither argument proves we’ll avoid it.
 
 The finite-time envelope and ellipse comparison are new calculations for this article. [Model functions](https://github.com/shikivaahan/shikivaahan.github.io/blob/main/app/models.ts) · [Independent iteration and direction checks](https://github.com/shikivaahan/shikivaahan.github.io/blob/main/tests/models.mjs)

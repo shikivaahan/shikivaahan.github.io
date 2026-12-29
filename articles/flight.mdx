@@ -1,5 +1,7 @@
 import PowerMap from '../app/flight/PowerMap'
 
+If I had time for one more flight, should I fly a speed I’d never tried, or repeat one I’d already flown? I wanted a map of the fastest way to climb. On the map below, a repeat would put a white line almost exactly on top of another one.
+
 ## The missing flights
 
 The white lines are the part of this picture I still trust. They show where I flew our team’s conceptual fighter trainer in X-Plane 10. In my flight analysis I wanted to know how much power the simulated aircraft had left to climb or accelerate. The colours were supposed to tell me.
@@ -12,6 +14,8 @@ The white lines are the part of this picture I still trust. They show where I fl
 </figure>
 
 I had six climbs but only five nominal speeds. I held **150, 200 and 300 knots indicated** at full throttle, and **150, 250 and 350** at 80%. As the air thinned, true airspeed rose. Each constant indicated airspeed (KIAS) run swept out a curve on the true airspeed (TAS) axis.
+
+The distinction matters even before calculating power. Imagine holding your hand out into a stream of air. To feel the same push in thinner air, you need a faster stream. The cockpit speed indicator responds to a pressure difference, so holding its reading steady in a climb can mean accelerating through the air. Even a perfectly flown test has to pay for that acceleration.
 
 My next idea was to fill the gaps: 175 and 225 KIAS at 40%, then 275 and 325 at 60%. But consider the two climbs at 150. At the same altitude and true airspeed, which one should set the colour? And if the point of the exercise was to find out what the aircraft could do at full power, why was I about to fly four more part-throttle climbs?
 
@@ -31,6 +35,8 @@ The first script kept points within 5 KIAS of each target, rejected sink rates b
 </figure>
 
 The first calculation was $V\dot h/g$, where $V$ is true airspeed, $h$ altitude and $g$ gravitational acceleration. That's a length. The second dropped the division by $g$, making it a squared speed. Both return zero for a level acceleration. Yet a jet gaining speed in level flight is storing energy that it could later trade for height.
+
+An easy way to put the two gains on the same scale is to ask how high I could coast if I could trade all my speed for height without losses. At 100 m/s I have about 510 m in reserve. At 110 m/s I have 617 m. Gain that speed in ten seconds without climbing and I’m still banking the equivalent of nearly 11 metres of height every second.
 
 For a point mass in still air, divide mechanical energy by weight $W$ to get energy height $E_s$. Differentiate it, and use the force balance along the flight path:
 

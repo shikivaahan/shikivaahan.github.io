@@ -90,7 +90,7 @@ export default function Power() {
         className="my-2 w-full"
         viewBox="0 0 434 198"
         role="img"
-        aria-label={`Shadow removes ${(-work).toFixed(1)} joules per kilogram over ${duration.toFixed(1)} minutes. The dashed line is the missing power.`}
+        aria-label={`Optical power from noon to noon. The sail receives ${work.toFixed(1)} joules per kilogram over the orbit, with ${duration.toFixed(1)} minutes in shadow.`}
       >
         <rect
           x={x(L)}
@@ -140,7 +140,7 @@ export default function Power() {
         {duration === 0 ? "No eclipse" : `${duration.toFixed(1)} min in shadow`}{" "}
         · Light {work.toFixed(1)} J/kg · Drag −{loss.toFixed(1)} J/kg
         <br />
-        <strong>Net Δa: {change.toFixed(1)} m per orbit</strong>
+        <strong>Change in semi-major axis (Δa): {change.toFixed(1)} m per orbit</strong>
       </div>
       <div className="grid gap-x-6 gap-y-1 sm:grid-cols-2">
         <Range
@@ -198,10 +198,11 @@ export default function Power() {
         </label>
       </div>
       <figcaption>
-        One circular pass, starting at local noon. Blue is delivered power; the
-        dashed section is what the shadow removes. Drag acts throughout and is
-        included in Δa, not in the curve. Each elevation resets the normal
-        relative to the Sun. At 90° the noon axis is the limiting one.
+        Noon is 0°, midnight is 180°. Blue is delivered power; the dashed
+        section shows what the shadow removes. Drag acts throughout and is
+        included in Δa, not in the curve. Positive tilt points the front normal
+        towards the shadow exit. Each elevation resets the normal relative to
+        the Sun. At 90° the noon axis is the limiting one.
       </figcaption>
     </figure>
   );

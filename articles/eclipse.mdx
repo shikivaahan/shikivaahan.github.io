@@ -2,30 +2,57 @@ import Shadow from '../app/eclipse/Shadow'
 import Power from '../app/eclipse/Power'
 import Flight from '../app/eclipse/Flight'
 
-I wanted to know how to point a solar sail **once**, at deployment. The spacecraft could spin about the sail normal, but I couldn't count on being able to turn the sail twice every orbit.
+Give me a spacecraft that runs on sunlight and a choice of two orbits. In one, the sail spends almost the entire time in the Sun. In the other, Earth cuts off the light for more than a third of every lap.
 
-One suggestion was to fly along the day–night boundary. That would give me plenty of sunlight. But in the ideal dawn–dusk geometry the Sun is directly above the orbital plane. Put the sail normal in the plane, where I wanted the thrust, and the sail presents its *edge* to the Sun. Tip it out of plane and it catches light, but now the same force acts on both halves of the orbit. Where would the net energy come from?
+I'd like the second one. But I'd want to know which way the sail was tilted before I agreed to fly it.
 
-That was the question behind my orbital modelling for [Project Svarog](https://www.linkedin.com/posts/shiki-vaahan_pdf-feasibility-of-passive-sma-gain-in-activity-7368263779819737090-iaFl). The team's stratospheric deployment work and an orbital propulsion demonstration are different experiments. The results here are calculations, not flight measurements.
+The catch in my part of [Project Svarog](https://www.researchgate.net/publication/394482239_Feasibility_of_Passive_SMA_Gain_in_LEO_Simulation_and_Stratospheric_Demonstration_of_a_Solar_Sail_CubeSat) was that I could choose where the sail pointed **once**, at deployment. Picture a thin mirror spinning like a frisbee. The spin helps it keep facing the same way relative to the stars. Turning about its own axis does nothing to steer the reflected light.
 
-The alternative I was sceptical of was to arrange for a long eclipse. In one of the new simulations below, after fourteen days the shadow makes the difference between gaining and losing energy. Yet the spacecraft that gains energy passes **50 km below its starting altitude**.
+I wanted to raise the orbit. [LightSail 2](https://doi.org/10.3390/aerospace10070579) could turn its sail twice per revolution, catching the light when the push helped and turning edge-on when it hurt. I couldn't count on either turn. Could Earth do the switching for me?
 
-## The missing part of the orbit
+## Why the second half undoes the first
 
-Take a circular reference orbit and freeze the direction of sunlight for a revolution. For now the sail normal is fixed in inertial space. An ideal flat sail can spin about that normal without changing its force.
+A photon carries momentum. When it bounces off a mirror, the mirror gets a push perpendicular to its surface. Hold the mirror at a fixed angle to a steady beam and you get the same push for as long as the light is on.
+
+Now look down on a circular orbit. Put the Sun on the right and tilt the mirror so the push points up and left. At **noon**, on the right of the circle, the spacecraft is moving up. The upward part of the push helps it along. Half a lap later, at **midnight**, it's moving down. If the light could get through Earth, the very same push would slow it down.
+
+That difference matters because I'm interested in *work*, the energy the push transfers to the orbit. A one-newton push to the left adds one joule for every metre travelled left and takes back one joule for every metre travelled right. Travel straight up and that leftward push does no work. It can still turn you.
+
+Trace any closed loop. However untidy the route, you must travel as far left as right, and as far up as down. **Every joule a constant push puts in, it takes back.** Leave the light on longer and you do get more *impulse*, the force multiplied by the time it acts. You don't necessarily get more orbital energy.
+
+Try it with the light **always on**. Move from noon to 180°, then switch on **Earth’s shadow**. The figures under the slider add up the gains and losses over an entire lap, in joules per kilogram of spacecraft.
 
 <Shadow />
 
-In full sunlight the acceleration $\mathbf b$ is constant in this approximation. Integrate the specific power $\mathbf b\cdot\mathbf v$ around a closed path. The result is zero, even on an ellipse, since $\oint d\mathbf r=0$. A hard shadow switches that acceleration off from entry $P$ to exit $Q$. What's left is
+I was sceptical that the timing could work. I wanted the shadow on the leg coming back towards the Sun, when the sail seemed to be pushing against a headwind. But the shadow starts while the spacecraft is still going *away* from the Sun. With the +30° tilt, Earth even blocks some useful light. Why does the sail come out ahead?
+
+Look at just the dark arc from P to Q. The spacecraft goes left and then comes back exactly as far right. So the leftward push would have broken even there. **It also travels an Earth diameter downwards.** An upward push would have charged us for every metre of that drop. Earth has switched it off.
+
+Try the other two tilts. Face the Sun squarely and you get the strongest push, all of it leftwards. No gain. Reverse the tilt and you spend exactly the same time in the dark but now miss out on a helpful downward push. You lose energy.
+
+The headwind analogy bothered me enough to ask a separate question: can light help even while I'm moving towards the Sun? Set the mirror back to +30° and stop at **345°**. The spacecraft is heading right and mostly up. The push is left and up. It costs a little energy going right, but earns more going up. Nothing has to pull the mirror towards the Sun.
+
+## How to choose a launch direction
+
+My original search was for a Sun-synchronous orbit. Earth's slight bulge turns the plane of such an orbit just fast enough to keep the equator crossing at roughly the same local solar time each day. Dawn and dusk seemed promising: plenty of light, the same arrangement day after day.
+
+Draw the limiting case with the Sun directly above the orbital plane. I wanted the push to lie in that plane, so it could all go into changing the motion around Earth. But then a perfect mirror presents its *edge* to the Sun. Tip it to catch some light and I get thrust, but without a shadow I'm back to the closed loop. I dropped the requirement to keep the geometry all year and asked what launch direction might work for even a month.
+
+The straight line joining P to Q, called the shadow chord, gives a design rule. I want as much push as possible **from Q back towards P**. With the Sun in the plane, the chord spans a whole Earth diameter. Lift the Sun above the plane and the chord shrinks, eventually to nothing. As for the mirror, tipping it further directs a larger fraction of the push upwards but intercepts less light. Near edge-on there's hardly any push left to direct.
+
+For a perfect mirror the best compromise is **35.26°**. That's the angle between the Sun direction and the *normal*, a line sticking straight out of the mirror's bright face. In the original launch study we measured pitch from the local outward vertical, positive in the direction of travel. Here I measure from the Sun, positive towards the shadow exit. Even at noon in the picture, when the two reference lines coincide, the positive senses are opposite. A quarter of an orbit later the local vertical has turned 90° and my mirror hasn't moved relative to the stars.
+
+<details>
+<summary>Derivation: why the chord works, and where 35.26° comes from</summary>
+
+Take the Sun as fixed for one lap and evaluate the force on the unperturbed path. The optical acceleration in full light is a constant vector $\mathbf b$. The rate of work per kilogram is $\mathbf b\cdot\mathbf v$, where $\mathbf v$ is velocity. Integrating over a closed path gives zero, even on an ellipse, since $\oint d\mathbf r=0$. Subtract the work from shadow entry $P$ to exit $Q$:
 
 $$
 W_{\rm light}=-\int_P^Q \mathbf b\cdot d\mathbf r
 =-\mathbf b\cdot(\mathbf r_Q-\mathbf r_P).
 $$
 
-Just before local midnight the spacecraft in the diagram is moving mostly downwards. The force, if present, would point up and left. At midnight it would do negative work. The shadow removes that loss. Reverse the tilt and it removes a gain instead.
-
-I had also wondered how light could possibly help a sail travelling **towards** the Sun. It can't push the sail sunwards. But a tilted mirror can push sideways; if the spacecraft has enough velocity in that direction, the dot product is positive. The inbound half of the orbit and the negative-power half needn't coincide.
+This is exact for a prescribed closed path and a sharp shadow. For a spacecraft free to respond to the force, it's a first-order estimate. The next lap needn't close.
 
 Here is the sign convention I'll use. Let $\hat{\mathbf s}$ point **to** the Sun and $\hat{\mathbf q}$ point from entry to exit. For a circular orbit in a cylindrical shadow these are perpendicular. Choose the illuminated face's outward normal to be
 
@@ -44,7 +71,7 @@ $$
 
 One cosine comes from the intercepted beam. A second enters because a specular reflection reverses only the normal component of photon momentum. At normal incidence this gives $P_\odot B$ for an absorber and $2P_\odot B$ for a mirror, both away from the Sun. Off normal, simply multiplying a force along the normal by a single reflectivity coefficient won't reproduce both cases.
 
-## How much shadow is useful?
+The absorbed light pushes along the incoming beam, at right angles to the chord. Only the reflected part contributes to this work.
 
 Let $\beta$ be the Sun's elevation above the orbit plane, $a$ the circular radius and $R$ Earth's radius. At angular distance $\delta$ from midnight, the distance squared to the Sun–Earth axis is $a^2(1-\cos^2\beta\cos^2\delta)$. Setting it to $R^2$ gives the eclipse half-angle:
 
@@ -59,34 +86,56 @@ $$
 W_{\rm light}=4P_\odot B f\,a\sin\delta\,\cos^2\alpha\sin\alpha.
 $$
 
-At zero elevation, $a\sin\delta=R$. Going from 700 to 800 km shortens the eclipse fraction but leaves the ideal work **per revolution** unchanged. And an absorber, however large, gets zero work here: its force is perpendicular to the chord. This last conclusion needn't hold on an eccentric orbit with an oblique chord.
+At zero elevation, $a\sin\delta=R$. Going from 700 to 800 km shortens the eclipse fraction but leaves the ideal work **per revolution** unchanged. The zero result for an absorber needn't hold on an eccentric orbit with an oblique chord.
 
-For a fixed eclipse, put $u=\sin\alpha$. The tilt factor is $u-u^3$, largest at $u=1/\sqrt3$, or $35.264^\circ$. This maximises the work on one frozen circle. It says nothing yet about the next perigee.
+For a fixed eclipse, put $u=\sin\alpha$. The tilt factor is $u-u^3$, largest at $u=1/\sqrt3$, or $35.264^\circ$.
+
+</details>
+
+There's a precedent for using the shadow to keep a spacecraft aloft. [Colombo and McInnes](https://doi.org/10.2514/1.52140) studied tiny spacecraft whose *elliptical orbits* turn with the Sun to preserve a useful asymmetry. On a tilted ellipse the shadow entry and exit can be different distances along the incoming beam. My starting circle has no such advantage. The tilt of the **mirror** supplies the sideways force instead.
 
 ## The sail is also a brake
 
-Start with still air of uniform density $\rho$ and drag coefficient $C_D$. Drag sees either face. Its effective area is $A|\hat{\mathbf n}\cdot\hat{\mathbf v}|$, with **two** peaks each revolution. Using a signed projection would make the atmosphere propel the sail for half the orbit.
+At 700 km the atmosphere in my first model is thin enough that a perfect mirror just wins. With the Sun in the orbital plane, the mirror at 35.26° and 100 m² of sail on a 10 kg spacecraft, one revolution earns **446 J/kg** from light and costs **414 J/kg** in drag. Let just a tenth of the light be absorbed instead of reflected and the orbit loses energy.
 
-If $g$ is the length of the normal's projection into the orbit plane, that absolute sinusoid integrates to $4g$ over $2\pi$ radians. Use $v^2=\mu/a$ and $ds=a\,d\theta$ to find the specific work:
+Why not put up more sail? Imagine sewing on a second sheet. It intercepts twice as many photons, but it also sweeps up twice as much gas. In this model, **making the sail bigger cannot turn a loss into a gain**. Flying higher can. At 800 km I still get 446 J/kg from the mirror, but the drag bill comes down to 122 J/kg. The fraction of light that has to reflect like a mirror to break even drops from 92.8% to 27.3%.
+
+To express that difference in metres, think of an ellipse. Measure the nearest and farthest distances from Earth's centre and take their average. That's the **semi-major axis**, $a$. In ordinary two-body gravity the more orbital energy you have, the larger $a$ is. On a circle it's just the radius. On an ellipse that average can go up while one of the two distances goes down.
+
+Try a sail that reflects 70% of the light like a mirror and absorbs the rest. At 700 km it loses about **26 metres** of semi-major axis per lap. Switch to 800 km and it gains **49 metres**. Double the area per kilogram at either altitude. Then raise the Sun until the eclipse disappears. The blue line shows how fast light adds energy above zero or takes it away below zero. The dashed line is the part Earth switches off.
+
+<Power />
+
+<details>
+<summary>How the drag, power and change in orbit size are calculated</summary>
+
+The chart shows optical power, the rate of energy transfer per kilogram. Its signed area against time gives the work. On the reference circle, angle advances at a constant rate, so equal widths represent equal times. The still air has uniform density $\rho$, either $2.36\times10^{-14}$ at 700 km or $6.95\times10^{-15}\,\mathrm{kg/m^3}$ at 800 km before scaling. These are inputs from the exponential model below, not forecasts. I use a drag coefficient $C_D=2.2$.
+
+Drag sees either face. Its effective area is $A|\hat{\mathbf n}\cdot\hat{\mathbf v}|$, with **two** peaks each revolution when the normal has an in-plane component. Using a signed projection would make the atmosphere propel the sail for half the orbit. As above, $B=A/m$, $\alpha$ is the tilt from the Sun direction, and $\beta$ is the Sun's elevation.
+
+Let $\mu$ be Earth's gravitational parameter. If $g$ is the length of the normal's projection into the orbit plane, that absolute sinusoid integrates to $4g$ over $2\pi$ radians. Multiply the drag acceleration $\tfrac12\rho C_D B v^2|\hat{\mathbf n}\cdot\hat{\mathbf v}|$ by distance, with a minus sign. Use $v^2=\mu/a$ and $ds=a\,d\theta$ to find the work per kilogram:
 
 $$
 W_D=-2\rho C_D B\mu g,\qquad
 g=\sqrt{\cos^2\alpha\cos^2\beta+\sin^2\alpha}.
 $$
 
-Both terms scale with $B$. **Making the sail bigger cannot change the sign of this first-orbit budget.** It can change how rapidly the spacecraft leaves the conditions under which I calculated it.
+Both optical and drag work scale with $B$. For a Kepler orbit the energy per kilogram is $\mathcal E=-\mu/(2a)$. To first order, $\Delta a=2a^2(W_{\rm light}+W_D)/\mu$. With 70% specular reflection at the optical optimum and $\beta=0$, this gives **−25.6 and +49.2 metres per orbit** respectively.
 
-<Power />
+</details>
 
-Try switching from 700 to 800 km without changing the sail. Then return to 700 km and turn the specular fraction up to 100%. The reference densities are $2.36\times10^{-14}$ and $6.95\times10^{-15}\,\mathrm{kg/m^3}$ respectively, from the exponential atmosphere used below. They are model inputs, not forecasts.
+## Can I raise the orbit and still hit more air?
 
-At $\beta=0$, $B=10\,\mathrm{m^2/kg}$, $C_D=2.2$ and the best optical tilt, a perfect mirror delivers **446 J/kg**. The 700 km drag bill is **414 J/kg**. The mirror needs at least 92.8% specular reflection just to break even in this model. At 800 km the bill is 122 J/kg and the threshold is 27.3%.
+I wondered whether the high point, *apogee*, would rise while the low point, *perigee*, stayed roughly where it was. That would make the drag estimate rather reassuring. At least I wouldn't be dipping any deeper into the atmosphere.
 
-For a Kepler orbit, $\mathcal E=-\mu/(2a)$. To first order, $\Delta a=2a^2\Delta\mathcal E/\mu$. With 70% specular reflection the two predictions are **−25.6 and +49.2 metres per orbit**. The margin at 700 km is small enough that the optical law, the atmospheric model and the distinction between a peak and an endpoint all matter.
+Here's a way to see what could go wrong. Give a spacecraft on a circle a small kick straight outwards. It's moving sideways, so at first order the kick does no work. But now it's travelling outwards at a radius that used to be constant. It will reach a high point and come back through the old circle to a new low point. A push can change the **shape** of the orbit far more than its size.
 
-## What the chord misses
+Take the 700 km perfect mirror and turn off drag. The energy gain predicts an increase of **112 m** in the average of those two distances after one lap. Calculating the shape separately gives a change of **334 m** in their half-difference. Add the two and apogee rises **446 m**. Subtract them and perigee falls **222 m**. Even the face-on sail, which broke even on work, can raise its apogee by about half a kilometre.
 
-Suppose I remove drag altogether. Does the 112 m increase in semi-major axis predicted for the perfect mirror at 700 km mean that the whole orbit moves up? I initially considered the possibility that perigee would stay roughly fixed while apogee rose. There's a way to test this without waiting for a long propagation.
+<details>
+<summary>Predicting both ends of the ellipse and checking against an integration</summary>
+
+The eccentricity $e$ measures how far the ellipse departs from a circle: its extreme radii are $a(1\mp e)$. Rather than track the direction of perigee, which isn't defined on the starting circle, use a vector pointing to perigee with length $e$. It starts at zero.
 
 Work measures energy. To find the shape, differentiate the eccentricity vector $\mathbf e=\mathbf v\times\mathbf h/\mu-\hat{\mathbf r}$, where $\mathbf h=\mathbf r\times\mathbf v$. On the initial circle, write the perturbation as radial and transverse accelerations $b_R,b_T$. The two cross-product terms give
 
@@ -108,21 +157,30 @@ $$
 
 Even **without** eclipse, putting $L=\pi$ leaves a nonzero change in shape for a nonzero in-plane force. Zero net work was never a promise that the trajectory would close.
 
-For the perfect mirror above, $a|\Delta\mathbf e|=334$ m. Since $r_{p,a}=a(1\mp e)$, the first-order predictions are **222 m down at perigee and 446 m up at apogee**. A Cartesian integration for one initial period, with a fixed Sun at 1 au, point gravity and a cylindrical shadow, gave 333.84 m for the eccentricity term against 333.83 m analytically. Facing the Sun squarely gave less than 0.2 J/kg of net work in magnitude, but an eccentricity term of **521 m**.
+For the perfect mirror above, $a|\Delta\mathbf e|=334$ m. A Cartesian integration for one initial period, with a fixed Sun at 1 au, point gravity and a cylindrical shadow, gave 333.84 m for the eccentricity term against 333.83 m analytically. Facing the Sun squarely gave less than 0.2 J/kg of net work in magnitude, but an eccentricity term of **521 m**.
 
-This is why a maximum semi-major-axis plot can be so misleading. In an earlier 700 km simulation, I found three quite different answers in the same saved history: about +15 km at the highest point of the first fortnight, +10 km at the end of that fortnight and −13 km at day 75. Even the sampling deserved a check: 129,601 rows represented 64,801 distinct times, with each noninitial sample recorded twice. The repeats don’t change a maximum. Giving each post-start row the nominal 100 seconds in a right-endpoint work sum would double the result. Weighting by actual differences in timestamp gives duplicates zero duration.
+</details>
 
-Those were results from an earlier model, not benchmarks for the one below. A check on the force convention was more consequential than the row count. At normal incidence a passive plate must push away from the source; at 60° a perfect mirror must deliver a quarter of its face-on force. An earlier implementation I examined used a positive force along a Sun-facing normal with a single projected cosine. I can't establish a version match for every old run. Rather than use the old gain map to choose a launch attitude, I set up a new experiment with explicit face properties.
+I had another reason to be wary of a claim that the orbit “went up”. In one earlier 700 km simulation, the semi-major axis was up about 15 km at its peak in the first fortnight, up 10 km at the end of that fortnight and **down 13 km** at day 75. A search for the greatest gain, including the starting instant, can't possibly return a negative number. Even an orbit that decays from launch gets a zero.
+
+Our [original study](https://www.linkedin.com/posts/shiki-vaahan_pdf-feasibility-of-passive-sma-gain-in-activity-7368263779819737090-iaFl) favoured a northbound equator crossing near 01:30 local solar time. I wouldn't treat that as a launch prescription. For one thing, noon can give just as long an eclipse as midnight. And one version of the force model I examined pushed *along* a Sun-facing normal with a single projected cosine. A perfect mirror has to push away from the source and at 60° it should deliver a quarter of the face-on force. I can't match every old run to a code version. So I ran a separate experiment with explicit optical properties and a check on the energy at a specified date.
 
 ## Let the Earth and Sun move
 
-The following runs use [leo-dynamics](https://github.com/shikivaahan/leo-dynamics), my C++ spacecraft dynamics library, through its Python interface. They start with a circular osculating orbit at **800 km**, inclination $98.2^\circ$, at the ascending node. The Sun and the spacecraft both start along the positive equatorial $x$ axis as seen from Earth. The spacecraft is on the noon side, heading north. The initial front normal tips $35.264^\circ$ from the Sun *against* that velocity; the normal then stays fixed in inertial space.
+If I let the orbit change shape, the atmosphere thin with height and the Sun move across the sky, will the eclipse still make the difference between gaining and losing energy?
+
+I used [leo-dynamics](https://github.com/shikivaahan/leo-dynamics), my C++ spacecraft dynamics library, through its Python interface. Start the sail at noon on a circular orbit **800 km** above Earth, heading north across the equator. The orbit goes nearly over the poles. Tip the front normal $35.264^\circ$ from the Sun *against* the direction of travel, then hold it fixed relative to the stars.
 
 The plate has 100 m² of area, total vehicle mass 10 kg and identical faces, each 70% specular and 30% absorbing. Two faces let the wind hit either side; they don't double the illuminated area. The atmosphere now co-rotates with Earth. Drag uses velocity relative to the air, but its **orbital power** still uses inertial velocity.
 
-The Sun follows an ideal circular year at 1 au with $23.44^\circ$ obliquity, starting at the March equinox. A uniform solar disk gives partial illumination at the shadow edges. Earth gravity includes the axisymmetric oblateness term $J_2$. The orbit plane precesses and the Sun moves; neither carries the inertial spin axis along with it.
+The top chart converts the energy gained into the number of kilometres it would add to the starting orbit's semi-major axis, to first order. Think of this as a unit of energy. The bottom chart answers a different question: how high above Earth did the spacecraft actually fly?
 
-There is a measurement trap here. With $J_2$, even an unpowered spacecraft's instantaneous two-body semi-major axis oscillates. To measure non-gravitational work I use the conserved energy of the **gravity model actually integrated**:
+<details>
+<summary>Why I don't read the energy gain from the simulated semi-major axis</summary>
+
+The initial two-body orbit has inclination $98.2^\circ$ and starts at the ascending node, with the Sun and spacecraft along the positive equatorial $x$ axis. The Sun follows an ideal circular year at 1 au with $23.44^\circ$ obliquity, starting at the March equinox. A uniform solar disk gives partial illumination at the shadow edges. Earth gravity includes the axisymmetric oblateness term $J_2$.
+
+With $J_2$, even an unpowered spacecraft's instantaneous two-body semi-major axis oscillates. To measure non-gravitational work I use kinetic energy plus the potential of the gravity model actually integrated, where $r$ is distance from Earth's centre and $z$ is height above the equatorial plane:
 
 $$
 E=\frac{v^2}{2}-\frac{\mu}{r}
@@ -131,9 +189,11 @@ $$
 
 The upper chart reports $2a_0^2[E(t)-E(0)]/\mu$, a fixed conversion of work into equivalent kilometres. It isn't the instantaneous semi-major axis. The lower chart measures distance from Earth's centre minus the reference radius, without converting energy to altitude.
 
+</details>
+
 <Flight />
 
-On day 14 the reference is **+8.84 km** in energy units. With sunlight left on through Earth's shadow it's **−7.88 km**. Meanwhile the reference traverses roughly **750–858 km** that day. By day 46 its daily sampled energy gain reaches +17.70 km, then falls to +12.63 km by day 75. Taking the maximum over a window that includes launch can never produce a negative number. Looking only at that statistic would hide every losing endpoint.
+On day 14, with Earth blocking the light, the gain is **+8.84 km** in energy units. Leave the light on through the shadow and it's **−7.88 km**. Yet the spacecraft that gained energy passes **50 km below its starting altitude** that day, ranging from roughly 750 to 858 km. Take the slider further: the daily sampled gain peaks at +17.70 km on day 46, then falls to +12.63 km by day 75.
 
 The eclipse comparison is between two independently evolving paths. To isolate the direct effect, I also evaluated what full sunlight would have done **on the shadowed trajectory**. Over the first 24 hours the unmasked optical work is +568 J/kg; the delivered work is +4,931 J/kg. Drag takes 1,883 J/kg. The unmasked integral needn't be zero: the day doesn't contain an integer number of revolutions, the path doesn't close and the illumination direction changes. This subtraction answers a different question from propagating a second spacecraft without a shadow.
 
@@ -161,17 +221,26 @@ Other comparisons put the uncertainties in perspective. At 800 km, replacing the
 
 ## Which direction would I deploy in?
 
-An orbit called Sun-synchronous doesn't settle the matter. To first order for a circular orbit,
+Even a perfectly stable spin axis can't solve the problem of the fading light. The orbit plane can turn with the Sun, but the spin axis doesn't go along for the ride. And specifying a Sun-synchronous orbit still leaves me free to choose *when* it crosses the equator. The experiment starts at noon. Rotate the plane a quarter turn so the Sun is almost overhead and there's initially no eclipse to exploit. The 14-day result is −7.02 km.
+
+That quarter turn changes two things. I kept the same tilt relative to the orbit, not to the Sun. The Sun now sees the other face almost edge-on, with about 8% of the area in view instead of 82%. I can't attribute the loss to the missing shadow alone. For that comparison I need the earlier experiment where I switched off shadowing without rotating the orbit.
+
+<details>
+<summary>What changes if I launch at midnight instead of noon?</summary>
+
+The ascending node is where the spacecraft crosses the equator heading north. Its longitude in an inertial frame is $\Omega$. Earth's bulge turns this line at a rate that depends on orbit size and inclination $i$. To first order for a circular orbit,
 
 $$
 \dot\Omega=-\tfrac32J_2\sqrt{\mu/a^3}(R/a)^2\cos i.
 $$
 
-Matching the mean solar rate gives about $98.19^\circ$ at 700 km but $98.60^\circ$ at 800 km. I deliberately kept inclination fixed between the two. Rotating the ascending node by 90° puts the Sun nearly above the plane at deployment; the 14-day result is −7.02 km. There is initially no eclipse to exploit.
+Matching the mean solar rate gives about $98.19^\circ$ at 700 km but $98.60^\circ$ at 800 km. I deliberately kept inclination fixed between the two, so the runs are only approximately Sun-synchronous.
 
 I also expected a symmetry between noon and midnight. A relabelling from ascending to descending node shifts the clock by twelve hours without changing the flight. Physically changing $\Omega$ by $180^\circ$ at fixed inclination is another matter. It reverses the horizontal components of the angular momentum vector but leaves $\cos i$ alone. It doesn't reverse the motion on the same orbit, and $J_2$'s secular node rate has no explicit dependence on $\Omega$ with which to explain a difference.
 
-I repeated the 800 km experiment starting at the opposite node longitude, retaining the same pitch rule relative to the initial radial and transverse axes. The two-sided plate now presents its other face to the Sun. Below are selected points from the deployment sweep. Both energy columns are signed day-14 values; the last column is the lowest sampled altitude over the entire noon-start fortnight.
+</details>
+
+I repeated the 800 km experiment starting at midnight, still heading north across the equator. For this comparison alone, the table gives the tilt from the **outward radius, against the direction of travel**, at both launches. At midnight the two-sided plate presents its other face to the Sun once it emerges. Both energy columns are signed day-14 values. The last column is the lowest sampled altitude over the entire noon-start fortnight.
 
 <table>
   <thead><tr><th>Tilt</th><th>Noon start</th><th>Midnight start</th><th>Noon minimum</th></tr></thead>
@@ -188,15 +257,40 @@ Suppose the mission requires staying above 760 km for two weeks. On this grid th
 
 ## Can the axis actually stay there?
 
-A fixed normal is a boundary condition. Spin stabilisation is one way of trying to realise it. For a separate one-day test I replaced the fixed attitude with a rigid 10 m square lamina of mass 10 kg. Its principal inertias are $mL^2/12,mL^2/12,mL^2/6$. I enabled gravity-gradient, radiation and aerodynamic torques, first with the loads centred, then with their common application point displaced 1 cm in the plate.
+There's a detail about the spinning sail I originally had backwards. I wanted to arrange the mass in the supporting booms to make the moment of inertia about the spin axis much larger than about *either* axis in the sheet. How much larger would be enough?
+
+For a flat sail there's a strict limit. A mass at coordinates $(x,y)$ contributes $my^2$ about the first in-plane axis, $mx^2$ about the second and $m(x^2+y^2)$ about the spin axis. So $I_z=I_x+I_y$. Even if I put all the mass out at the tips, I can't make $I_z$ more than twice the larger of the other two. The 15, 15 and 30 kg·m² we used for the cross-boom model in the paper already reach that ratio.
+
+Moving mass outwards can still buy angular momentum **at a given spin rate**. But if I spin up a folded sail and let the booms extend without external torque, angular momentum stays the same. As the moment of inertia grows, the spin slows. I need to know what spin and wobble I have *after* deployment. And a given torque can turn that angular momentum over time, even if the spin itself is stable.
+
+For a separate one-day test I replaced the fixed orientation with a rigid 10 m square sheet of mass 10 kg. Its principal inertias are $mL^2/12,mL^2/12,mL^2/6$ for side length $L$. I let the slightly different gravitational pulls across the sheet twist it and included torques from light and air, first with the loads centred, then with their common application point displaced 1 cm in the plate.
 
 With centred loads and no spin, the marked front normal moved almost 177° from its initial direction during the day. At 0.5 rpm its largest excursion was 0.83°; at 2 rpm it was 0.19°. The 1 cm offset changed those spinning results by less than 0.001° at the reported sampling. This one offset and one day tell me very little about a flexible membrane, deployment errors, a displaced bus or stability over 75 days. They do show why setting the angular velocity to zero while disabling all torques is a poor way to demonstrate spin stability.
 
-For a flight test I'd want the normal history and an independent drag estimate alongside orbit determination. I'd compare signed work over complete revolutions with the minimum altitude and with the power that would have been delivered in shadow. A rising apogee by itself would tell me very little. Even the face-on sail that did almost no net work in the first experiment could produce one.
+<details>
+<summary>A correction to the gravity-gradient argument in our paper</summary>
+
+I would also change our explanation of when gravity twists the sail hardest. For this symmetric plate let $\psi$ be the angle between its normal and the line from Earth's centre. Write the radial unit vector in body coordinates as $(\sin\psi,0,\cos\psi)$, choosing the first axis in the sheet accordingly. The leading gravity-gradient torque is $3\mu/r^3$ times the cross product of that vector with the inertia tensor applied to it. Its magnitude is
+
+$$
+|\tau|=\frac{3\mu}{r^3}|I_z-I_x|\,|\sin\psi\cos\psi|.
+$$
+
+At 90° the radius lies along a principal axis, so the torque vanishes. The maximum at a given radius is at **45°**, not at 90° as we described it. This corrects the geometric argument; it doesn't establish which code path produced an earlier trajectory.
+
+</details>
+
+Our paper expressed confidence in a 30-day window for early operations. I'd now separate that estimate from a claim about what the hardware can do. On our [BEXUS 34 balloon flight](https://rexusbexus.net/experiments/technology-demonstrators/deployment-systems/), two compartment doors opened only partway. Two booms caught. Spinning the assembly freed some sail material but didn't release the booms. The calculations here all start on the far side of that problem, with a fully open sail.
+
+For an orbital test I'd want to reconstruct which way the sail actually pointed, estimate drag independently and measure signed energy change and minimum altitude over the same interval. [Why I built an orbital propagator](/propagator/) is about what it takes to separate those small effects in software. The results here are calculations, not orbital flight measurements.
+
+Before choosing a launch direction I'd ask for the minimum safe altitude and the date we intend to measure success. For a 760 km floor and a fortnight at noon, I'd test a 45° tilt rather than the 35° that wins on work alone. I'd still want the eclipse.
 
 ## Reproducing the calculations
 
-The deployment question, the terminator objection and the earlier peak-versus-endpoint comparison come from the original investigation. The eccentricity calculation, budgets, parameter sweeps and figures here are new. [Colombo and McInnes](https://doi.org/10.2514/1.52140) studied passive asymmetric radiation pressure and drag for smart dust, including how to sustain the geometry through apsidal precession. The calculation here instead asks what a tilted plate can do starting from a near-polar circle. For active steering, see the [analytical LEO sail study](https://doi.org/10.57350/jesa.37) and [LightSail 2 flight results](https://doi.org/10.3390/aerospace10070579).
+The deployment question, the dawn–dusk objection and the earlier gain histories come from the original investigation. The chord and eccentricity calculations, work budgets, parameter sweeps and interactive figures are reconstructions for this article. For the earlier passive mechanism, see [Colombo and McInnes, *Orbital dynamics of “smart dust” devices with solar radiation pressure and drag*](https://strathprints.strath.ac.uk/32003/7/Colombo_C_McInnes_CR_Pure_Orbital_dynamics_of_smart_dust_devices_with_solar_radiation_pressure_and_drag_Jun_2011.pdf). Compare the [analytical model with active steering, drag and eclipses](https://doi.org/10.57350/jesa.37) and [LightSail 2's flight results](https://www.mdpi.com/2226-4310/10/7/579).
+
+One earlier extraction reported 129,601 states over 75 days at a nominal 100 s interval. Count the scheduled times, including the start, and there are only 64,801. The count fits two saved states per step after the start, but by itself it can't tell me when the samples occurred. If each step was recorded twice, treating every row after the first as another 100 seconds would double a right-endpoint work sum without changing the peak. I'd integrate against the timestamps themselves: two records at the same instant are zero seconds apart.
 
 The [experiment scripts](https://github.com/shikivaahan/shikivaahan.github.io/tree/main/experiments/eclipse) use Python 3.13, NumPy 2.2.6 and [leo-dynamics 0.1.0](https://pypi.org/project/leo-dynamics/0.1.0/). From that directory run `python propagate.py` for the one-orbit checks, torque experiment and [daily histories](https://github.com/shikivaahan/shikivaahan.github.io/blob/main/app/eclipse/days.json), `python budget.py` for the work accounting and `python orientation.py` for the node comparison.
 

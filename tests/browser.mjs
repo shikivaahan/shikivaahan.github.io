@@ -10,7 +10,7 @@ const checked = new Set();
 const expected = {
   stability: "36.6070",
   quadrature: "9.86959420",
-  sparse: "58.1%",
+  sparse: "218,799",
   gauge: "0.01601",
   precision: "0.21386719",
 };
@@ -31,12 +31,16 @@ try {
       if (r.status() >= 400) errors.push(r.url());
     });
     await p.goto(base);
-    await p.getByText("Read the derivation", { exact: false }).click();
-    await p.waitForURL("**/stability/");
+    await p.locator('.feature a[href="/eclipse/"]').click();
+    await p.waitForURL("**/eclipse/");
     await p.locator(".brand").click();
     await p.waitForURL(base + "/");
     for (const slug of [
       "",
+      "trust",
+      "signal",
+      "duct",
+      "propagator",
       "stability",
       "heat",
       "flight",
@@ -58,11 +62,15 @@ try {
       assert.equal(await p.locator(".katex-error").count(), 0);
       if (slug) {
         assert(await p.locator("math").count());
-        await p.locator("summary").click();
+        const outline = p.getByText("In this investigation", { exact: true });
+        await outline.click();
         const first = p.locator("details a").first();
         await first.click();
         assert.equal(new URL(p.url()).hash, "#part-1");
-        await p.locator("summary").click();
+        await outline.click();
+        for (const summary of await p.locator("article details > summary").all()) {
+          if (await summary.innerText() !== "In this investigation") await summary.click();
+        }
         if (expected[slug])
           assert(
             (await p.locator("article").innerText()).includes(expected[slug]),
@@ -104,6 +112,69 @@ try {
         path: `test-results/${width}-${slug || "home"}.png`,
         fullPage: true,
       });
+      const figure = p.locator("figure").first();
+      const select = figure.locator("select");
+      const slider = figure.getByRole("slider");
+      if (slug === "eclipse") {
+        assert.match(await figure.innerText(), /Net 0/);
+        await slider.fill("180");
+        assert.match(await figure.innerText(), /takes energy away/);
+        await select.first().selectOption("shadow");
+        assert.match(await figure.innerText(), /In shadow: no push/);
+        await slider.fill("345");
+        assert.match(await figure.innerText(), /Light adds energy/);
+        assert.match(await figure.innerText(), /Net \+434/);
+        await select.last().selectOption("0");
+        assert.match(await figure.innerText(), /Net 0/);
+        await select.last().selectOption("-30");
+        assert.match(await figure.innerText(), /Net −434/);
+        const power = p.locator("figure").nth(1);
+        assert.match(await power.innerText(), /-25\.6 m/);
+        await power.locator("select").selectOption("800");
+        assert.match(await power.innerText(), /49\.2 m/);
+      }
+      if (slug === "propagator") {
+        const back = figure.getByRole("checkbox");
+        assert.match(await figure.innerText(), /−8\.04/);
+        await back.uncheck();
+        assert.match(await figure.innerText(), /\+18\.27/);
+        await back.check();
+        await slider.fill("2.5");
+        assert.match(await figure.innerText(), /Sign uncertain · net \+0\.73/);
+      }
+      if (slug === "trust") {
+        for (const [bits, answer] of [["3", "1/32"], ["53", "2−55"]]) {
+          await select.first().selectOption(bits);
+          const result = figure.locator("strong").last();
+          await select.last().selectOption("separate");
+          assert.equal(await result.textContent(), "0");
+          await select.last().selectOption("fused");
+          assert.equal(await result.textContent(), answer);
+        }
+      }
+      if (slug === "sparse") {
+        await select.selectOption("1");
+        assert.match(await figure.innerText(), /1,062/);
+        await figure.getByRole("checkbox").uncheck();
+        assert.match(await figure.innerText(), /53 out/);
+        const streets = p.locator("figure").nth(1);
+        assert.match(await streets.innerText(), /One solution/);
+        await streets.locator("select").selectOption("any");
+        assert.match(await streets.innerText(), /Two solutions/);
+        assert.match(await p.locator("figure").last().innerText(), /58\.1%/);
+      }
+      if (slug === "signal") {
+        for (const [i, count] of ["0.00", "15.26", "38.67", "38.03"].entries()) {
+          await select.selectOption({ value: String(i) });
+          assert((await figure.innerText()).includes(`Walk: ${count}`));
+        }
+      }
+      if (slug === "duct") {
+        assert.match(await figure.textContent(), /Net force: 19\.0 N/);
+        await select.selectOption("1");
+        await slider.press("End");
+        assert.match(await figure.textContent(), /Net force: -217\.1 N/);
+      }
       for (const input of await p.getByRole("slider").all()) {
         const bounds = await input.evaluate((e) => [e.min, e.max].map(Number));
         await input.press("Home");
@@ -125,7 +196,7 @@ try {
         for (const value of await select
           .locator("option")
           .evaluateAll((opts) => opts.map((o) => o.value))) {
-          await select.selectOption(value);
+          await select.selectOption({ value });
           assert.equal(await select.inputValue(), value);
           assert.doesNotMatch(
             await p
@@ -143,7 +214,7 @@ try {
         }
       }
     }
-    console.log(width, "nine pages and controls checked");
+    console.log(width, "pages and controls checked");
     await p.close();
   }
   assert.deepEqual(errors, []);

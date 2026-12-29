@@ -4,11 +4,17 @@ My wind tunnel report put **84.97%** of the drag of a NACA 0015 down to skin fri
 
 Reworking the surviving readings now, I get a *negative* remainder. The discrepancy is large enough to test several explanations separately. Could it be a millimetre of reading error? A degree of tilt? The way I drew a curve through the taps? Or did the two sets of tubes disagree about how fast the air was moving?
 
+While writing up the experiment I'd asked why pressure drag might be so much *larger* than skin friction. By the conclusion I was describing the opposite result as expected. I don't trust either intuition as a way to settle this. I want to know which part of the calculation could have told me I was wrong.
+
 ## Two routes to the same force
+
+Run a hand over a table. You can feel a push perpendicular to your palm and a rubbing force along it. Air does both to a wing. Pressure pushes at right angles to each little patch, so even without rubbing it can push a sloping surface backwards. Skin friction acts along the surface.
+
+Downstream, the air has no separate record of the two forces. If the wing has slowed a stream of air, the loss of forward momentum per second tells us how hard the air pushed back on the wing, provided we've also accounted for the pressure forces at the edges of our survey. That's why I needed two sets of tubes.
 
 The section had a chord of 152.4 mm and sat at nominally zero incidence. Sixteen holes sampled its surface pressure. Four chords behind the trailing edge, 18 connected Pitot tubes sampled the wake. For steady, two-dimensional flow with the static pressure recovered downstream, the wake momentum deficit gives the **total** section drag. Integrating the streamwise component of the surface pressure gives just the **pressure** drag. Their difference should give the streamwise force due to wall shear.
 
-Here are the original results, as coefficients based on freestream dynamic pressure and chord. The numerical row came from a separate CFD calculation.
+To compare forces per metre of span, divide each by the same reference force: the pressure associated with the undisturbed airspeed (dynamic pressure) times the width of the section from nose to tail (chord). Here are the resulting dimensionless coefficients from the report. The second row came from a separate computational fluid dynamics (CFD) calculation.
 
 <table>
   <thead><tr><th>Original estimate</th><th>Total</th><th>Pressure</th><th>Friction</th></tr></thead>

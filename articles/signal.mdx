@@ -1,0 +1,74 @@
+import Walk from '../app/signal/Walk'
+
+I wanted to send one bit. At noon I either heat a spot on a long, cold rod or leave it alone. You watch a thermometer four metres away. We agree on the time in advance. How soon can you tell which I did?
+
+The usual heat equation gives an answer I found difficult to accept. Pick **any** positive waiting time. A second, a nanosecond, less than the time it takes light to get there. In the heated case your end of the experiment is already warmer.
+
+By how much? Almost nothing. But that seems like an objection to my thermometer. Suppose I offer you one with as many decimal places as you like.
+
+## Where did the speed limit go?
+
+Here's a way to manufacture the problem. Replace heat by a million little packets, all starting at zero. At each tick a packet tosses two coins. Two heads: go right one space. Two tails: go left. A split: stay put. Start with one metre per space and two ticks per second.
+
+After a second, the luckiest packet has gone two metres. Give the receiver the entire half of the world from four metres onwards. Even that extravagant detector sees **exactly zero** packets. There is nothing for a better instrument to find.
+
+Now halve the spacing. How many ticks should we allow if we want the cloud to spread just as far, on average? My first concern here is the width of the cloud, not the fastest packet. Half the jumps are wasted standing still, and a jump to the right can undo an earlier jump to the left.
+
+A useful measure of width is the average **squared** distance. From position $x$, the two possible moves of length $h$ give $(x+h)^2$ and $(x-h)^2$. Average them and the cross terms cancel, leaving $x^2+h^2$. Include the half that stay still and each tick adds just $h^2/2$. So halving the spacing requires **four times as many ticks**.
+
+Try it. The cloud keeps its one-metre root-mean-square width. Watch the furthest possible path.
+
+<Walk />
+
+With eight steps there is exactly one route to the detector: right every time. Its probability is $(1/4)^8$, about 15 packets per million. With 32 steps a packet can reach eight metres. By 128 steps it can reach sixteen. The middle of the picture is settling down beautifully while its speed limit doubles at every refinement.
+
+That's an average over repeated releases. Even when arrival is possible, a particular million packets might all miss. The bit experiment makes a stronger assumption: the temperature itself follows the smooth, deterministic equation. I'm using the packets to find out what went into that equation.
+
+There is a subtle trap even in the readout. At eight steps the detector includes a whole lump of probability at exactly four metres. The smooth curve gives a single point no weight at all. Don't expect the count to approach its limit from just one side.
+
+## Two incompatible promises
+
+Let each tick last $\tau$ seconds. After time $t$ the mean square distance is $th^2/(2\tau)$. Write this as $2Dt$, where $D$ is the diffusivity. The fastest packet moves at speed $v$:
+
+$$
+D=\frac{h^2}{4\tau},\qquad v=\frac h\tau=\frac{4D}{h}.
+$$
+
+I can keep the observed spreading rate, or I can keep a fixed top speed. **In this walk I cannot keep both** as the spacing goes to zero. If I insist on a fixed speed, the packets reverse so frequently that the cloud barely spreads at all.
+
+The smooth curve in the figure is what we get by preserving $D$. Here is the connection to the heat equation. The amount $u$ at a site keeps half its value and receives a quarter from either neighbour. Subtract what was there before and divide by the tick duration:
+
+$$
+\frac{u(x,t+\tau)-u(x,t)}{\tau}
+=D\frac{u(x-h,t)-2u(x,t)+u(x+h,t)}{h^2}.
+$$
+
+For a smooth profile the left becomes its rate of change, the right its curvature times $D$. That's the heat equation. A point release isn't smooth, but we can obtain its spread directly. After $n$ ticks the number of heads in $2n$ tosses minus $n$ is the signed displacement in spaces. The familiar bell curve limit of a binomial distribution gives the density
+
+$$
+u(x,t)=\frac{1}{\sqrt{4\pi Dt}}\exp\left(-\frac{x^2}{4Dt}\right).
+$$
+
+For a unit pulse on an infinite line this is also the temperature excess in suitable units. The exponential never reaches zero. With $D=0.5$ m²/s and $t=1$ s, integrating from four metres to infinity gives the one-sided four-standard-deviation tail in the figure. These are illustrative units, not properties of a metal.
+
+So my objection about the thermometer was fair **inside the equation**. With exact data, a noiseless background and unlimited resolution, the model really would transmit the bit. But I got that answer by throwing away the very feature I now want to measure. A real local heating event cannot convey information outside its light cone. No number of digits restores an omitted physical constraint.
+
+## A better experiment than waiting for the first packet
+
+A change to the walk suggests another test. Let packets keep moving in the same direction until something turns them around. They can now have a finite speed and a finite *memory time* even if I check their positions arbitrarily often. For short times two groups move apart; only after many reversals does the familiar diffusive spreading emerge. [MIT's random walks course](https://ocw.mit.edu/courses/18-366-random-walks-and-diffusion-fall-2006/) develops this persistent walk.
+
+How could we tell if heat in a real material did anything like that? Instead of trying to measure an extraordinarily small tail, paint a repeating pattern of hot and cool stripes with light. In ordinary diffusion a sinusoidal pattern with spatial frequency $k$ in radians per metre obeys
+
+$$
+T(x,t)-\bar T=A\cos(kx)\,e^{-Dk^2t}.
+$$
+
+The stripes fade. **They cannot swap places.** Now imagine splitting the pattern into two equal copies moving in opposite directions. Once each has travelled half a wavelength, both put their hot stripes where the cold ones were. Even a heavily damped reversal would rule out simple diffusion for that experiment.
+
+The two copies describe the early motion if half the carriers start each way and very few have turned around. Make the stripes too wide and the carriers can lose their sense of direction before travelling half a wavelength. A finite speed alone doesn't guarantee a visible reversal.
+
+[Huberman and colleagues](https://doi.org/10.1126/science.aav3548) used a laser interference pattern in graphite. Around 120 K they observed evidence of wave-like thermal transport called [second sound](https://news.mit.edu/2019/second-sound-observed-graphite-0314). The microscopic physics involves collective motion of lattice vibrations, not coins. The walk shows how a speed limit can disappear; it doesn't predict graphite's wave speed.
+
+There's an awkward qualification if you try this experiment on a computer. I can make hot and cold sites exchange places in a simulation of the **ordinary** heat equation too. [The time step alone can do it.](/heat/)
+
+[Exact binomial calculation and plot](https://github.com/shikivaahan/shikivaahan.github.io/blob/main/app/signal/Walk.tsx)

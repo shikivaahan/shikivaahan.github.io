@@ -8,7 +8,15 @@ import flight from "../../articles/flight.mdx";
 import quadrature from "../../articles/quadrature.mdx";
 import sparse from "../../articles/sparse.mdx";
 import precision from "../../articles/precision.mdx";
+import trust from "../../articles/trust.mdx";
+import propagator from "../../articles/propagator.mdx";
+import signal from "../../articles/signal.mdx";
+import duct from "../../articles/duct.mdx";
 const articles = {
+  trust,
+  propagator,
+  signal,
+  duct,
   stability,
   eclipse,
   heat,

@@ -89,17 +89,10 @@ small {
   max-width: 40ch;
   color: var(--muted);
 }
-.read,
 article p a {
   color: var(--blue);
   text-decoration: underline;
   text-underline-offset: 4px;
-}
-.read {
-  display: inline-block;
-  margin-top: 16px;
-  padding-block: 10px;
-  font-weight: 550;
 }
 section[id] {
   padding-top: 76px;
@@ -344,4 +337,22 @@ a:active {
     width: 100%;
     justify-content: space-between;
   }
+}
+.feature h2 a {
+  color: var(--blue);
+}
+article :is(p, li, h1, h2, h3, a) {
+  overflow-wrap: anywhere;
+}
+article details > :not(summary) {
+  margin-block: 1em;
+}
+article details .katex-display {
+  font-size: 1em;
+}
+article figure svg {
+  max-width: 100%;
+}
+input[type="range"]:focus-visible {
+  outline-offset: -3px;
 }

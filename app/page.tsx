@@ -1,5 +1,4 @@
 import { notes } from "./catalog";
-import { Stability } from "./figures";
 
 function articlePath(slug: (typeof notes)[number]["slug"]) {
   return `/${slug}/`;
@@ -9,47 +8,47 @@ export default function Home() {
   return (
     <>
       <section className="intro">
-        <h1>Engineering notes</h1>
+        <h1>Engineering investigations</h1>
         <p>
           I’m Shiki Vaahan, an Aeronautical Engineering MEng student at Imperial
-          College London. I work on spacecraft dynamics, numerical simulation
-          and ways to check what scientific software computes.
+          College London. I build spacecraft simulations and study how to check
+          the mathematics inside scientific software.
         </p>
       </section>
-      <section className="feature grid items-center gap-8 md:grid-cols-2">
-        <div>
-          <small>01 / {notes[0].field}</small>
-          <h2>
-            <a href={`/${notes[0].slug}/`}>{notes[0].title}</a>
-          </h2>
-          <p>{notes[0].summary}</p>
-          <a className="read" href={`/${notes[0].slug}/`}>
-            Read the derivation →
-          </a>
-        </div>
-        <Stability />
-      </section>
-      <section id="notes">
-        <h2>More investigations</h2>
-        {notes.slice(1).map((note, i) => (
-          <a key={note.slug} href={`/${note.slug}/`} className="row">
-            <small>
-              0{i + 2} / {note.field}
-            </small>
-            <div>
-              <h3>{note.title}</h3>
-              <p>{note.summary}</p>
-            </div>
-            <span aria-hidden>→</span>
-          </a>
+      <section className="feature grid gap-10 md:grid-cols-2" aria-label="Featured investigations">
+        {notes.slice(0, 2).map(note => (
+          <div key={note.slug}>
+            <small>{note.field}</small>
+            <h2><a href={articlePath(note.slug)}>{note.title}</a></h2>
+            <p>{note.summary}</p>
+          </div>
         ))}
       </section>
+      {[
+        { id: "notes", heading: "Engineering decisions", entries: notes.slice(2, 5) },
+        { id: "physics", heading: "Physical puzzles", entries: notes.slice(5, 8) },
+        { id: "calculations", heading: "Numerical studies", entries: notes.slice(8) },
+      ].map(({ id, heading, entries }) => (
+        <section key={id} id={id}>
+          <h2>{heading}</h2>
+          {entries.map(note => (
+            <a key={note.slug} href={articlePath(note.slug)} className="row">
+              <small>{note.field}</small>
+              <div>
+                <h3>{note.title}</h3>
+                <p>{note.summary}</p>
+              </div>
+              <span aria-hidden>→</span>
+            </a>
+          ))}
+        </section>
+      ))}
       <section id="projects">
         <h2>Engineering &amp; research</h2>
         <div className="row">
           <small>Industry</small>
           <div>
-            <h3>CFD software at Siemens</h3>
+            <h3>Computational fluid dynamics at Siemens</h3>
             <p>
               On my industrial placement at Siemens Digital Industries Software,
               I worked on numerical models for commercial simulation software
@@ -82,14 +81,14 @@ export default function Home() {
           </div>
           <span aria-hidden>→</span>
         </a>
-        <a className="row" href={articlePath("quadrature")}>
+        <a className="row" href={articlePath("trust")}>
           <small>MEng research</small>
           <div>
             <h3>Verification of numerical kernels</h3>
             <p>
-              I’m investigating how to connect compiled LLVM code to
-              mathematical specifications using Rocq and Vellvm. My focus is the
-              numerical routines behind spectral element operators in Nektar++.
+              I’m studying how to check that compiled code still performs the
+              intended calculation. My test case is Nektar++, a library for
+              solving differential equations. I use Rocq and Vellvm for proofs.
             </p>
           </div>
           <span aria-hidden>→</span>

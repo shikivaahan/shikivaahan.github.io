@@ -1,10 +1,12 @@
 import Fields, { Pulse } from '../app/heat/Fields'
 
-I had two different answers for how badly a heat solver had failed. My local run gave a maximum temperature error of $2.013641\times10^{27}$. An AI-generated worked table gave $2.4430\times10^{27}$. A later scalar Python calculation put it at $2.12\times10^{28}$.
+Take three neighbouring points on a hot rod. The middle one is warmer than the other two. In the next instant, it should cool. How far can I let it cool in a single step of a simulation?
 
-It was tempting to call all three answers “unstable” and move on. But why did the error look so regular if fresh rounding errors entered at every step? And why did doubling the grid resolution **reduce** the error by a factor of four just before the calculation fell apart?
+Too far and the hottest spot becomes the coldest. Its neighbours do the opposite. Repeat that mistake all along the rod and you have a machine for drawing stripes. There's a particularly nasty way to miss this in testing: start with a smooth temperature profile and the calculation can get **more accurate** as you refine the grid, right up to the point where it falls apart.
 
-The reconstruction below reproduces the first two answers by changing just two numbers in the initial temperature field. It also gives them different dominant wavelengths.
+I had three estimates of just how badly it fell apart. My local run gave a maximum temperature error of $2.013641\times10^{27}$. An AI-generated worked table gave $2.4430\times10^{27}$. A later scalar Python calculation put it at $2.12\times10^{28}$.
+
+The explanation I wanted to check was that approximating the derivatives had introduced short waves, which the calculation then amplified. For this particular rod, even a very crude approximation of the derivative can’t create those waves on its own. Changing the last digit of just two starting temperatures, on the other hand, is enough to switch between the first two results.
 
 ## What would happen without roundoff?
 
@@ -13,6 +15,8 @@ Take a rod of unit length with both ends held at zero. In units where the diffus
 $$
 u(x,t)=e^{-\pi^2t}\sin(\pi x)+\tfrac12 e^{-9\pi^2t}\sin(3\pi x).
 $$
+
+Here $x$ is position and $t$ is time. There are just two shapes: one broad arch and a ripple of three half-waves. Both shrink, the ripple nine times as fast in percentage terms. Neither turns into a row of alternating hot and cold dots.
 
 Divide the rod into $N$ intervals of width $h=1/N$. Take a forward Euler step with a centred second difference, often called FTCS. Write $\sigma=\Delta t/h^2$:
 
@@ -83,6 +87,11 @@ The **Scalar angles** run uses `math.sin`, evaluates the angles as `pi*j/N` and 
 
 ## How much came from the first sample?
 
+In the second reconstruction, rounding during later steps nearly erases the head start of the fastest-growing wave. In the first, it even reverses that wave’s sign. I can check this by asking, for each small error, how large a disturbance at the start would have had the same effect.
+
+<details>
+<summary>Tracing each rounding error back to time zero</summary>
+
 The largest multiplier has magnitude $1.49615$. Over 256 steps that gives a gain of $6.21\times10^{44}$. Multiplying by machine epsilon would give a plausible scale but miss both the sign and the competition between waves.
 
 Instead, let $M$ denote the exact linear stencil with the stored ratio and let $\hat u^n$ be the actual binary64 state. Measure the defect of **each update** against that stencil, $\rho^n=\hat u^n-M\hat u^{n-1}$. Projecting and unrolling the recurrence gives
@@ -107,6 +116,8 @@ The left side is the starting amplitude that would give the observed final wave 
 
 Entries are in units of $10^{-18}$, rounded independently. In A, update errors actually **reverse** the effective sign of mode 39. In B they nearly cancel it. The scalar run starts that mode with a much larger negative coefficient and retains most of it. Its effective amplitude is eleven times A's. That accounts for the scale of the discrepancy without treating rounding as independent random noise.
 
+</details>
+
 ## Buying time with precision
 
 At fixed $\sigma=0.625$ the number of steps is $0.16N^2$. The first two grids give disturbances only 16 and 64 steps to grow. The next three give them 256, 1,024 and 4,096. Replay A overflows during step 1,848 on the last grid.
@@ -127,6 +138,11 @@ Reducing a seed by a factor of two buys about $\log 2/\log|G_{39}|=1.72$ steps o
 The true solution never exceeds even the initial bound of 1.5. Going from 53 to 113 bits postpones this unmistakable failure by 100 steps, close to the estimate of 103. At 160 bits there's no such alarm, yet the error is still about 20% larger than the two-mode prediction. Precision can hide an instability for the duration of a test.
 
 ## Two other ways convergence can mislead
+
+Watch what happens when two mistakes pull in opposite directions. One choice of time step makes an ordinary method appear exceptionally accurate. In a second calculation I get closer to the answer on paper by stopping a little too early. The giveaway in both cases is that changing *how* I refine the calculation spoils the result.
+
+<details>
+<summary>Two cancellations: changing the step and tightening the solve</summary>
 
 Here are new errors against the smooth PDE solution. Each row advances only the two known modes, so the unstable row deliberately excludes contamination. For the stable forward Euler rows the full stencil also agrees at $N=160$ to within $2\times10^{-13}$ absolute error. The last column is $\log_2(E_{80}/E_{160})$.
 
@@ -152,6 +168,8 @@ $$
 The spatial approximation decays too slowly and the time approximation too quickly. At $\sigma=1/6$ the leading errors cancel for each smooth fixed mode. The fourth order is real along this refinement path, but it says nothing about fourth-order accuracy in time or waves whose wavenumber grows with $N$. Backward Euler has a plus sign instead, and taking $\Delta t=h/4$ exposes its first-order time error.
 
 **Solving more accurately can increase the measured error.** My old backward Euler result at $N=160$, $\sigma=0.4$ was $3.94649\times10^{-5}$, slightly *better* than the modal result above. Repeating all 6,400 steps with Gauss–Seidel, starting each solve at zero and stopping when the relative infinity-norm residual drops below $10^{-10}$, reproduces it. At the centre the solve error is $-1.059\times10^{-7}$, opposing the positive discretisation error. Tightening the tolerance to $10^{-12}$ raises the PDE error to $3.95701\times10^{-5}$. The closer solve removes a fortunate cancellation.
+
+</details>
 
 ## Stripes without instability
 

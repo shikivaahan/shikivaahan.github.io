@@ -7,11 +7,11 @@ import { site } from "./catalog";
 export const metadata = {
   metadataBase: new URL(site),
   title: {
-    default: "Shiki Vaahan — Engineering notes",
+    default: "Shiki Vaahan — Engineering investigations",
     template: "%s · Shiki Vaahan",
   },
   description:
-    "Shiki Vaahan’s experiments in spacecraft dynamics, control, measurement and numerical methods.",
+    "Shiki Vaahan on solar sailing, scientific software verification, flight testing and the physics behind numerical models.",
   openGraph: { images: ["/preview.png"] },
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
@@ -23,7 +23,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             Shiki Vaahan
           </Link>
           <nav className="flex gap-4 sm:gap-7">
-            <Link href="/#notes">Notes</Link>
+            <Link href="/#notes">Writing</Link>
             <Link href="/#projects">Projects</Link>
             <a href="https://github.com/shikivaahan">GitHub ↗</a>
           </nav>

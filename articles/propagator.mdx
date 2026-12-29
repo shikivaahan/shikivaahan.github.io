@@ -1,0 +1,115 @@
+import SailBudget from '../app/propagator/SailBudget'
+
+One version of my solar sail could turn in the dark under the pressure of sunlight.
+
+I had written two calculations in Julia. One worked out how hard the Sun pushed the spacecraft. The other worked out how much that push would turn it. The first checked whether the Earth was in the way. The second worked out the force again, without checking.
+
+Even in sunlight they disagreed. One used a single cosine of the angle to the Sun, the other its square. Fixing the missing shadow check would still have left me with two different pushes on the same sail.
+
+That seems a good argument for using somebody else's software. I had access to Ansys Systems Tool Kit (STK). I was already looking at how to use it for solar sailing. Why write an orbital propagator, a program that takes a spacecraft's motion now and works out where it goes next?
+
+## What would count as a successful test?
+
+For Project Svarog I wanted to choose an orbit in which we could demonstrate solar sailing close to Earth. A sail is a sheet that gets a tiny push from reflecting sunlight. One of my early criteria was how far that push could raise the **highest point** of the orbit.
+
+There's an awkward way to do well on that test. Stretch a circular orbit into an ellipse, raising the top by 10 km and lowering the bottom by 20 km. The average of those two distances from Earth's centre, the *semimajor axis*, has fallen by 5 km. In two-body mechanics that means the spacecraft has **lost orbital energy**. And the low end now takes it through denser air.
+
+So I'd ask two questions of a candidate orbit. Does the sail gain more energy from light than it loses to drag? And where does the low point go? Even a good answer to the first doesn't settle the second. [The eclipse investigation](/eclipse/) follows an example where they pull in opposite directions.
+
+Here's a way to get the first answer wrong before the propagator takes a single step.
+
+## How many plates make a sail?
+
+Hold a flat mirror at a fixed tilt in space. During one revolution the Sun stays on the same side of the mirror. The air is different. As the spacecraft rounds the Earth its direction of travel reverses. The back of the mirror spends half the orbit ploughing through the atmosphere.
+
+Suppose the software lets me enter a flat plate with an area and a direction. I have one sail. Do I enter one plate?
+
+In [STK Astrogator's N-Plate model](https://help.agi.com/stk/content/gator/NPlate_technote.htm), a plate fixed to the spacecraft feels drag on **one face**. To model both faces I'd enter two such plates with opposite normals in the drag model. Each gets the full area, because only one faces the flow at a time. The rule is different for its Sun-pointing plates. Copying the same fix there would double-count drag.
+
+In this example I've tilted the mirror so that Earth's shadow cuts out more of the push that would slow the spacecraft down than the push that speeds it up. Sunlight therefore adds energy over a lap. The shaded humps below show how much sail the air sees as the spacecraft goes round.
+
+Try leaving out the back face. Watch what happens to the verdict, then put it back and lower the density from 3.0 to 2.5 on the slider.
+
+<SailBudget />
+
+With both faces, the starting case loses about 8 joules per kilogram. With one it apparently gains 18. Both answers could come from a perfectly implemented plate model. The mistake is in what I told it a sail was.
+
+At $2.5\times10^{-14}$ kg/m³ with both faces, sunlight adds 44.58 J/kg and drag takes away 43.85 J/kg. A **1.7% increase in drag** would wipe out the entire gain. That's a much more useful answer to “how accurate does drag have to be?” than a target number of metres of position error after a day.
+
+<details>
+<summary>Reproduce the one-orbit calculation</summary>
+
+This is a new pencil-and-paper example, not an STK run or a flight forecast. Take a circular reference path, a stationary atmosphere of uniform density $\rho$, the Sun in the orbit plane and a sharp cylindrical shadow. Ignore the spacecraft body. The mirror has area per total mass $B=1\,\mathrm{m^2/kg}$ and drag coefficient $C_D=2.2$ on either face. Its front normal tips away from the Sun direction towards shadow exit by $\alpha=\arcsin(1/\sqrt{3})$, the best tilt for light work in this geometry.
+
+The missing sunlight over the shadow chord of length $2R$ leaves a net gain $L$. For the drag loss $D$, start edge-on and call the angle travelled $\theta$. The projected area fraction is $|\sin\theta|$. Its integral around the circle is four, or two if you omit the back. Multiply the drag per mass by distance along the circle, using circular speed squared $v^2=\mu/r$ and distance $r\,d\theta$. Thus for both faces,
+
+$$
+L=4PBR\cos^2\alpha\sin\alpha,\qquad D=2\rho C_D B\mu.
+$$
+
+Use solar pressure $P=1361/299792458$ pascals, Earth radius $R=6378136.3$ metres and Earth's gravitational parameter $\mu=3.986004418\times10^{14}\,\mathrm{m^3/s^2}$. Break-even is at $\rho\simeq2.542\times10^{-14}\,\mathrm{kg/m^3}$. The altitude has cancelled out of the explicit formulas, but in a real atmosphere the density depends strongly on altitude. [Derivation of the light and drag terms](/eclipse/).
+
+</details>
+
+More generally, if light supplies $L$ and drag takes $D$, the largest fractional error in drag I can tolerate before the sign becomes ambiguous is $|L-D|/D$, **if everything else is exact**. The [uncertainty in drag](https://www.sciencedirect.com/science/article/pii/S0273117722004458) includes both the density of the upper atmosphere and the way molecules interact with the surface. An error in pointing can change both $L$ and $D$. For that I'd vary the pointing once and recompute both, rather than assign unrelated errors to two forces on the same sheet.
+
+## When pointing becomes an answer
+
+If I know where the sail points, I can calculate the force at each instant and use it to advance just the motion of the centre of mass. A point following a trajectory can have a sophisticated force model. It needn't have a fixed area.
+
+Now move the point where the light pushes a few centimetres off centre. The push can twist the spacecraft, like a push near the edge of a door. The sail presents a different area to the Sun and a different area to the air. The next push depends on how much the last one turned it. Specifying the orientation in advance would assume away the very question I wanted to ask: **will a passively spinning sail keep pointing where I put it?**
+
+This is why the bug in my early Julia model mattered. In shadow the sail should keep spinning, and other forces may still turn it. But the direct sunlight should contribute neither a push nor a twist. Even if the position looks right at shadow exit, the sail can emerge pointing the wrong way. Now the error affects the entire sunlit arc.
+
+In the later [C++ implementation](https://github.com/shikivaahan/leo-dynamics/blob/e070382f1560df6fbdb1842bf7ae80dc626f42f9/src/kernel/radiation.cpp#L82-L104) I calculate each panel's force **once**. I add that force to the total and use the very same vector to calculate its turning moment, or torque, about the centre of mass. The visible fraction of the Sun has already scaled the pressure. There's no second eclipse decision to forget.
+
+A useful test is to move the point of application to the other side of the centre of mass while keeping the panel orientation fixed. The instantaneous force must stay the same and its torque must reverse. Then cover the Sun: both contributions must vanish. Those checks tell me something a plot of two nearly coincident orbits can't. The [radiation tests](https://github.com/shikivaahan/leo-dynamics/blob/e070382f1560df6fbdb1842bf7ae80dc626f42f9/tests/radiation_tests.cpp) also check individual momentum transfers at known angles.
+
+## Where I'd stop building
+
+I used to ask whether STK could model a flat sail or a partial eclipse. Those questions are too broad. Astrogator has the plate options above. STK's [High Precision Orbit Propagator](https://help.agi.com/stk/content/hpop/hpopSRP.htm) can scale light pressure by the visible fraction of the solar disc, and Ansys provides a [worked example of replacing just its radiation force](https://help.agi.com/stkdevkit/Content/STKPlugins/enginePlugins_pluginExample.htm) with a plug-in. Even solving rotation and translation together is established practice: [Tudat shows how](https://docs.tudat.space/en/stable/examples/tudatpy-examples/propagation/coupled_translational_rotational_dynamics.html) using a moon of Mars.
+
+For a known pointing history and a handful of orbits I'd start with an existing tool. I'd also want one as an independent comparison, first matching the plate conventions, shadow model and atmosphere. Matching only the initial orbit would make any disagreement hard to interpret.
+
+My Julia work was for preliminary design, with hundreds or thousands of candidate trajectories in mind. Later I deliberately narrowed the [C++ project](https://github.com/shikivaahan/leo-dynamics) to rigid spacecraft around Earth. I wanted to learn what it would take to make that calculation fast and repeatable in C++, down to which data two simulations could safely share. I used Boost's numerical integration library rather than write a new integration formula. I kept control of how forces, rotation and the individual simulations fit together.
+
+The 1.7% drag margin is why I care about running so many trajectories. If a candidate works only at one density and one deployment angle, I'd rather find out before selecting it. Two ways of speeding up that search looked particularly promising. Both went backwards on the workload I cared about.
+
+## A speedup that depends on standing still
+
+An atmosphere model can cost much more than the arithmetic for drag. Why calculate the density twice if I can keep the answer?
+
+In a [2026 experiment with the JB2008 atmosphere](https://github.com/shikivaahan/leo-dynamics/blob/e070382f1560df6fbdb1842bf7ae80dc626f42f9/docs/atmosphere/cache-study/evidence/atm-cache-001-results-digest.json), remembering exact answers gave **2.09 times the throughput** when repeatedly evaluating the equations at one fixed state. On a moving trajectory that fell to **0.67 times** the throughput of calculating the density directly. The satellite kept moving to places the lookup table hadn't seen. I was paying to look up an answer and then paying to calculate it anyway.
+
+What if *nearly* the same place and time were good enough? Grouping nearby queries into cells gave 1.12 times direct throughput for a single trajectory **when I kept the populated cache between runs**. Starting empty gave 0.97 times. [Both sets of timings](https://github.com/shikivaahan/leo-dynamics/blob/e070382f1560df6fbdb1842bf7ae80dc626f42f9/docs/atmosphere/cache-study/PERFORMANCE.md) included runs faster and slower than direct evaluation. In a threaded batch with a separate cache per trajectory, the shortcut managed only 0.73 times direct throughput. I kept direct evaluation. The shortcut changed the densities, and its error would come **on top of** the model's uncertainty about the real air.
+
+## Why eight workers took longer than one
+
+Each step of a trajectory needs the previous step. But tomorrow's position of spacecraft A doesn't depend on tomorrow's position of spacecraft B. Give each worker a whole trajectory, its own evolving state and its own output. What could they possibly be waiting for?
+
+I ran 64 slightly different starting conditions three ways: one after another, on eight threads inside a single program, and in eight separate copies of the program. Here are the elapsed seconds for each batch. The first row includes Earth's gravity and its equatorial bulge. The other three add environmental forces with different models for air density.
+
+<table>
+  <caption>Thirty simulated minutes per trajectory. Median of three timed batches after warm-up.</caption>
+  <thead><tr><th>Model</th><th>Serial</th><th>8 threads</th><th>8 processes</th></tr></thead>
+  <tbody>
+    <tr><td>Gravity only</td><td>0.14</td><td>0.08</td><td>0.12</td></tr>
+    <tr><td>Simple air</td><td>1.03</td><td>2.77</td><td>0.27</td></tr>
+    <tr><td>NRLMSISE-00</td><td>4.52</td><td>12.30</td><td>0.89</td></tr>
+    <tr><td>JB2008</td><td>6.28</td><td>13.10</td><td>1.18</td></tr>
+  </tbody>
+</table>
+
+Threads share a program's memory. In my implementation, access to the CSPICE library for astronomical data and to each of the two empirical atmosphere libraries had to go through locks: only one thread at a time could safely enter a given protected section. The simple exponential atmosphere used neither empirical library, yet it too got slower. Blaming the sophisticated density calculation alone couldn't explain the result.
+
+Separate processes each loaded their own data and had their own library state. I kept the locks. Even **including** the extra startup, loading and output merging, the JB2008 batch fell from over thirteen seconds with threads to just over one with processes. That implicates shared state without identifying a single guilty lock. It also costs extra memory. For gravity alone, threads won.
+
+The [timings and protocol](https://github.com/shikivaahan/leo-dynamics/blob/e070382f1560df6fbdb1842bf7ae80dc626f42f9/docs/multithreading/MT002.md) are from one eight-core laptop under WSL2. These are research builds, not a benchmark against STK. The [distributed Python package](https://github.com/shikivaahan/leo-dynamics/tree/e070382f1560df6fbdb1842bf7ae80dc626f42f9#what-the-python-interface-is-and-is-not) at version 0.1.0 includes the simple atmosphere, not those two empirical models.
+
+## What matching every bit buys me
+
+In a separate six-hour comparison I could change the execution strategy and get exactly the same bits for all 13 numbers describing each spacecraft at every saved time: position, velocity, orientation and spin. That's good evidence that the workers didn't interfere in those cases. They could still have agreed perfectly about a sail turning under sunlight in the dark.
+
+For the sail decision I'd first recover the two equal drag peaks and the known light work on the frozen circle. Then I'd let the spacecraft rotate, tighten the integration steps and check whether the **net work** and **lowest altitude** settle. Finally I'd vary the atmosphere and deployment errors. If the answer changes sign only in that last step, [more numerical precision](/precision/) won't tell me which orbit to fly.
+
+That's where I'd spend the throughput: finding orbits for which I can afford to be wrong about the air.
