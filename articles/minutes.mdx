@@ -1,0 +1,70 @@
+import Week from '../app/minutes/Week'
+
+At 04:04 on Monday there were three transactions. On Wednesday there was one. Here is the entire receipt file for a little five-day example, including a transaction that just missed the cut.
+
+```text
+Mon   04:04:07
+Mon   04:04:21
+Mon   04:04:59
+Wed   04:04:07
+Wed   04:05:00
+```
+
+I wanted a column alongside each transaction telling me how busy that minute of the day usually was. For the first four rows I'd expect to put the same number. I was quite particular about the answer coming back with the same index as the original table, so that I could assign it straight to the new column.
+
+Here's the trouble. I can give you a function which puts **2** in all four places. It counts Monday's three, Wednesday's one and takes their average. Which line of the file would have told it to count Tuesday?
+
+## Five chances to sell something
+
+Suppose the shop was open all five mornings and the till recorded every transaction. Pick a morning at random, giving each the same chance. The counts you can draw are 3, 0, 1, 0 and 0. The mean is **0.8**. Now suppose the shop was shut on Tuesday. If I want the average while open, I'm down to four chances, and the mean rises to **1**.
+
+<Week />
+
+A gap is more awkward. Keep Tuesday open but lose its log. With the other four mornings fully observed and open, the answer is now $(4+x)/5$, where $x$ is Tuesday's count. Zero and ten both fit the surviving file. They give means of 0.8 and 2.8. Reporting 1 for the four observed mornings is fine, provided I say which four. It might be a particularly poor estimate for the whole week if the till tends to fail when it's busy.
+
+Even with perfect records there are three quite reasonable ways of sampling the original week:
+
+- Pick an open morning: $4/5 = 0.8$.
+- Pick a morning with at least one sale at 04:04: $4/2 = 2$.
+- Pick one of the four 04:04 receipts and ask how many transactions took place in its minute, including itself: $(3+3+3+1)/4 = 2.5$.
+
+In that last experiment Monday gets three tickets in the draw. That's exactly what happens if I write the day's count beside each receipt and then average the column.
+
+## Following the return statement
+
+The five rows are invented. The different calculations come from tracing code I was working through for this question. One suggested fix had an especially convincing line in it: it made a range of all 1,440 minutes in a day and filled missing counts with zeros. Stripped down, the calculation looked like this in pandas, with `stamp` a series of transaction timestamps and `grid` one day's worth of dated minutes:
+
+```python
+dated = stamp.dt.floor('min')
+counts = dated.value_counts()
+average = counts.reindex(grid, fill_value=0).mean()
+return dated.map(counts)
+```
+
+Delete the line beginning `average` and nothing about the returned values changes. The first four entries are **3, 3, 3, 1**. Even returning `average` would only give me one number for the chosen date. I wanted a number for each position on the clock, looking *across* dates.
+
+Another version counted receipts by hour and minute, then divided each count by the mean of those counts. In this file there are two clock labels, 04:04 and 04:05, with totals of four and one. So 04:04 gets $4/2.5 = 1.6$. That's a comparison with the average occupied clock label. Double the number of receipts at both times and the ratio stays put. Sales per open minute should double.
+
+The closest version counted by date and time first, then averaged those counts by time. It kept the seconds, so on Monday it saw three separate groups of one. [Rounding down to the minute](https://pandas.pydata.org/docs/reference/api/pandas.Series.dt.floor.html) fixes that and puts 04:04:59 on the right side of the boundary. Now we're back to the answer **2**. The grouping operation has run out of rows.
+
+## A test that adds no receipts
+
+I'd start with the operating calendar. For each date and clock minute, was the shop open, and do I have a complete record? Those are separate checks. Opening hours might answer the first. For the second I'd want evidence independent of sales, such as a reconciled sequence of till reports covering the interval. Even a minute with receipts could have lost some.
+
+For ordinary days on a single clock, here's the calculation once those checks are in place. `hours` has one row per **open** dated minute, with a unique timestamp index and a Boolean `complete` flag. Assume valid timestamps, whole minutes of opening, no clock changes and no receipts outside those hours.
+
+```python
+dated = stamp.dt.floor('min')
+n = dated.value_counts().reindex(hours.index, fill_value=0)
+n = n.where(hours.complete)
+clock = hours.index.strftime('%H:%M')
+observed = n.groupby(clock).mean()
+profile = observed.where(hours.complete.groupby(clock).all())
+column = dated.dt.strftime('%H:%M').map(profile)
+```
+
+The [reindexing step](https://pandas.pydata.org/docs/reference/api/pandas.Series.reindex.html) gives Tuesday somewhere to put a zero. The next line withdraws it if the record is incomplete. The observed mean skips missing counts, so I also check every flag before reporting the full-period mean. A clock minute when the shop never opens has no entry in `profile`.
+
+Only the [last lookup](https://pandas.pydata.org/docs/reference/api/pandas.Series.map.html) needs the receipt index. In fact, if the shop opens every morning at 04:03 and never sells a thing that minute, a complete profile will say **0** at 04:03 and the new column will have nowhere to display it.
+
+My test would be to extend the original week by one fully recorded, open Saturday with no sales. The receipt file should stay byte for byte the same. All four 04:04 entries in the new column should change from $4/5$ to $4/6$.

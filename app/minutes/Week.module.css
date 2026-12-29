@@ -1,0 +1,67 @@
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin-block: 1.25rem;
+  font-size: clamp(.8rem, 3vw, .95rem);
+  background: white;
+  border-block: 1px solid var(--line);
+}
+
+.day {
+  display: grid;
+  text-align: center;
+  padding-top: .65rem;
+}
+
+.day + .day { border-left: 1px dashed var(--line); }
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: .2rem;
+  height: 6rem;
+}
+
+.stack span {
+  width: min(76%, 3.6rem);
+  background: var(--blue);
+  color: white;
+  font-weight: 600;
+}
+
+.change, .fixed {
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  margin-block: .35rem;
+}
+
+.change {
+  color: var(--blue);
+  font-weight: 620;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.change:hover { background: var(--wash); }
+.change:focus-visible { outline-offset: -3px; }
+
+.count {
+  font: 570 1.55rem/1.8 var(--serif);
+  color: var(--blue);
+  background: #e0ebff;
+}
+
+.count[data-state="Closed"] { background: var(--wash); color: var(--muted); }
+.count[data-state="Gap"] { background: #fff0d8; color: #863d04; }
+
+.results {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: .35rem .5rem;
+}
+
+.results dd { text-align: right; }
+.results :nth-last-child(-n+2) { font-weight: 700; }

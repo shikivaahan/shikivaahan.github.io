@@ -49,6 +49,10 @@ export const notes = [
     summary: "A rounding error travels down two paths. Keeping track of its sign on both turns a useless estimate into a bound you can work out by hand.", related: "heat",
   },
   {
+    slug: "minutes", group: "records", field: "Data engineering", title: "What happened at 04:04?",
+    summary: "Four receipts in five mornings. The average comes out as two, and every row in the spreadsheet has the right label.", related: "joins",
+  },
+  {
     slug: "quadrature", field: "Numerical integration", title: "The wrong rule that converged at fourth order",
     summary: "A routine returns nothing but zeros and passes a family of tests. Even a working heat solver can hide a scale error.", related: "bessel",
   },
