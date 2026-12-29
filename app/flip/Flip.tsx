@@ -21,7 +21,7 @@ function Sail({frame: {X,Y,N}, H, mass}: {frame: Run['frames'][number], H: Vecto
   const front = 3*N[0]-4*N[1]+3*N[2] >= 0;
   const angle = Math.atan2(n.y-139,n.x-160)*180/Math.PI;
   return <svg className={styles.sail} viewBox="0 0 320 278" role="img" aria-label={`Oblique view of the rotating cross. ${front ? 'Blue front' : 'Ochre back'} facing the viewer.`}>
-    <ellipse cx="160" cy="139" rx="118" ry={354/Math.sqrt(34)} fill="none" stroke="#8998ac" strokeDasharray="3 4" />
+    <path d={`M42 139A118 ${354/Math.sqrt(34)} 0 0 1 278 139`} fill="none" stroke="#8998ac" strokeDasharray="2 5" />
     <path d="M160 139V38" stroke="#728298" strokeDasharray="2 3" />
     <g transform={`matrix(${x.x-160} ${x.y-139} ${y.x-160} ${y.y-139} 160 139)`}>
       <path d="M1 0L0 1 -1 0 0 -1Z" fill={front ? '#99c7e7' : '#ebc08b'} stroke="#435675" strokeWidth=".014" />
@@ -30,11 +30,13 @@ function Sail({frame: {X,Y,N}, H, mass}: {frame: Run['frames'][number], H: Vecto
     </g>
     <line x1={320-x.x} y1={278-x.y} x2={x.x} y2={x.y} stroke="#35465e" strokeWidth={mass*.85} />
     <line x1={320-y.x} y1={278-y.y} x2={y.x} y2={y.y} stroke="#35465e" strokeWidth={(10-mass)*.85} />
+    <path d={`M42 139A118 ${354/Math.sqrt(34)} 0 0 0 278 139`} fill="none" stroke="#647893" strokeDasharray="7 4" />
     <line x1="160" y1="139" x2={h.x} y2={h.y} stroke="var(--ink)" strokeWidth="2" strokeDasharray="5 4" />
     <rect x={h.x-3.5} y={h.y-3.5} width="7" height="7" fill="var(--ink)" />
     <circle cx={y.x} cy={y.y} r="6" fill={rust} stroke="white" strokeWidth="1.5" />
     <line x1="160" y1="139" x2={n.x} y2={n.y} stroke={blue} strokeWidth="3" strokeDasharray={front ? undefined : '3 2'} />
     <path transform={`translate(${n.x} ${n.y}) rotate(${angle})`} d="M0 0L-12 -5V5Z" fill={blue} />
+    {Math.abs(N[2]) < Math.sin(Math.PI/180) && <circle cx={n.x} cy={n.y} r="9" stroke={blue} strokeWidth="2" fill="none" />}
     <circle cx="160" cy="139" r="4" fill="white" stroke="#35465e" />
   </svg>;
 }
@@ -103,6 +105,6 @@ export default function Flip() {
       <button disabled={run.reversal<0} onClick={() => seek(run.reversal/last)}>Tip at 90°</button>
       <button onClick={() => seek(0)}>Rewind</button>
     </div>
-    <figcaption>The blue arrow comes out of the blue face, dashed when pointing away from us. Its tip reaches the dotted ring at a quarter turn from the start. The red dot marks the positive y tip. The black dashed line ends in a square along the fixed angular momentum H. These guides show directions, not forces. Jump buttons pause at the first sample through 90° and dim if there’s no crossing in 24 seconds.</figcaption>
+    <figcaption>The blue arrow comes out of the blue face, dashed when pointing away. Its tip is circled within 1° of a quarter turn. The guide ring’s near half has longer dashes. An apparent crossing in this oblique view need not be a real one: check the angle below the sail. The red dot marks the positive y tip; the square marks the direction of angular momentum H. Jump buttons pause at the first sample through 90° and dim if there’s no crossing in 24 seconds.</figcaption>
   </figure>;
 }
