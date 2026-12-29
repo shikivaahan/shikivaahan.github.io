@@ -1,0 +1,68 @@
+import Refinement from '../app/stress/Refinement'
+
+I had already rounded the corner. A small patch of high stress was still there. That was the awkward part of a question I had about finite element analysis: having put in a fillet, how was I supposed to decide whether to take the peak seriously?
+
+A rounded corner can carry a large, finite stress. A perfectly sharp crack can have no finite peak at all in an elastic calculation. For the first few rounds of mesh refinement the numbers can look remarkably alike.
+
+## Moving the measuring point
+
+Here's a new calculation in which we know the answer before we put down a grid. Imagine a slit coming in from the left of the page. Push the material above it out of the page and the material below it into the page. Ahead of the slit the two halves are still joined. They transmit a shearing force to one another.
+
+Draw a line from the tip straight ahead into that intact material. Call its length one. This is our measuring cut; we haven't actually separated the halves. Compare a sharp crack with a parabolic notch whose tip radius is one thirty-second of that length. Both have the same strength of loading far from the tip.
+
+Divide the line into four equal intervals. Read the shear stress at the middle of each. The highest reading comes from the first interval, an eighth of the way along the line. Double the number of intervals and that reading now comes from a sixteenth of the way along. **We've moved the measuring point.**
+
+Start at four intervals and work upwards. Watch for the point where the two peaks part company. Then look at how much of the force across the cut each calculation has accounted for.
+
+<Refinement />
+
+The force estimate comes from multiplying each reading by its interval width and adding the results, per unit depth. At 2,048 intervals the crack calculation gets within 1% of the exact force. Its peak reading is 64. Quadruple the number of intervals and that reading will be 128.
+
+There's no finite element solver in this experiment. It samples exact elastic fields. That removes one source of uncertainty: even if a solver gave the right answer at *every* one of those points, the largest number could still keep climbing.
+
+## What the first interval carries
+
+Measure stress in units of the crack's shear stress at the far end of the cut. At a distance $x$ ahead of a tip of radius $\rho$, our fields give
+
+$$
+\tau(x)=\frac{1}{\sqrt{x+\rho/2}}.
+$$
+
+The first reading, for interval width $h$, is $\sqrt{2/(h+\rho)}$. When $h$ is much larger than the radius, the radius makes little difference. At $h=\rho$ the notch reading is still only about 71% of its limiting value. Only as $h$ gets small compared with the radius does the reading approach 8 in this example.
+
+For the crack, put $\rho=0$. Halving the interval width increases the first reading by a factor of $\sqrt{2}$. Yet the **exact force** over that first interval is
+
+$$
+\int_0^h \frac{dx}{\sqrt{x}}=2\sqrt{h}.
+$$
+
+Each refinement makes the most highly stressed interval responsible for *less* force. That's how a finite total and an unbounded stress can coexist. For the whole cut, integrating the same way gives $2(\sqrt{1+\rho/2}-\sqrt{\rho/2})$, the reference used in the figure.
+
+<details>
+<summary>Where the parabolic notch solution comes from</summary>
+
+Take a homogeneous, isotropic, linearly elastic solid with no body forces. In antiplane shear the only displacement is perpendicular to the page and doesn't vary through the depth. Write $W$ for that displacement multiplied by the shear modulus, scaled by the stress and length units above. The two dimensionless shear stresses are $W_x$ and $W_y$. Force balance requires $W_{xx}+W_{yy}=0$.
+
+Set $a=\rho/2$ and introduce coordinates $u,v$ by
+
+$$
+u+iv=\sqrt{x+a+iy},\qquad u\geq\sqrt a.
+$$
+
+Squaring shows that the boundary $u=\sqrt a$ has $x=-v^2$ and $y=2\sqrt a\,v$. That's the parabola $y^2=-2\rho x$, with radius of curvature $\rho$ at the origin. For zero radius the two sides lie on the negative $x$ axis.
+
+Choose $W=2v$. As the imaginary part of an analytic function it satisfies force balance in the interior. The gradients of $u$ and $v$ are perpendicular by the Cauchy–Riemann equations, so the displacement has zero normal derivative on the notch faces. They carry no traction. The leading displacement far away is twice the imaginary part of $\sqrt{x+iy}$ in both cases.
+
+Finally, along $y=0$ ahead of the tip, $v=0$ and $u=\sqrt{x+a}$. Differentiating $y=2uv$ gives $W_y=2v_y=1/u$, the stress used above. This is one particular loading of an idealised infinite solid. The exponent and the radius dependence don't transfer automatically to a corner in bending.
+
+</details>
+
+## Back to the fillet
+
+The observation that started this was a hot spot, not a recorded sequence of peaks on successively finer meshes. I can't tell from it which way the numbers would have gone. And a fillet on a component needn't look much like this parabola.
+
+I'd keep the physical radius, loading and supports fixed, and record the local element size relative to the radius. I'd check that the elements actually follow the curve. Then I'd extract the same stress component along the same physical path on each mesh, keeping the raw integration-point values separate from any smoothing or extrapolation the plotting software does. I'd mark the position of the maximum as well as its value. A peak moving to the end of a contact patch deserves a look at the contact conditions, even if the fillet itself is beautifully resolved.
+
+A useful extra column in that record is the stress at a **fixed distance** from the tip. Here, at $x=1/8$, the crack stress stays at $\sqrt{8}$ however finely we sample. In an actual finite element calculation that column can still change as the computed field improves. Comparing it with the moving peak helps separate the two effects.
+
+I'd also check equilibrium and a displacement or section force relevant to the job. Agreement there is useful if the question is how much the part deflects or what load a joint transmits. If the question is whether a crack will grow, a good estimate of the total force tells me very little. Even in this simple crack model the useful local number is the coefficient of $1/\sqrt{x}$, which can be recovered from readings away from the tip. No choice of a last, smallest element turns the peak itself into a material property.

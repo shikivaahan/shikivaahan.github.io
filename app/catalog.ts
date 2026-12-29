@@ -206,6 +206,11 @@ export const notes = [
     group: "physics",
     summary: "The wall always pulls backwards. Work out what the air on either side of a section does and the net force changes sign at the speed of sound.", related: "gauge",
   },
+  {
+    slug: "stress", field: "Elasticity", title: "Why the peak stress keeps climbing",
+    group: "physics",
+    summary: "A crack and a rounded notch give much the same readings on a coarse grid. Move the first sample closer to the tip and only one peak settles down.", related: "heat",
+  },
 ] as const satisfies readonly {
   slug: string; field: string; title: string; summary: string; related: string;
   group?: keyof typeof shelves;
