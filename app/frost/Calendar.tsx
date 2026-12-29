@@ -26,7 +26,7 @@ function RecordStrip({ data, start }: { data: typeof early; start: number }) {
       <div className="relative mt-2 ml-11 text-xs">
         <div className="relative h-6">
           <span className="absolute -left-11">May</span>
-          {[1, 6, 11, 16, 21, 26, 31].map(day => <span key={day} className="absolute -translate-x-1/2" style={{ left: position(day) }}>{day}</span>)}
+          {[1, 6, 11, 16, 21, 26, 31].map(day => <span key={day} className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: position(day) }}>{day}</span>)}
         </div>
         <div className="relative">
           {[-5, 0, 5].map(offset => <div key={offset} className="absolute inset-y-0 border-x"
