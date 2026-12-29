@@ -1,0 +1,90 @@
+import Trace from '../app/laplace/Trace'
+
+I was trying to get the transfer function of a control system from its impulse response. The calculation involved evaluating an exponential at the two ends of an integral. At time zero it gave the identity matrix. At infinity the working put down a zero.
+
+That second substitution bothered me. I could follow the differentiation that produced the antiderivative. Where had we established what happened at the other end?
+
+Here’s a way to make the problem show up without any matrices. Take a response that doubles, then doubles again, and choose the time unit so that the response is $e^t$. Its Laplace transform weights it by $e^{-st}$ before adding it up. Stop the addition at time $T$:
+
+$$
+F_T(s)=\int_0^T e^{(1-s)t}\,dt.
+$$
+
+At $s=0$ this is the area under a positive, growing curve. It’s $e^T-1$. Drop the upper endpoint of the antiderivative and you get **minus one**.
+
+## A circle with the answer at its centre
+
+A more interesting mistake occurs when the running total stays bounded. Choose $s=1+i$. The real part of $s$ cancels the growth exactly, leaving $e^{-it}$. Think of a unit arrow turning clockwise once every $2\pi$ time units. At each instant the arrow tells you which way the running total is moving, and how fast.
+
+After one turn, every contribution has met an equal and opposite one. The total is back at zero. Wait another half turn and it’s at $-2i$. You can repeat this experiment as late as you please. Which of those readings would you put down for the integral to infinity?
+
+Play through a turn, then move the real part a little to the right of 1. Watch what happens to the length of the dashed line.
+
+<Trace />
+
+The ring is at $R(s)=1/(s-1)$, the inverse that appears in the transfer function. For $s=1+i$ that gives $-i$, exactly halfway between our two readings. The running total never even visits it.
+
+To see why it’s the centre, keep both endpoints. For $s\ne 1$,
+
+$$
+F_T(s)=\left[-\frac{e^{-(s-1)t}}{s-1}\right]_0^T
+=R(s)-R(s)e^{-(s-1)T}.
+$$
+
+Write $s=\sigma+i\omega$. The displacement from the ring starts at $-R(s)$, rotates through $-\omega T$ radians and changes length by a factor of $e^{(1-\sigma)T}$. In particular,
+
+$$
+|F_T(s)-R(s)|=\frac{e^{(1-\sigma)T}}{|s-1|}.
+$$
+
+Turning faster can make the circle smaller. Only moving to $\sigma>1$ makes the gap close as time passes. At the missing point $s=1$ the integrand is just 1, so the running total is $T$. The finite integral works perfectly well there even though the inverse doesn’t exist.
+
+There’s a way to get $-i$ from a convergent integral, too. Add a little damping, $s=1+\varepsilon+i$, with $\varepsilon>0$. Wait forever **first**, then let the damping tend to zero:
+
+$$
+\lim_{\varepsilon\downarrow0}\lim_{T\to\infty}F_T(1+\varepsilon+i)
+=\lim_{\varepsilon\downarrow0}\frac{1}{\varepsilon+i}=-i.
+$$
+
+Remove the damping first and you’re back on the circle. The order matters because the time to halve the gap is $(\log 2)/\varepsilon$. There’s no fixed waiting time that works for arbitrarily small damping.
+
+## Putting the matrix back
+
+For a finite square matrix $A$, call the running integral $M_T$. Differentiating the exponential and integrating the derivative gives an identity that doesn’t require an inverse:
+
+$$
+\begin{aligned}
+M_T&=\int_0^T e^{(A-sI)t}\,dt,\\
+(sI-A)M_T&=I-e^{(A-sI)T}.
+\end{aligned}
+$$
+
+The matrix $sI-A$ is invertible provided $s$ misses every eigenvalue of $A$. For the integral to converge, $s$ must lie **strictly to the right of all of them** in the complex plane.
+
+To see why that much is necessary, apply $M_T$ to an eigenvector $v$ with eigenvalue $\lambda$. The result is $v$ times the scalar integral of $e^{(\lambda-s)t}$. A single eigenvalue on or to the right of the line $\operatorname{Re}s=\sigma$ brings back the circle, the straight line or the growing exponential.
+
+What if there aren’t enough eigenvectors to describe every direction? Consider two coupled states with the same growth rate:
+
+$$
+A=\begin{pmatrix}1&1\\0&1\end{pmatrix},\qquad
+e^{(A-sI)t}=e^{(1-s)t}\begin{pmatrix}1&t\\0&1\end{pmatrix}.
+$$
+
+The second state feeds the first throughout the interval, giving the extra $t$. A larger Jordan block gives more powers of $t$: its off-diagonal part $N$ satisfies $N^m=0$ for a block of size $m$, so the series for $e^{Nt}$ stops at degree $m-1$. Every one of those polynomials times a strictly decaying exponential tends to zero. Putting the blocks back together by a fixed change of basis preserves that limit.
+
+That proves sufficiency. In this half-plane the upper endpoint really does vanish, leaving $M_\infty=(sI-A)^{-1}$. The rational formula continues to make sense elsewhere away from the eigenvalues. That’s analytic continuation of the result, not convergence of the original integral.
+
+## Which response did we measure?
+
+My original calculation had two more matrices. For a system initially at rest, with no direct feedthrough, a unit impulse puts the state at $B$ just after the impulse. The output map $C$ picks out what we measure. The impulse response is $h(t)=Ce^{At}B$.
+
+Suppose the impulse starts two independent states at one, but the instrument reads only the second:
+
+$$
+A=\begin{pmatrix}1&0\\0&-1\end{pmatrix},\quad
+B=\begin{pmatrix}1\\1\end{pmatrix},\quad C=\begin{pmatrix}0&1\end{pmatrix}.
+$$
+
+The states are $e^t$ and $e^{-t}$. At $s=0$ the full matrix integral diverges, yet the instrument records a perfectly finite area, $\int_0^\infty e^{-t}\,dt=1$. In fact the measured transform is $1/(s+1)$ throughout $\operatorname{Re}s>-1$, even at $s=1$ where you can’t form the full inverse at all.
+
+Give the instrument just a little sensitivity to the first state, say $C=(0.001,1)$. At $s=0$ that adds $0.001(e^T-1)$ to the recorded area. By $T=\log 1001$ the extra contribution alone equals the entire area we expected to measure. Hiding a growing mode exactly and barely seeing it are quite different assumptions when the experiment runs to infinity.

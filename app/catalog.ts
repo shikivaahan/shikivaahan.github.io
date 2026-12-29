@@ -248,6 +248,10 @@ export const notes = [
     summary: "A cut along the length of a tube leaves the metal just as far from the axis. Why does the same torque now twist it 1,200 times as far?", related: "springs",
   },
   {
+    slug: "laplace", group: "mathematics", field: "Linear systems", title: "The inverse exists. Why does the integral diverge?",
+    summary: "Stop a Laplace integral after each full turn and it gives zero every time. Stop half a turn later and it gives a different answer.", related: "stability",
+  },
+  {
     slug: "sparse", field: "Machine reasoning", title: "How much reasoning do I need to see?",
     group: "records",
     summary: "An explanation took 196 tokens. My shorthand took 6,078. Looking back at the cost of SparseIR and two wrong answers its checker accepted.", related: "labels",
