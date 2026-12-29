@@ -1,33 +1,141 @@
-## Can you tell which way the pressure changed?
+import Survey from '../app/gauge/Survey'
 
-At one pressure tap on a NACA 0015 aerofoil, the liquid level moved from 21.8 to 21.9 cm. At the nose it moved from 21.8 to 8.7 cm. Both readings came from the same inclined scale. At the first tap, even the sign of the pressure difference is in doubt.
+My wind tunnel report put **84.97%** of the drag of a NACA 0015 down to skin friction. There was no instrument measuring skin friction. I had measured pressures on the aerofoil and in its wake, then subtracted one estimate of drag from the other.
 
-The scale measures distance along the tube. Only the vertical component contributes to the pressure head. Taking a fall in liquid level as positive, write $d=h_i-h_f$ in metres. For a tube inclined at $\theta$ above horizontal,
+Reworking the surviving readings now, I get a *negative* remainder. The discrepancy is large enough to test several explanations separately. Could it be a millimetre of reading error? A degree of tilt? The way I drew a curve through the taps? Or did the two sets of tubes disagree about how fast the air was moving?
+
+## Two routes to the same force
+
+The section had a chord of 152.4 mm and sat at nominally zero incidence. Sixteen holes sampled its surface pressure. Four chords behind the trailing edge, 18 connected Pitot tubes sampled the wake. For steady, two-dimensional flow with the static pressure recovered downstream, the wake momentum deficit gives the **total** section drag. Integrating the streamwise component of the surface pressure gives just the **pressure** drag. Their difference should give the streamwise force due to wall shear.
+
+Here are the original results, as coefficients based on freestream dynamic pressure and chord. The numerical row came from a separate CFD calculation.
+
+<table>
+  <thead><tr><th>Original estimate</th><th>Total</th><th>Pressure</th><th>Friction</th></tr></thead>
+  <tbody>
+    <tr><td>Tunnel</td><td>0.0286</td><td>0.0043</td><td>0.0243</td></tr>
+    <tr><td>CFD</td><td>0.0329</td><td>0.0170</td><td>0.0158</td></tr>
+  </tbody>
+</table>
+
+The totals differ by 15%. The CFD pressure term is nearly four times the experimental one, and its friction term is smaller by about a third. The component differences largely cancel. Even the printed CFD components miss their total by 0.0001, consistent with rounding.
+
+At the time I doubted the numerical pressure drag. Before blaming the turbulence model, I want to know whether I can reproduce the experimental column. I have the individual surface levels for trial 4 and the wake array used alongside them, but no complete chain from those numbers to the final table. The calculations below are a new reduction of those readings, not a claim that the report used exactly this run or procedure.
+
+## The millimetre that changes sign
+
+Take a fall in liquid level as positive. For a distance $d=h_i-h_f$ along a tube inclined at $\theta$ above horizontal, only $d\sin\theta$ contributes to the pressure head. With the surface tubes referenced to tunnel static pressure, the calculation is
 
 $$
-\Delta p=\rho_\ell g\,d\sin\theta.
+C_p=\frac{p-p_\infty}{q_\infty}
+=\frac{\rho_\ell g\sin\theta}{q_\infty}(h_i-h_f).
 $$
 
-The surface measurements used $\theta=30^\circ$, $\rho_\ell=789\,\mathrm{kg/m^3}$ and $g=9.81\,\mathrm{m/s^2}$. Each millimetre along the scale therefore represents 3.87 Pa. The two nominal pressure differences are $-3.87$ Pa and $507$ Pa.
+The upstream Pitot-static reading was 54.61 mm of water, or $q_\infty=535.72$ Pa using $g=9.81\,\mathrm{m/s^2}$. That's the total-minus-static **difference**, not the tunnel static pressure. The inclined bank used $\rho_\ell=789\,\mathrm{kg/m^3}$ and a surface setting of $30^\circ$. Each millimetre along it gives 3.87 Pa, or 0.007224 in $C_p$. This reproduces the recorded pressure coefficients, including their signs.
 
-## Two readings and one angle
+At hole 13 the level went from 218 to 219 mm. At the nose it went from 218 to 87 mm. My first attempt at an error calculation added percentage errors in the two levels. That gives much the same answer for two nearly equal readings as for two widely separated ones. In fact, the relative error of a difference can diverge as the levels approach each other.
 
-The scale divisions were 2 mm apart. Allowing half a division for each visual reading gives $\pm1$ mm at each end. If the two readings miss in opposite directions, their difference can be off by 2 mm. A fixed zero offset, by contrast, cancels in the subtraction.
+I allowed half a 2 mm division **at each reading**, and a full degree for the awkwardly placed pencil marks on the tilt scale. Evaluating the extremes of $d\pm2$ mm and $29^\circ$ to $31^\circ$ puts hole 13 between **−12 and +4 Pa** and the nose between **484 and 530 Pa**. Those are limits under stated assumptions, not standard deviations. A fixed zero error cancels within each subtraction. The tilt survives, but there's only one tilt for the bank.
 
-The pencilled angle marks were hard to sight, so the allowance was a full degree. Trying both extremes of $d$ at both $29^\circ$ and $31^\circ$ gives a range of about **−12 to +4 Pa** at the first tap and **484 to 530 Pa** at the nose. These limits hold for the stated allowances with density and gravity fixed.
+## Which area is drag?
 
-<Experiment />
+The high pressure at the nose acts downstream. Suction just behind it pulls forward. Suction farther back pulls aft. The turning point for that last change of sign is the widest part of the section, not necessarily the point of strongest suction.
 
-## What a shallower tube buys
-
-For a fixed pressure difference, lowering the tube angle spreads the same vertical rise over more divisions. The price is greater sensitivity to the angle setting. To first order,
+For a clockwise walk round the profile with $x$ downstream and $y$ upwards, the outward normal times arc length is $(-dy,dx)$. Pressure acts inward, so the axial and normal coefficients are
 
 $$
-\delta p\approx\rho_\ell g\left[\sin\theta\,(\delta h_i-\delta h_f)+d\cos\theta\,\delta\theta\right],
+C_A=\oint C_p\,d(y/c),\qquad C_N=-\oint C_p\,d(x/c).
 $$
 
-with $\delta\theta$ in radians. At the nose, a one-degree change shifts the result by about 15 Pa. At the other tap it shifts it by just 0.12 Pa. Those are responses to a hypothetical change, not measured errors. A single tilt adjustment affects every tap together.
+Only at zero incidence can we identify $C_A$ directly with pressure drag. A plot against $x/c$ shows the suction peaks well, but its upper and lower areas give a **normal** force difference. For drag, cut the section horizontally. Each strip has a front pressure and a rear pressure pushing in opposite directions.
 
-## Which pressure does a wind speed give?
+The taps were staggered. Assuming reflection symmetry lets us use both surfaces to sample one half of the section more densely. Set $s=|y|/c$. The branches meet at the widest station, $x/c=0.303$, $s=0.075$. Then
 
-As a separate example, air at $20\,\mathrm{m/s}$ with density $1.225\,\mathrm{kg/m^3}$ has dynamic pressure $q=\rho_{\rm air}U^2/2=245\,\mathrm{Pa}$. A Pitot-static probe measures this difference at low speed. To infer the static pressure itself, you also need a reference. For lossless acceleration from still air at the same elevation, the static pressure is 245 Pa below that upstream pressure.
+$$
+C_{D,p}=2\int_0^{0.075}\big[C_{p,F}(s)-C_{p,R}(s)\big] \,ds.
+$$
+
+<Survey />
+
+Straight lines between neighbouring readings give contributions of −0.02048 from the front and +0.03649 from the rear. Their sum, **0.01601**, corresponds to 1.31 N per metre of span. There is no trailing-edge tap. Holding the last rear pressure constant over the gap gives the number above; taking it linearly to $C_p=0$ instead gives 0.01580.
+
+An early December calculation gave a much smaller answer. It passed each list of heights to the trapezoidal rule in the order the tubes were connected. On folding the lower surface up, some heights then ran *backwards*. It also omitted the widest station. Replaying that expression gives 0.00244. The trapezoidal rule computed the signed area of exactly the path it was given.
+
+The February plotting code contains another possible explanation: two Gaussian overlays. Taking the nose-peaked curve as the front, their difference is $0.07\phi(s;0,0.0246)-0.30$, where $\phi$ is a normal density with the indicated mean and standard deviation. Integrating over the full thickness from −0.075 to +0.075 gives **0.02484**. This time the result doesn’t depend on the order of the samples. Neither reconstruction recovers the reported 0.0043.
+
+## How much can the instrument change the integral?
+
+Write the folded trapezoidal sum as $C_{D,p}=\sum_i w_i C_{p,i}$. The weights are signed widths. They sum to zero, so even a common pressure offset introduced *after* reading the levels disappears. The widest tap has weight zero too: the last front and rear strips have equal widths and end at the same pressure.
+
+Here $\sum |w_i|=0.2813$. At fixed tilt the most adverse reading errors put every front pressure high and every rear pressure low, or vice versa. The resulting half-width is
+
+$$
+2\,\mathrm{mm}\times 0.007224\,\mathrm{mm}^{-1}\times 0.2813=0.00406.
+$$
+
+A tilt error scales the **whole** answer by $\sin\theta/\sin 30^\circ$. By itself it moves 0.01601 only to 0.01552–0.01649. Combining both allowances gives **0.01158–0.02068** with the upstream reference and liquid density fixed. A bias in $q_\infty$ would scale every coefficient inversely, but cancel on converting back to dimensional pressure force using that same $q_\infty$.
+
+The original CFD pressure estimate of 0.0170 is inside this range. The original *experimental* estimate is outside it. The interval says nothing yet about the cost of assuming symmetry or drawing straight lines across unsampled parts of the section.
+
+## Run a zero-drag aerofoil through the same taps
+
+Keeping the surfaces separate avoids assuming symmetry. Connect the taps in contour order, closing through a sharp trailing edge at the last rear pressure. Now the axial coefficient is **0.01912**. The normal coefficient is **0.02784**. Did the model sit at a slight incidence? The rig's scale alone couldn't establish aerodynamic zero, and no upper and lower taps face each other at exactly the same $x/c$.
+
+There is a useful way to test how much of a force the layout itself can invent. I originally wondered whether potential flow could predict the pressure drag. In steady incompressible, unbounded potential flow the answer for this symmetric section at zero incidence is exactly zero. That makes it a good control: sample a nontrivial pressure field whose integrated force is known.
+
+For this new calculation I used the [four-digit NACA thickness law](https://www.pdas.com/naca456thick4.html), changing its last coefficient from −0.5075 to −0.518 to close the trailing edge. I divided the surface into straight panels with cosine spacing in $x$, solved for constant source strengths giving zero normal velocity at the panel midpoints, then used $C_p=1-(U_t/U_\infty)^2$. This is the non-lifting [source-panel method](https://github.com/barbagroup/AeroPython/blob/master/lessons/10_Lesson10_sourcePanelMethod.ipynb). The same solver reproduces $1-4\sin^2\phi$ on a circle to within $10^{-10}$ at 64 equally spaced panel midpoints.
+
+I integrated the complete solution, then interpolated its pressure to the 16 measured chord stations and used the tabulated tap heights as before. Select **Inviscid control** in the first figure to compare the two reconstructions.
+
+<table>
+  <thead><tr><th>Panels</th><th>Full contour</th><th>16 taps, folded</th><th>16 taps, separate</th></tr></thead>
+  <tbody>
+    <tr><td>200</td><td>0.000212</td><td>−0.00153</td><td>0.00253</td></tr>
+    <tr><td>400</td><td>0.000098</td><td>−0.00193</td><td>0.00216</td></tr>
+    <tr><td>800</td><td>0.000047</td><td>−0.00207</td><td>0.00203</td></tr>
+    <tr><td>1,600</td><td>0.000023</td><td>−0.00211</td><td>0.00199</td></tr>
+  </tbody>
+</table>
+
+Refining the solver drives its axial force towards zero. Sampling it leaves two apparent forces of **opposite sign**. Their separation is larger than the change from folding the actual experiment. This includes the mismatch between nominal tap coordinates and the idealised profile. It isn't a correction to subtract from a viscous result.
+
+The separate-surface control also gives a spurious $C_N=0.00318$. The experimental $C_N$ exceeds its worst-case reading allowance of 0.02723 at fixed tilt by only 0.00061. Even that small margin depends on the interpolation. I wouldn't infer a precise incidence from it.
+
+## The wake disagrees about the freestream
+
+Let $H_j$ be local total pressure and $r_j$ the axial speed as a fraction of freestream speed. Assuming flow parallel to the probes and static pressure back at $p_\infty$,
+
+$$
+r_j=\sqrt{\frac{H_j-p_\infty}{q_\infty}},\qquad
+C_D=\frac{2}{c}\int r(1-r)\,dz.
+$$
+
+The integrand comes from the mass flux $\rho U$ times the speed lost, $U_\infty-U$. Here $z$ runs across the rake. I integrate only over its measured width, with no clipping of negative contributions. This simple reduction needs a recovered wake; [Davis's comparison of wake survey methods](https://ntrs.nasa.gov/citations/19930092482) gives context for alternatives.
+
+The old code normalised each wake head by the **largest** one. That ensures no speed can exceed the assumed freestream. It also hides a calibration check. The surface calculation uses $30^\circ$ and the wake calculation uses $33^\circ$. The apparatus description puts all three sets of tubes on one multitube manometer. I can’t establish whether the angle changed between readings or whether the conversions simply disagree.
+
+The three outermost connected tubes at each end average 139.25 mm along the scale. At 33° that gives **587 Pa**, against **536 Pa** upstream. Even reducing every outer head by 2 mm and the angle to 32° leaves 563 Pa. But at 30° the nominal result is **539 Pa**. The 51 Pa conflict depends on which conversion I believe.
+
+If the outer tubes saw undisturbed flow and shared the same static datum, the implied tilt would be $29.81^\circ$. Simply using the upstream pressure with the 33° conversion makes much of the rake faster than the freestream and gives a negative integral. The February Gaussian overlay for the wake integrand gives another check: its area over the plotted 0–60 mm, multiplied by $2/c$, gives 0.01207, still far short of the reported total.
+
+<Survey wake />
+
+For a local estimate I used the six outer tubes as a reference. Writing their mean head as $M$ and the individual heads as $d_j$ gives $r_j=\sqrt{d_j/M}$. Liquid density, gravity and shared tilt cancel exactly. The centre reads 124 mm, a deficit of 15.25 mm that remains at least 11.25 mm even with the reading errors opposed. **The wake is unambiguous. Its integral is much less certain.**
+
+An additive error in the pressure reference does **not** cancel. With an offset equivalent to $b$ millimetres along the tubes, the ratio becomes $\sqrt{(d_j-b)/(M-b)}$. Forcing the 33° outer mean into agreement with the upstream pressure this way takes $b=12.17$ mm, lowering the central ratio from 0.944 to 0.938. This is a sensitivity calculation, not evidence that the offset existed.
+
+The outer mean gives $C_D=0.01012$. The largest head, 140 mm, gives 0.01209. A transcription error in one position matters much less: the 2.54 mm tube pitch puts tube 12 at 27.94 mm, not 27.49. Using the latter with the maximum-head convention gives 0.01215.
+
+Why does less than a millimetre in the reference matter so much? Far from the centre, $r(1-r)\approx 1-r$. A small reference change adds a shallow apparent deficit across nearly the **entire width**. To make the wake just equal the folded pressure force would take $M=141.52$ mm. To get the report's total would take **146.72 mm**, well above any of the recorded heads. The last two settings in the figure solve for those references, rather than adjusting the data.
+
+## What survives the subtraction?
+
+For the subtraction to mean anything, the two surveys must represent the same operating point and freestream. The bounds below also assume negligible additive reference bias. With the outer mean, the nominal residual is $0.01012-0.01601=-0.00589$. To bound it, the six reference readings have to change in the numerator **and** the denominator together.
+
+For this array, increasing an inner head lowers the integral, since every allowed $r$ exceeds one half. Increasing any one of the six outer heads raises it: the increase in $M$ acts across the rake and outweighs the local loss. The calculation below checks that derivative inequality over the full reading ranges. So the high-drag extreme puts all six outer heads 2 mm high and the others 2 mm low. Moving *every* head together by 2 mm instead changes the result by less than 0.00015.
+
+Allowing opposite errors gives a wake range of **0.00406–0.01592**. Subtracting the folded pressure range gives **−0.01661 to +0.00434**. Even the largest positive friction share under these assumptions is about **27%**. That is a limit on this particular reduction, not a measurement of the true share. It excludes neither errors in the wake model nor an unobserved bias in the reference. The negative nominal result is a warning against interpreting the difference as shear.
+
+I would start a repeat run with the aerofoil out. Record the upstream Pitot and every rake tube simultaneously at both bank settings, with the static connections documented. That would test the 51 Pa disagreement without a wake. With the model back in, measure static pressure across the wake, extend the traverse until both edges agree with the reference, and take paired surface readings on either side of aerodynamic zero. Those checks would do more to settle the drag split than another decimal place in either integral.
+
+[Download the readings and Python calculation](/gauge/reduce.py) or [the figure data](/gauge/curves.json). Run `python reduce.py` with NumPy 2 or later to regenerate the data, convergence study and uncertainty checks.

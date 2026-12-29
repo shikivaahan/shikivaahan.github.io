@@ -1,6 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { distance, tail, work, factor, pressure } from "../app/models.ts";
+import { distance, tail, energy, gain, peakStep } from "../app/models.ts";
+import { readFileSync } from "node:fs";
+import { rates } from "../app/quadrature/branches.ts";
+import {
+  accumulate,
+  separation,
+  impulse,
+} from "../app/precision/arithmetic.ts";
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-8, `${a} vs ${b}`);
 test("matrix iteration, peak and independently accumulated tail", () => {
   let x = 0,
@@ -19,40 +26,60 @@ test("matrix iteration, peak and independently accumulated tail", () => {
     near(tail(i), sum);
   }
 });
-test("ideal mirror projection, including edge-on and optimum", () => {
-  for (let a = -90; a <= 90; a++) {
-    const t = (a * Math.PI) / 180;
-    near(work(a), -(Math.cos(t) ** 2) * Math.sin(t));
-  }
-  near(work((-Math.asin(1 / Math.sqrt(3)) * 180) / Math.PI), 2 / Math.sqrt(27));
-});
-test("highest mode follows explicit stencil", () => {
-  for (const n of [10, 20, 40, 80, 160])
-    for (const s of [0.4, 0.5, 0.625]) {
-      const initial = Array.from({ length: n + 1 }, (_, i) =>
-        i === n ? 0 : Math.sin(((n - 1) * Math.PI * i) / n),
-      );
-      let u = initial;
-      for (let k = 0; k <= 8; k++) {
-        u.forEach((v, i) => near(v, initial[i] * factor(n, s) ** k));
-        u = u.map((v, i) =>
-          i && i < n ? v + s * (u[i - 1] + u[i + 1] - 2 * v) : 0,
-        );
-      }
-    }
-});
-test("pressure uncertainty corners", () => {
-  for (const [d, lo, hi] of [
-    [-1, -12, 4],
-    [131, 484, 530],
+test("optimal directions attain the envelope and the discrete global peak", () => {
+  for (const [r, peak] of [
+    [0.5, 0],
+    [0.9, 9],
+    [0.99, 99],
+    [0.999, 999],
   ]) {
-    const p = [29, 30, 31].flatMap((a) =>
-      [d - 2, d + 2].map((x) => pressure(x, a)),
-    );
-    assert.deepEqual(
-      [Math.round(Math.min(...p)), Math.round(Math.max(...p))],
-      [lo, hi],
-    );
+    assert.equal(peakStep(r), peak);
+    for (let k = 0; k <= 5000; k++) {
+      const theta = (Math.PI - Math.atan2(2, k)) / 2;
+      const x = Math.cos(theta),
+        y = Math.sin(theta);
+      near(r ** k * Math.hypot(x + k * y, y), gain(r, k));
+      assert(gain(r, k) <= gain(r, peak));
+    }
+    for (const [x, y] of [
+      [1, 0],
+      [0, 1],
+      [-0.8, 0.6],
+    ]) {
+      const drop = energy(r, x, y) - energy(r, r * (x + y), r * y);
+      assert(Math.abs(drop - 1) < 1e-6);
+    }
   }
-  near(pressure(-1, 30), -3.870045);
+});
+
+test("both spectral branches match independently assembled matrices", () => {
+  const table = readFileSync(
+    new URL("../public/quadrature/spectrum.csv", import.meta.url),
+    "utf8",
+  );
+  for (const line of table.trim().split(/\r?\n/).slice(1)) {
+    const [n, w, slow, fast] = line.split(",").map(Number);
+    const { first, limit } = rates(n, w);
+    near(first, slow);
+    near(limit, (2 * n * n) / fast);
+  }
+  assert(rates(64, 1 / 3).limit > 0.07);
+  assert(rates(64, 3 / 5).limit < 0.07);
+});
+
+test("fixed impulse rounds to the predicted staircase, residual survives", () => {
+  for (let e = 0; e <= 17; e++) {
+    const n = 2 ** e;
+    const a = accumulate(n);
+    near(a.naive, (n * Math.round((impulse * 2048) / n)) / 2048);
+    near(a.compensated, Math.round(impulse * 2048) / 2048);
+    assert(Math.abs(a.retained - impulse) < 1e-6);
+  }
+});
+test("product cancellation precedes the collapse of stored inputs", () => {
+  for (let e = 0; e <= 26; e++) {
+    const a = separation(e);
+    assert.equal(a.direct, Number(e < 24));
+    assert.equal(a.expanded, Number(e < 12));
+  }
 });

@@ -1,17 +1,22 @@
 import { notFound } from "next/navigation";
 import { notes } from "../catalog";
-import { Stability, Heat, Eclipse, Gauge } from "../figures";
 import stability from "../../articles/stability.mdx";
 import eclipse from "../../articles/eclipse.mdx";
 import heat from "../../articles/heat.mdx";
 import gauge from "../../articles/gauge.mdx";
 import flight from "../../articles/flight.mdx";
-const articles = { stability, eclipse, heat, gauge, flight };
-const figures = {
-  stability: Stability,
-  eclipse: Eclipse,
-  heat: Heat,
-  gauge: Gauge,
+import quadrature from "../../articles/quadrature.mdx";
+import sparse from "../../articles/sparse.mdx";
+import precision from "../../articles/precision.mdx";
+const articles = {
+  stability,
+  eclipse,
+  heat,
+  gauge,
+  flight,
+  quadrature,
+  sparse,
+  precision,
 };
 type Props = { params: Promise<{ slug: string }> };
 export const dynamicParams = false;
@@ -38,9 +43,7 @@ export default async function Article(props: Props) {
     <article>
       <small>{n.field}</small>
       <h1>{n.title}</h1>
-      <Body
-        components={n.slug === "flight" ? {} : { Experiment: figures[n.slug] }}
-      />
+      <Body />
       <aside>
         <small>Related investigation</small>
         <a href={`/${related.slug}/`}>{related.title} →</a>

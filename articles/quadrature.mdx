@@ -1,0 +1,126 @@
+import Spectrum from '../app/quadrature/Spectrum'
+
+If a new numerical kernel agrees with the old one, what have I learnt about the mathematics? My MEng work on verification started with that question. Comparing implementations is attractive because the reference already runs. It’s also possible for both implementations to make exactly the same mistake.
+
+The alternative I wanted was a short mathematical contract that every implementation had to satisfy. But that raised another objection. If I have to add a clause whenever I find a new failure, how is my specification any better than a growing pile of regression tests?
+
+Here is a small case where I can answer that question precisely. And where one of my preferred ways of checking the answer, a mesh convergence study, gives a surprisingly reassuring result for the wrong rule.
+
+## A test that cannot see the size of anything
+
+Suppose a routine supplies quadrature weights on $[-1,1]$. A natural test integrates several Legendre polynomials and checks the residual against zero. All positive-degree Legendre polynomials have zero integral, by orthogonality to the constant. So if the vector of values of polynomial $j$ at the nodes is $p_j$, the test asks for
+
+$$
+p_j^T w=0,\qquad j=1,\ldots,d.
+$$
+
+If $w$ passes in exact arithmetic, so does $2w$. So does the all-zero vector. In floating point a tolerance might notice that a residual doubled, but making the weights smaller can only make this absolute residual test easier in exact arithmetic. Adding more homogeneous equations cannot determine the scale.
+
+### Can a real expression produce all zeros?
+
+I didn’t want to settle for sabotaging a return value by hand. The [public Nektar++ 5.0.0 listing](https://doc.nektar.info/doxygen/5.0.0/_polylib_8cpp_source.html#l00217) provides a concrete arithmetic example. Specialise the Lobatto normalisation to the Legendre case. With $n$ nodes the weights divide a common factor by the square of $P_{n-1}$ at each node. The factor has two exactly equivalent forms:
+
+$$
+F=\frac{2\Gamma(n)\Gamma(n)}{(n-1)\Gamma(n)\Gamma(n+1)}=\frac{2}{n(n-1)}.
+$$
+
+I evaluated the products separately in binary64, using Python’s gamma function and SciPy for the nodes and polynomials. This isolates the expression, not a particular build or compiler. At 98 points both forms integrate one to 2. At 99 points the numerator is about $1.7773\times10^{308}$, just inside the range of a double. The denominator overflows. A finite positive number divided by positive infinity gives **zero**. All 99 polynomial values are finite and nonzero. All 99 weights vanish. Every positive-degree moment test passes exactly.
+
+The [historical integration loop](https://doc.nektar.info/doxygen/5.0.0/_polylib__test_8cpp_source.html#l00210) starts at degree two and stops short of $2n-3$. I’m not assuming it ran this order. Even extending its moment range to every degree from one through $2n-3$ would not distinguish that zero vector. At 100 points both products overflow and the quotient is NaN. A test that reports failure only if an absolute residual exceeds a tolerance has a second problem: an ordered comparison with NaN is false. Require finiteness **before** checking tolerances.
+
+With the reduced factor the 99-point mass is 1.9999999999999991 and all the required positive-degree moments are below $10^{-12}$ in magnitude. [Run the isolated calculation](https://github.com/shikivaahan/shikivaahan.github.io/blob/main/experiments/quadrature/normalization.py). This is a historical formula, not an assessment of current releases.
+
+The obvious repair is to integrate **one**. The target is 2 for unit weight on this interval. With a different measure you must compute its mass independently. For example $dx/\sqrt{1-x^2}$ has mass $\pi$ by the substitution $x=\cos\theta$. Using the sum returned by the routine as the reference mass would make the test circular again.
+
+## How much testing is enough?
+
+Fix three nodes at $-1,0,1$. Exactness on $1,x,x^2$ gives
+
+$$
+w_-+w_0+w_+=2,\quad w_+-w_-=0,\quad w_-+w_+=2/3.
+$$
+
+The unique solution is $(1,4,1)/3$. Symmetry adds cubic exactness for free. This is the three-point Legendre–Gauss–Lobatto rule, or Simpson’s rule on one panel.
+
+The important word is **unique**. For $n$ distinct fixed nodes, suppose two rules agree on a basis of polynomials through degree $n-1$. Subtract them and apply the difference to the cardinal polynomial $\ell_i$, which is one at node $i$ and zero at the others. The result is the difference of the two weights at that node. It must vanish for every $i$. This is a completeness argument, not a prediction about the next mistake someone might make.
+
+There are limits to the conclusion. Unknown nodes introduce new degrees of freedom. A very ill-conditioned moment system can turn a tiny residual into a large weight error. With evaluation matrix $B_{ji}=p_j(x_i)$ for a square independent set of tests, a residual bound buys at most $\|B^{-1}\|\,\|Bw-m\|$ in the corresponding norm, even before accounting for error in $B$ or the target moments $m$.
+
+## Would a simulation notice?
+
+My next question was whether a higher-level test could catch a fault the kernel tests missed. For this article I built an independent quadratic finite-element heat solver. The alterations below are deliberate, not findings about a particular software release.
+
+Take $u_t=u_{xx}$ on $[0,1]$ with zero boundary temperatures. The slowest mode is $\sin(\pi x)$, decaying at rate $\pi^2$. On each interval of width $h$ use the two endpoints and midpoint as degrees of freedom. The derivative of the three cardinal polynomials evaluated at those nodes gives the reference differentiation matrix
+
+$$
+D=\tfrac12\begin{pmatrix}-3&4&-1\\-1&0&1\\1&-4&3\end{pmatrix}.
+$$
+
+For diagonal quadrature matrix $W$, the local mass and stiffness matrices are
+
+$$
+M_e=\tfrac h2 W,\qquad K_e=\tfrac2h D^TWD.
+$$
+
+The factors come from the Jacobian of the map to a physical element and two derivatives in the stiffness integral. Assemble shared endpoints and remove the two prescribed boundary values. The method of lines gives $M\dot u=-Ku$. No time integrator is needed to measure a decay rate: solve $Kv=\lambda Mv$.
+
+Even the intended rule does not integrate the entire mass matrix exactly. A product of quadratic basis functions can have degree four. Here the diagonal approximation is deliberate. The derivative products in $K$ have degree at most two.
+
+**First alteration: double every weight.** Both matrices double. Every mode and every decay rate stays the same. This remains true even with perfect measurements at every node and time. But the integral of a given temperature field doubles. A prescribed nonzero boundary flux added independently to the right-hand side would also break the cancellation. Scale only $M$ and all decay rates halve.
+
+**Second alteration: preserve mass and symmetry.** Use $W=\operatorname{diag}(w,2-2w,w)$ and change $w$ from $1/3$ to $1/2$. Now every odd moment and the integral of one pass, but the second moment becomes 1. With a single element only the midpoint survives; its decay rate is $16w/((1-w)h^2)$. On the unit interval that moves the rate from 8 to 16. Does refining the mesh expose the change or wash it out?
+
+<Spectrum />
+
+## The false reassurance of fourth order
+
+Here are the absolute errors in the slowest decay rate from direct assembly. The last column was chosen **after** deriving the dispersion relation below, to test a cancellation it predicted.
+
+<table>
+<caption>Absolute error relative to π². Both matrices use the same rule.</caption>
+<thead><tr><th>Elements</th><th>1/3</th><th>1/2</th><th>3/5</th></tr></thead>
+<tbody>
+<tr><th>8</th><td>1.64 × 10⁻⁴</td><td>1.56 × 10⁻²</td><td>4.93 × 10⁻⁴</td></tr>
+<tr><th>16</th><td>1.02 × 10⁻⁵</td><td>3.95 × 10⁻³</td><td>3.06 × 10⁻⁵</td></tr>
+<tr><th>32</th><td>6.37 × 10⁻⁷</td><td>9.90 × 10⁻⁴</td><td>1.91 × 10⁻⁶</td></tr>
+<tr><th>64</th><td>3.98 × 10⁻⁸</td><td>2.48 × 10⁻⁴</td><td>1.19 × 10⁻⁷</td></tr>
+</tbody></table>
+
+The half-weight rule converges to the right value at about second order. Check only the sign of improvement and it passes. The more surprising case is $3/5$. It gets the second moment even more wrong, yet the error falls by a factor of about sixteen per refinement, just as it does for the intended rule.
+
+### Where did the second good rate come from?
+
+The uniform mesh has two kinds of unknowns. Give vertex $j$ amplitude $U\sin(j\theta)$ and the next midpoint amplitude $V\sin((j+1/2)\theta)$. The boundary conditions allow $\theta=m\pi/n$, where $n$ is the element count. Adding neighbouring sines produces factors of $2\cos(\theta/2)$ or $2\cos\theta$. Write $z=\lambda h^2$ and $c=\cos\theta$. The assembled vertex and midpoint equations reduce to
+
+$$
+\begin{aligned}
+[8w+2+(8w-2)c-wz]U &=16w\cos(\theta/2)V,\\
+[16w-(1-w)z]V &=16w\cos(\theta/2)U.
+\end{aligned}
+$$
+
+There are two roots per interior frequency. At $m=n$ the vertex sine vanishes identically; keep only the alternating midpoint mode. This accounts for all $2n-1$ degrees of freedom and gives a second way of computing the spectrum without assembling global matrices.
+
+For the lower branch near zero, multiply the two brackets and subtract $128w^2(1+c)$. Substitute $c=1-\theta^2/2+\theta^4/24+\cdots$ and solve for the first correction:
+
+$$
+z=\theta^2-\frac{(3w-1)(5w-3)}{48w}\theta^4+O(\theta^6).
+$$
+
+At the first frequency $\theta=\pi h$, division by $h^2$ turns that fourth-power term into **second-order** error. Its coefficient has two zeros. Carrying the expansion one term further gives $-\theta^6/1440$ for $1/3$ and $-\theta^6/480$ for $3/5$, predicting the threefold error ratio in the table. This cancellation concerns an eigenvalue on this mesh. It doesn’t rescue quadratic exactness or establish fourth-order accuracy of the full field.
+
+For $0<w<1$ the diagonal mass is positive definite. Stiffness is positive definite after fixing the ends: zero weighted derivative energy would require each quadratic to be constant, and continuity and the boundary conditions then force zero everywhere. In each mode forward Euler multiplies by $1-\Delta t\lambda$. Non-growth requires its magnitude to be at most one, so the limiting step is $2/\lambda_{\max}$. At equality the fastest mode flips sign without decay.
+
+The fast modes distinguish them immediately. At 64 elements, the largest stable forward Euler step divided by $h^2$ is 0.08335 for the intended rule and 0.05001 for $3/5$. Choose 0.07 and the two methods disagree about **stability**, despite the matching low-mode convergence orders. This is the spectral counterpart of [the stripes in the heat equation](/heat/): a good approximation to the modes in the initial condition need not control the modes excited by rounding.
+
+## What I would ask a proof to guarantee
+
+My work with Rocq and [Vellvm](https://github.com/vellvm/vellvm) concerns the distance between a mathematical requirement and a compiled numerical routine. The example changes how I’d divide that work.
+
+- **At the mathematical boundary**, specify the measure, node domain and exactness space. Prove that they identify the rule. For an evaluator used to construct the rule, prove the connection between its recurrence and an independently defined polynomial. Two programs implementing the same recurrence can share a mistaken coefficient.
+- **At the machine boundary**, identify the buffers read and written, allowable aliasing, degree and length ranges, floating-point operations and exceptional cases. A proof that compiled instructions implement a rounded recurrence doesn’t bound its error against real arithmetic. A small moment residual doesn’t prove memory safety either.
+- **At the caller**, show that the actual call meets those conditions, then propagate the numerical bound to the quantity the solver uses. A proof about polynomial values cannot certify a weight formula that uses those values incorrectly. A special-case path might never call the proved routine.
+
+The distinction matters for a Helmholtz operator such as $K+\alpha M$. Multiplying both matrices by two doubles its action on every vector, despite leaving the heat decay experiment unchanged. A test that observes only the decay rates has discarded exactly the information this caller needs.
+
+The original investigation concerned numerical library tests and implementation equivalence. This is a new, self-contained experiment, not a machine-checked theorem or a claim about a shipping library. [Download the assembled results](/quadrature/spectrum.csv) or run [the Python study](https://github.com/shikivaahan/shikivaahan.github.io/blob/main/experiments/quadrature/spectrum.py) with NumPy and SciPy. It compares every eigenvalue against the two-amplitude calculation and repeats both scaling experiments. For the general quadrature background see [NIST DLMF §3.5](https://dlmf.nist.gov/3.5).

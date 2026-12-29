@@ -1,31 +1,169 @@
-## Two climbs at 150 knots
+import PowerMap from '../app/flight/PowerMap'
 
-I flew the same climb twice in X-Plane 10, once at 80% throttle and once at full throttle. Both times I held 150 knots indicated airspeed (KIAS). I wanted a contour map showing how much power a simulated fighter trainer had left to climb or accelerate at each combination of altitude and true airspeed.
+## The missing flights
 
-The two runs exposed a flaw in my plan. Where their tracks overlapped, which run should determine the colour of the map?
+The white lines are the part of this picture I still trust. They show where I flew our team’s conceptual fighter trainer in X-Plane 10. In my flight analysis I wanted to know how much power the simulated aircraft had left to climb or accelerate. The colours were supposed to tell me.
 
-My first six climbs covered 150, 200 and 300 KIAS at full throttle, and 150, 250 and 350 KIAS at 80%. The alternating speeds made the coverage look promising. But interpolating from 200 to 250 KIAS would blend a change in speed with a change in throttle. Adding climbs at 40% and 60% would fill more of the picture without answering the full-throttle question. I discarded the pooled map.
+<figure>
+  <a href="/flight/pooled.png">
+    <img src="/flight/pooled.png" width="945" height="590" alt="Original plot: five white corridors curve towards higher true airspeed with altitude. Horizontal yellow streaks bridge large gaps between them." />
+  </a>
+  <figcaption>June 2025, original simulator analysis. White points survived a speed and climb filter. The colour bar is wrong, including its units. Open the plot to inspect the original pixels.</figcaption>
+</figure>
 
-## Where the power goes
+I had six climbs but only five nominal speeds. I held **150, 200 and 300 knots indicated** at full throttle, and **150, 250 and 350** at 80%. As the air thinned, true airspeed rose. Each constant indicated airspeed (KIAS) run swept out a curve on the true airspeed (TAS) axis.
 
-In still air, with constant gravity, write the aircraft’s mechanical energy per unit weight as an equivalent height. For altitude $h$ and true airspeed $V$,
+My next idea was to fill the gaps: 175 and 225 KIAS at 40%, then 275 and 325 at 60%. But consider the two climbs at 150. At the same altitude and true airspeed, which one should set the colour? And if the point of the exercise was to find out what the aircraft could do at full power, why was I about to fly four more part-throttle climbs?
+
+One proposed fix was to keep the higher power wherever two samples coincided. That sounds like a reasonable way to build an envelope. **It changes nothing at 250 or 350 KIAS.** There was no full-throttle run there to win the comparison.
+
+The original plots, processing code and short log excerpts survive. I don't have the complete time histories. There are two distinct questions I can still answer: what went wrong in the original calculation, and how badly the flight plan alone could mislead me even with perfect instruments.
+
+## A better-looking mistake
+
+The first script kept points within 5 KIAS of each target, rejected sink rates below −50 ft/min, then discarded negative results anyway. It interpolated with a cubic surface and clipped the result to 0–5,000. Switching to linear interpolation made some of the bright streaks disappear.
+
+<figure>
+  <a href="/flight/revised.png">
+    <img src="/flight/revised.png" width="962" height="590" loading="lazy" alt="Second simulator plot with smoother bands between the same white tracks, now labelled above 100,000 feet per second." />
+  </a>
+  <figcaption>The next version of the historical plot. The upper tick now reads 103,320 ft/s. The change included a different formula and scale, so the disappearance of a streak cannot be credited to the interpolator alone.</figcaption>
+</figure>
+
+The first calculation was $V\dot h/g$, where $V$ is true airspeed, $h$ altitude and $g$ gravitational acceleration. That's a length. The second dropped the division by $g$, making it a squared speed. Both return zero for a level acceleration. Yet a jet gaining speed in level flight is storing energy that it could later trade for height.
+
+For a point mass in still air, divide mechanical energy by weight $W$ to get energy height $E_s$. Differentiate it, and use the force balance along the flight path:
 
 $$
-E_s = h + \frac{V^2}{2g}.
+E_s=h+\frac{V^2}{2g},
+\qquad P_s=\dot E_s=\dot h+\frac{V\dot V}{g}
+=\frac{(T_\parallel-D)V}{W}.
 $$
 
-Specific excess power is the rate of change of that height. In a point-mass model with thrust component $T_\parallel$ along the flight path, drag $D$ and weight $W$,
+$T_\parallel$ is thrust along the path and $D$ is drag. Specific excess power $P_s$ has units of speed. The last equality explains why the throttle setting matters. The middle one lets me measure the result without knowing thrust or drag. It also answers a question I had about filling the map with level runs: **a level acceleration measures power; a sequence of settled level speeds measures zeros.** The latter can still be useful if I record the thrust needed to hold each speed.
+
+## The clock can hide the same mistake
+
+After the acceleration term went in, one diagnostic reported a minimum of −620,965 and a maximum of +621,721 ft/s, with a median of 50.8. The code combined files, sorted all rows by time and differenced adjacent speeds. It also forced tiny time steps up to a millisecond. If two clocks overlap, the next row could be another flight. Even a 1 kt jump in 0.001 s at 300 kt contributes about 26,600 ft/s. Without the offending rows I can't tell which discontinuities produced those extremes.
+
+That diagnostic already included a three-row rolling average. Smoothing a difference across incompatible clocks does not turn it into an acceleration.
+
+A later result looked much more convincing: −12.6 to +266.8 ft/s. But that version rejected adjacent time steps shorter than half a second, took a five-row rolling mean of the surviving accelerations and filled missing values with zero. On a clean 20 Hz record it would discard **every** acceleration. The result would be climb rate with a new label.
+
+But it **cannot** have erased all acceleration in the reported result. Negative climb rates had already been clipped or removed. The −12.6 ft/s minimum therefore requires a negative kinetic contribution. Filtering before differencing can open gaps in the data. The half-second rule preferentially keeps the accelerations across those gaps, precisely the ones I would want to examine first.
+
+There is a small check I can do on the actual recorder. The beginning of the 200 KIAS file contains two distinct states, followed by repeats of the second:
+
+<table>
+  <thead><tr><th>Time (s)</th><th>IAS (kt)</th><th>TAS (kt)</th><th>Height (ft)</th></tr></thead>
+  <tbody>
+    <tr><td>205.53104</td><td>81.10</td><td>81.8234</td><td>79.3377</td></tr>
+    <tr><td>205.58028</td><td>81.76</td><td>82.4874</td><td>79.3429</td></tr>
+  </tbody>
+</table>
+
+Over those 0.04924 s, the altitude change contributes just 0.11 ft/s. The kinetic term contributes **98.09 ft/s**. This is well before the target speed, so it tells me about the estimator, not climb performance at 200 knots. It also shows why a filename is no substitute for the recorded state.
+
+For an uninterrupted window within one flight I would use the exact interval mean
 
 $$
-P_s = \dot h + \frac{V\dot V}{g} = \frac{(T_\parallel-D)V}{W}.
+\overline{P_s}=\frac{h_2-h_1}{t_2-t_1}
++\frac{(V_2-V_1)(V_2+V_1)}{2g(t_2-t_1)}.
 $$
 
-The force balance explains why throttle matters. The energy balance explains why the speed on the instrument panel matters too. As the air thins, holding indicated speed generally means gaining true airspeed. Some of the excess power goes into that acceleration.
+Convert knots to ft/s first. Retain acquisition order, collapse identical repeats, and break the record at clock resets, conflicting timestamps or gaps. Don't delete the middle of an excursion outside the speed band and then difference across it. Choose a window in seconds, check the altitude term against the logged vertical speed divided by 60, and repeat with a different window. A long window reduces sensitivity to endpoint errors but can span several map cells. Keep the sign: removing losses near a zero crossing biases the remaining estimates upwards.
 
-My first calculation used $V\dot h/g$. Its units are feet, not feet per second. It also gives zero for level acceleration, precisely when the aircraft is gaining kinetic energy.
+## Repeat the flight plan on a jet with a known answer
 
-## What the runs can establish
+For a new numerical experiment I borrowed the jet in [Marchman's Example 5.3](https://pressbooks.lib.vt.edu/aerodynamics/chapter/chapter-5-altitude-change-climb-and-guide/). It weighs 35,000 lbf, has 530 ft² of wing area, and starts with a thrust-to-weight ratio of 0.429. **This is a textbook aircraft, not a fit to the trainer.** The advantage is that I can calculate the whole surface before hiding most of it from the reconstruction.
 
-I later flew full-throttle climbs from 150 to 400 KIAS in 50-knot steps, ending each at zero climb rate. That endpoint alone doesn’t establish zero excess power. True airspeed must also be steady.
+Use the example's parabolic drag polar, take lift approximately equal to weight and set thrust proportional to density at fixed power setting:
 
-For each uninterrupted run, estimate average power from the change in energy height divided by elapsed time. Plot those estimates along the recorded tracks, retain negative values and leave wide gaps blank. Compare runs at similar weight and load factor. The tracks describe the simulated aircraft under those conditions. They cannot establish a real aircraft’s ceiling or pinpoint an optimum between untested speeds.
+$$
+q=\tfrac12\rho V^2,\qquad C_L=\frac{W}{qS},\qquad
+\frac{D}{W}=\frac{0.013}{C_L}+0.157C_L,\qquad
+\frac{T_\parallel}{W}=0.429\,u\,\frac{\rho}{\rho_0}.
+$$
+
+Here $S$ is wing area, $\rho_0$ sea-level density and $u$ an assumed **fraction of available thrust**. I set it to 0.8 for the lower-power runs. An 80% throttle command needn't deliver that fraction. The model has no engine lag, fuel burn, wind or wave drag. I stop at 20,000 ft and 350 knots, keeping Mach below 0.76 on the tested grid.
+
+I treat the indicated targets as calibrated airspeed (KCAS), ignoring instrument and position errors. For each altitude I use standard tropospheric pressure and temperature and solve the subsonic pitot relation. At fixed calibrated speed $V_c$ the impact pressure $q_c$ stays fixed:
+
+$$
+\frac{q_c}{p_0}=\left[1+0.2(V_c/a_0)^2\right]^{3.5}-1,
+\qquad V=a\sqrt{5\left[(1+q_c/p)^{2/7}-1\right]}.
+$$
+
+$p$ and $a$ are local static pressure and sound speed; subscripts zero denote sea level. This lets me check something about the original picture without trusting any of its colours. At 10,000 ft the three interior white tracks are centred near 233, 288 and 347 kt. The ideal 200, 250 and 300 KCAS tracks predict 232, 289 and 345 kt. At 20,000 ft the white tracks are near 270, 337 and 405 kt; the calculation gives 271, 336 and 400. I measured the bright cores across five pixel rows. The agreement is useful for locating the tracks, not for inferring the simulator's atmosphere or accelerations.
+
+Now give the reconstruction exact $P_s$ along the six scheduled tracks. There is no numerical differentiation, flying error or cubic interpolation to blame. At each height, join neighbouring samples linearly in TAS. Try keeping the maximum instead of averaging the overlap, then replace the part-throttle runs with full-thrust tests.
+
+<PowerMap />
+
+At 10,000 ft the mixed map dips from 83.3 ft/s at 200 KCAS to 79.3 at 250. The aircraft's full-power curve actually **rises** to 110.1. Farther right the map picks 300 KCAS as the best of the tested speeds. The model still has power to gain out to the 350-knot edge. Nothing here establishes the optimum beyond it.
+
+I scored every integer KCAS from 150 to 350 at 1,000 ft intervals from sea level through 20,000 ft. Each of the 4,221 cases has equal weight, regardless of how long a flight would spend there.
+
+<table>
+  <thead><tr><th>Estimate of full power</th><th>Mean absolute error (ft/s)</th><th>Worst error (ft/s)</th></tr></thead>
+  <tbody>
+    <tr><td>Average the overlap</td><td>14.95</td><td>50.68</td></tr>
+    <tr><td>Keep the higher value</td><td>13.77</td><td>50.68</td></tr>
+    <tr><td>Matched full-thrust tracks</td><td>0.60</td><td>1.29</td></tr>
+  </tbody>
+</table>
+
+The worst error is at sea level on the fastest track, where the algorithm is reproducing its input perfectly. There the missing power is exactly $(1-u)T_{\max}V/W$. Change the assumed thrust fraction from 0.8 to 0.9 and the maximum rule's mean error falls to 7.19 ft/s. Change it to 0.7 and it rises to 20.35. Those are sensitivities of the reconstruction, not error bars on the old plot.
+
+### A use for the duplicate climb
+
+The two 150-knot runs are also a calibration experiment. At equal altitude and speed, subtract the partial-power value from the full-power value. If weight and drag agree, the difference isolates $V_{150}\Delta T/W$. If the thrust deficit is independent of speed, I can correct the other partial-power points by adding
+
+$$
+\frac{V}{V_{150}}\left[P_s^{\rm full}(150)-P_s^{\rm partial}(150)\right].
+$$
+
+Use true speeds in the ratio. This recovers the 250 and 350 KCAS values to roundoff at all 21 test altitudes, without specifying the drag polar. It still needs a thrust assumption. Multiply both thrust settings by $1-0.25M^2$ instead. At 20,000 ft the correction now overestimates full power by 1.22 ft/s at 250 KCAS and 4.09 at 350. One overlap measures a difference; a second, faster overlap would tell me whether that difference transfers.
+
+## Could I have saved two flights?
+
+There is a way to recover the entire textbook map from just the three full-throttle tracks. At one altitude the parasite drag is proportional to $V^2$, induced drag to $1/V^2$, and thrust is constant. Multiply the force margin by $V/W$:
+
+$$
+P_s(V)=A V-B V^3-C/V.
+$$
+
+Three distinct positive speeds suffice: multiply by $V$ and the problem becomes fitting a quadratic in $V^2$. Select the three-run fit above. It reproduces the reference surface to roundoff. This is also the least independent test of the four: the fit knows the family that generated the data.
+
+At 10,000 ft, in order of increasing input speed (150, 200, 300 KCAS), the weights for predicting $P_s$ at 250 are $(-0.31,1.00,0.32)$. At 350 they are $(0.94,-2.07,2.07)$. If each input is wrong by at most 2 ft/s, the worst aligned errors give about **3.3 ft/s inside the gap and 10.2 outside**. The extrapolation is five times as sensitive as a direct measurement with the same bound.
+
+Even exact inputs can't protect against a missing force. As a stress test I added $0.005[\max(0,M-0.65)/0.15]^2$ to the drag coefficient, where $M$ is Mach number. This is an illustrative drag rise, not a correlation for the aircraft. At 20,000 ft the fastest fitted track barely touches the onset. The fit predicts 98.2 ft/s at 350 KCAS; the modified model delivers 87.3. I'd fly 350 at full power first. It tests the extrapolation where both noise and model error can do the most damage.
+
+## Where did the climb rate go?
+
+I later flew a full-throttle series from 150 to 400 KIAS in 50-knot steps, stopping each climb at zero vertical speed. I also questioned a calculated best-climb speed because I remembered the best low-altitude climb rates near 200 KIAS. A separate plot of the simulator's vertical-speed channel survives. It shows why I wouldn't now settle that argument by reading off a peak.
+
+<figure>
+  <a href="/flight/climbs.png">
+    <img src="/flight/climbs.png" width="690" height="590" loading="lazy" alt="Original climb-rate traces cross repeatedly below 10,000 feet. Faster speed bands end at progressively lower altitudes." />
+  </a>
+  <figcaption>Historical simulator plot, grouped by indicated speed within ±5 kt and restricted to positive climb above 2,500 ft. The script included a 450-knot band and did not separate throttle here. This is not a verified set of six matched climbs.</figcaption>
+</figure>
+
+Even with perfect data the peaks of climb rate and excess power needn't coincide. On an exact constant-CAS schedule $V$ is a function of height, so
+
+$$
+\dot h=\frac{P_s}{1+(V/g)(dV/dh)_{V_c}}.
+$$
+
+This is the energy split in [EUROCONTROL's BADA total-energy model, §3.2](https://www.eurocontrol.int/publication/user-manual-base-aircraft-data-bada-revision-38). In the new experiment at 20,000 ft, holding 350 KCAS uses 21.5% of the available power to accelerate. The best climb on the 1-knot grid occurs at 337 KCAS, but the gain over 350 is only 0.21 ft/s, about 13 ft/min. A precise-looking speed recommendation masks a very flat maximum. If thrust also falls with speed by a factor $1-0.25M^2$, the power and climb peaks move to 312 and 293 KCAS respectively. Neither version adjudicates my recollection about the trainer.
+
+At the other end of a climb, exact constant CAS in a fixed atmosphere makes zero climb imply zero acceleration. A ±5-knot acceptance band doesn't. Nor does zero power in a tightening turn establish a sustained turn: the aircraft could be exchanging height for speed. In the same drag model a load factor $n=L/W$ multiplies the induced term by $n^2$. My later level accelerations and tightening turns belong on the same energy ledger, but on separate load-factor slices.
+
+## Checks on the reconstruction
+
+The textbook's sea-level peak outside the plotted range is 212.4 ft/s at 794.1 ft/s TAS. Optimising the same constant-thrust model gives 212.5 at 794.3. That's a check on the arithmetic, not on the polar at high speed. The approximation $L=W$ matters even within the plot. Replacing it by $W\cos\gamma$ and solving again for flight-path angle $\gamma$, still neglecting curvature, changes full-power estimates by up to 2.78 ft/s at sea level and 1.25 at 10,000 ft. Those shifts exceed some of the interpolation errors.
+
+For a final check, integrate $dt=dh/\dot h$ up the 300 KCAS track. Climbing 20,000 ft takes about 183.6 s and adds **23,102 ft of energy height**. Integrating $P_s\,dt$ should give that same gain. Halving the trapezoidal height step from 500 to 250 to 125 ft cuts the discrepancy from 0.075 to 0.019 to 0.005 ft. The extra 3,102 ft is the part that would disappear if a time-step filter silently set acceleration to zero.
+
+The [Python experiment](https://github.com/shikivaahan/shikivaahan.github.io/blob/main/experiments/flight/reconstruct.py) reads the historical plot, checks the energy derivative by finite differences, runs the sensitivity cases and regenerates the maps and [section data](https://github.com/shikivaahan/shikivaahan.github.io/blob/main/app/flight/sections.json). Run `python experiments/flight/reconstruct.py` from the repository root with NumPy 2 and Pillow.

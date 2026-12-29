@@ -1,0 +1,83 @@
+import Decision from '../app/sparse/Decision'
+
+Twenty traces went into a Lean parser. Twenty came out successfully. How many deductions did that establish?
+
+I’d been trying to separate the work of finding an answer from the decision to trust it. A logic-grid puzzle seemed ideal. Every house takes exactly one value from each category. The values in a category cannot repeat. Clues impose relations such as adjacency or order. Checking a proposed arrangement is a much smaller job than finding one.
+
+But an answer, a sequence of legal moves and a faithful account of how a model arrived at the answer are three different objects. The first experiment made the difference uncomfortably concrete.
+
+## Read the input before grading the output
+
+In the first recorded two-house example, house one gets pop and Arnold; house two gets rock and Eric. The trace assigns **the entire grid** with `assign_all` and then says `conclude`. No clue appears between those operations.
+
+I initially worried that the model had skipped the reasoning. Read the [twenty public records](https://github.com/shikivaahan/sparse-ir-lean/blob/dda964d1e73c5326e4e048df2b491364cd6b24b5/eval/gates/stage4_trace_parser/provider_validation.jsonl) and the interpretation changes. **The prompt supplied the solution and explicitly required those two operations.** All twenty first operations reproduce that input exactly. The parser test succeeded on its own terms. Treating it as a reasoning experiment would be my mistake.
+
+The [stepwise probe](https://github.com/shikivaahan/sparse-ir-lean/blob/dda964d1e73c5326e4e048df2b491364cd6b24b5/eval/gates/stage4_trace_parser/provider_stepwise/prompts.jsonl#L13) deliberately waived semantic correctness. Of twelve attempts per prompt family, nine clue-only traces, eight bijection-only traces and three mixed-justification traces passed the parser. One mixed request failed at the provider. That’s twenty parses from 36 attempts, or 35 returned texts.
+
+Look at [one of the successes](https://github.com/shikivaahan/sparse-ir-lean/blob/dda964d1e73c5326e4e048df2b491364cd6b24b5/eval/gates/stage4_trace_parser/provider_stepwise/raw_outputs.jsonl#L13). There are two houses. Arnold lives to the left of the doctor. The trace places Arnold in house one, then **eliminates the doctor from house two**, citing that very clue. In fact the doctor must live there. A parser can recognise every field, every operation and every reference while accepting the exact opposite of a deduction. A replay engine would have to check what follows from each premise.
+
+## A smaller question that the checker can answer
+
+Suppose a model must produce one complete grid, with no feedback or repair. Given a structured certificate $C$, the checker accepts a grid $g$ only if its categories are complete bijections and all compiled predicates hold:
+
+$$
+A(C,g)=B(C,g)\land\bigwedge_{j=1}^m c_j(g).
+$$
+
+Swap two names in an otherwise complete column. Every name still appears exactly once. That is why checking the bijection alone is insufficient. Conversely, if a clue specifies a property of one name, getting that entry right tells you nothing about a repeated value elsewhere. In SparseIR the two failures are recorded separately. A development-only clingo oracle offers an independent interpretation of candidate validity; it isn’t asked to solve the puzzle at decision time.
+
+The useful distinction is between **search** and **commitment**. Let $n$ denote attempts, $a$ the number returned by a policy and $e$ the number of those that fail the certificate. Coverage is $a/n$. Selective risk is $e/a$, undefined when we return nothing. A policy that withholds every answer can’t claim zero measured risk.
+
+### Can a confidence score do the same job?
+
+The confidence experiment asks for an assessment of the proposed answer. Try to return as many answers as the checker without admitting any failed rows. Drop the threshold all the way to zero, too.
+
+<Decision />
+
+At 90%, qwen3-8B selects 31 rows. Thirteen solve the puzzle, fifteen violate a clue and three have invalid structure. For qwen3-32B, 126 of 139 pass, twelve violate clues and one is classified as malformed. That last answer [parsed as JSON](https://github.com/shikivaahan/sparse-ir-lean/blob/dda964d1e73c5326e4e048df2b491364cd6b24b5/eval/gates/stage6_h3_confidence/results.jsonl#L213). The corresponding ladder record has the house and category nesting reversed. A JSON syntax filter alone would keep all 139. A candidate-schema check could drop that row and still leave twelve failures among 138 selections.
+
+DeepSeek v4-flash makes the opposite mistake: all eighteen high-confidence selections pass, yet the checker accepts 196 of the 200 records. A claim that both policies made zero observed errors would conceal **178 additional usable answers**.
+
+But the claim that the score policy **cannot** match the checker on these rows has a counterexample. Set the threshold to zero. Exactly 169 successes have score zero, another 27 have positive scores and the four failures lack scores altogether. Now both policies return the same 196 successes. The [elicitation code](https://github.com/shikivaahan/sparse-ir-lean/blob/dda964d1e73c5326e4e048df2b491364cd6b24b5/src/sparseir_harness/stage6_h3_confidence.py#L261-L272) skips unparseable candidates. At zero, the decision is made entirely by whether a score exists, not by its value.
+
+This comparison has limits. The score call could involve additional reasoning, and missingness is selective. For qwen3-32B, twenty of the 39 clue violations have no confidence score, compared with four of 146 solved rows. Even the zero threshold quietly rejects many failures. The experiment does not test a trained confidence estimator, voting, or token probabilities.
+
+A further trap appeared when matching the files by puzzle ID. The separate capability ladder reports 128 solved for qwen3-8B. The confidence file has 127. One ladder success and one clue violation are malformed in the latter file. The interactive uses **only the confidence file** for both decisions. Puzzle identity alone does not make two outputs interchangeable.
+
+## What changed on the same puzzles?
+
+The reasoning-budget study is often easiest to read as a pair of percentages: v4-flash solves 88% with the nominal off setting and 96% with full reasoning. Rejoining the endpoints by puzzle ID gives a more useful picture:
+
+<table>
+<caption>Recorded endpoint outcomes on the same 200 puzzle IDs</caption>
+<thead><tr><th>Off setting</th><th>Full: solved</th><th>Full: failed</th></tr></thead>
+<tbody><tr><th>Solved</th><td>173</td><td>3</td></tr><tr><th>Failed</th><td>19</td><td>5</td></tr></tbody>
+</table>
+
+Only 22 pairs changed outcome. The net gain of sixteen hides three regressions: two clue violations and one generation ending in error. On the forty six-house puzzles, ten improved and none regressed. That concentration is more informative for the next experiment than an average over puzzles the model already solves.
+
+Why not fit a curve through the intermediate token allowances and choose a cheaper operating point? In the arm labelled 256, **171 of 200** records report more than 256 reasoning tokens. The largest reports 32,768. The requested budget is not the administered dose. Regressing success on observed tokens would introduce another problem: a hard puzzle can itself cause longer reasoning. The endpoint comparison is descriptive, not an estimate of the benefit per extra token.
+
+## The tail changes the conclusion
+
+In the separate capability ladder v4-flash produced 196 successes and four failed attempts: a provider failure, two length stops and an error finish. Among the complete grids, no clue violations. Could a parser replace the checker?
+
+The larger clean run answers that question. Of 1,000 attempts, 31 are labelled malformed. Twenty-two of those record zero input and output tokens; nine report at least 32,769 output tokens. The [harness](https://github.com/shikivaahan/sparse-ir-lean/blob/dda964d1e73c5326e4e048df2b491364cd6b24b5/src/sparseir_harness/stage6_h5_cleanup.py#L427-L435) can substitute empty text for an absent generation. Treating all 31 as formatting mistakes by the model would overstate the evidence.
+
+Ten of the remaining 969 violated clues. Seven of those ten were six-house cases. For those cases alone, excluding sixteen malformed records leaves seven failures in 184, compared with three in 785 elsewhere. House count also changes the mix of puzzle types, so it isn’t isolated as a cause.
+
+As a scale check, if independent attempts had a fixed violation probability of $10/969$, the probability of seeing zero violations in 196 would be $(1-10/969)^{196}\approx0.13$. This is an illustration, not an independent hypothesis test: the rate is estimated and the suites needn’t be independent. A clean small sample was never a strong reason to remove the checker.
+
+## What exactly does Lean license?
+
+The policy accepts precisely the rows that its own certificate checker calls solved. Zero error **relative to that verdict** is built into the decision rule. It cannot establish that the checker is correct by counting its own acceptances. Independent candidate checks, deliberately invalid grids and examination of the predicates address different parts of that question.
+
+There is a deeper failure that even two perfect checkers could share. Translate “immediately to the left” into “somewhere to the left”. The latter permits houses one and three. A model might satisfy the weaker certificate perfectly and still answer the English puzzle incorrectly. The reported runs start with dataset-derived certificates; they don’t measure this translation error.
+
+That leaves my original proposal for a sparse intermediate language with a demanding experimental control. Freeze a human-audited certificate. Compare a full answer with a replayable sequence of moves, charge for **both** constructing the input and searching over it, and audit whether the translator has already supplied information equivalent to the solution. Require a rejected step to identify the premise it lacked. A replay could then show that the answer *has* a derivation. It still wouldn’t show that this was the model’s internal route to the answer.
+
+### Reproduce the recount
+
+The original [SparseIR experiments](https://github.com/shikivaahan/sparse-ir-lean/blob/dda964d1e73c5326e4e048df2b491364cd6b24b5/docs/experiments.md) are preliminary. The prompt comparison, endpoint matching, missing-score breakdown and conditional counts here are a new analysis of the public records. Run [the audit](https://github.com/shikivaahan/shikivaahan.github.io/blob/main/experiments/sparse/audit.py) with Python 3.10 or later. It fetches the pinned files and rebuilds the interactive counts. It makes no new model calls and does not rerun Lean. [Checker semantics and limits](https://github.com/shikivaahan/sparse-ir-lean/blob/dda964d1e73c5326e4e048df2b491364cd6b24b5/docs/verification.md).
+
+The public Stage 6 tables do not include the raw provider responses. The recount can check the decision arithmetic, but cannot independently recover the extracted confidence scores from the original text.

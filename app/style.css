@@ -140,6 +140,101 @@ article h2 {
 article p {
   margin-bottom: 1em;
 }
+article h3 {
+  font-size: 1.22em;
+  margin: 1.6em 0 0.7em;
+}
+article :is(h2, h3) {
+  scroll-margin-top: 1em;
+}
+article :is(ul, ol) {
+  padding-left: 1.3em;
+  margin-bottom: 1.3em;
+  list-style: revert;
+}
+article li {
+  margin-block: 0.45em;
+}
+article :is(li, figcaption, details) a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--blue);
+}
+article details {
+  font:
+    15px/1.55 "Inter Variable",
+    sans-serif;
+  margin-bottom: 32px;
+  border-block: 1px solid var(--line);
+}
+article summary {
+  padding: 14px 0;
+  cursor: pointer;
+  color: var(--blue);
+  font-weight: 550;
+}
+article table {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 1.6em auto;
+  font:
+    15px/1.45 "Inter Variable",
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+article :is(th, td) {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+article :is(th, td):first-child {
+  text-align: left;
+  white-space: normal;
+}
+article th {
+  font-weight: 600;
+}
+article caption {
+  text-align: left;
+  color: var(--muted);
+  padding-bottom: 8px;
+}
+article figure table {
+  margin: 1.1em 0;
+  font-size: 14px;
+}
+article figure p {
+  margin-bottom: 0;
+}
+article pre {
+  overflow: auto;
+  padding: 16px;
+  background: #eef2f6;
+  font-size: 15px;
+  margin-bottom: 1.5em;
+}
+article :not(pre) > code {
+  font-size: 0.84em;
+  overflow-wrap: anywhere;
+}
+article select {
+  max-width: 100%;
+}
+article img {
+  width: 100%;
+  height: auto;
+}
+@media (max-width: 540px) {
+  article table {
+    font-size: 13px;
+  }
+  article :is(th, td) {
+    padding: 8px 6px;
+  }
+}
 aside {
   margin-top: 56px;
   padding-top: 32px;

@@ -4,7 +4,7 @@ export const notes = [
     field: "Control theory",
     title: "Stable, yet 37 times farther away",
     summary:
-      "A system drifts away from equilibrium while its stability certificate falls at every step.",
+      "How small must a disturbance be to keep every trajectory inside a clearance limit? A Lyapunov ellipse and a sharp bound disagree.",
     related: "heat",
   },
   {
@@ -12,23 +12,39 @@ export const notes = [
     field: "Orbital mechanics",
     title: "Can a shadow lift an orbit?",
     summary:
-      "A chord across Earth’s shadow tells us when a fixed solar sail can gain energy.",
-    related: "flight",
+      "From eclipse geometry to propagated trajectories: when does a passive sail gain energy, and what would count as evidence?",
+    related: "precision",
+  },
+  {
+    slug: "quadrature",
+    field: "Scientific software",
+    title: "The wrong rule that converged at fourth order",
+    summary:
+      "A quadrature test misses a scale error. A heat solver misses it too. What would a specification have to guarantee?",
+    related: "heat",
   },
   {
     slug: "heat",
     field: "Numerical methods",
     title: "Why roundoff draws stripes",
     summary:
-      "A finer grid makes the heat equation look more accurate, right up until it overflows.",
-    related: "stability",
+      "Changing two samples recovers conflicting heat-solver results. Follow the growing waves, then see why a stable method can draw stripes too.",
+    related: "quadrature",
+  },
+  {
+    slug: "sparse",
+    field: "Machine reasoning",
+    title: "What did the checker actually check?",
+    summary:
+      "Twenty successful traces, no demonstrated deductions. An audit of SparseIR’s prompts, decisions and residual errors.",
+    related: "quadrature",
   },
   {
     slug: "gauge",
     field: "Measurement",
-    title: "A millimetre of doubt",
+    title: "Where did the skin friction go?",
     summary:
-      "Two pressure taps, a pencilled angle mark and a reading whose sign I couldn’t trust.",
+      "Sixteen pressure taps and a wake survey give a negative estimate of skin friction. Which measurement should we believe?",
     related: "flight",
   },
   {
@@ -36,8 +52,16 @@ export const notes = [
     field: "Flight testing",
     title: "The contour map I threw away",
     summary:
-      "Six simulated climbs and the missing variable that made a smooth surface misleading.",
+      "Revisit the original simulator plots, then try four ways to reconstruct a performance map on a jet with a known answer.",
     related: "gauge",
+  },
+  {
+    slug: "precision",
+    field: "Floating point",
+    title: "When smaller steps erase drag",
+    summary:
+      "How a velocity update disappears and why translating two points can destroy the distance between them.",
+    related: "eclipse",
   },
 ] as const;
 export const site = "https://shikivaahan.github.io";

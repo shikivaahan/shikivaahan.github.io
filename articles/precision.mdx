@@ -1,0 +1,68 @@
+import {Impulse, Distance} from '../app/precision/Lab'
+
+I wanted to propagate an ensemble of orbits on a GPU. Single precision offered an attractive way to do more trajectories at once, but I was worried that the drag acceleration would be too small to represent. That turned out to be the wrong comparison. An acceleration of a few millionths of a metre per second squared is easy to store. The difficulty comes when I try to change a speed of several thousand metres per second by a small amount.
+
+A separate question, about avoiding a large temporary array in a distance calculation, gave me a way to isolate where the information goes missing. Both experiments below are new calculations, not GPU timings.
+
+## Hold the impulse fixed
+
+Take the 500 kg mass and 2 m² panel in the [LEO dynamics example](https://github.com/shikivaahan/leo-dynamics/blob/e070382f1560df6fbdb1842bf7ae80dc626f42f9/README.md). For this arithmetic experiment assume that area is fully exposed, $C_D=2.2$, relative speed is 7,500 m/s and density is fixed at $10^{-11}$ kg/m³. These last choices set a scale; they are not atmospheric measurements. Freeze the acceleration at its initial magnitude:
+
+$$
+a=\tfrac12\rho v^2 C_D A/m=2.475\times10^{-6}\;\mathrm{m/s^2}.
+$$
+
+Apply the same directed impulse over one day in $N$ equal pieces. Exact speed loss is 0.21384 m/s regardless of $N$. There is no time discretisation error to blame. The velocity direction doesn’t rotate here and there’s no gravity. What we’re testing is the final addition to a state variable.
+
+<Impulse />
+
+At 128 steps the direct method loses 0.1875 m/s. At 256 it loses **more** than the target: 0.25 m/s. At 1,024 it loses nothing. More frequent updates needn’t even approach the right answer from a consistent side.
+
+### Predict the staircase without a loop
+
+A normal binary32 number has 24 significant binary digits, including the leading one. The entire speed range of this experiment lies between $2^{12}$ and $2^{13}$, so adjacent stored values are $u=2^{12-23}=1/2048$ m/s apart. A decrement of less than $u/2$ rounds straight back to the old speed. This gives a critical step duration of about **98.64 seconds**. The smaller the physical step, the worse the representation problem.
+
+Away from ties, every step loses the same integer number of spacings. Let $d$ be the requested positive decrement **after** rounding it to binary32. The final loss is
+
+$$
+N u\,\operatorname{round}(d/u).
+$$
+
+For 512 steps, each decrement is about 0.855 spacings. It rounds up to one. At 1,024 steps it is only 0.428 spacings. All 1,024 errors have the same sign. A model of independent zero-mean roundoff would miss the effect entirely. At a half spacing, ties-to-even also makes the low bit of the current state relevant.
+
+### Give the discarded part somewhere to live
+
+The compensated update in the experiment is Kahan summation. Write `hi` for the stored speed and `lost` for the excess introduced by the last addition. At each step, round every operation below separately:
+
+```
+y    = increment - lost
+next = hi + y
+lost = (next - hi) - y
+hi   = next
+```
+
+When the corrected increment $y$ is negative and the stored speed doesn’t move, the computed excess is positive. The next decrement grows by that residual, subject to rounding. If an update overshoots, compensation instead makes the next decrement smaller and can even reverse its sign. Reading only the high part still quantises the answer. Keeping the pair lets me interpret the speed as the high part minus the excess in a wider format. It doesn’t restore bits already lost when computing the acceleration.
+
+This also explains why I wouldn’t prescribe a particular GPU from the calculation. An optimiser allowed to reassociate the third line as if it were real arithmetic can simplify the correction to zero. A propagator that first accumulates forces in a rotating frame, integrates a deviation from a reference trajectory or adds a large gravitational increment is doing different arithmetic. The experiment establishes a failure mechanism, not its frequency in a six-degree-of-freedom simulation.
+
+## A distance calculation loses the same metre twice
+
+Given two arrays of shape $N\times D$ and $M\times D$, broadcasting their difference can materialise $NMD$ numbers. Computing row norms and a matrix product reduces the main output to $NM$ numbers:
+
+$$
+\|x-y\|^2=\|x\|^2+\|y\|^2-2x^Ty.
+$$
+
+The identity is exact. To test the implementation, I don’t need a large array. Translate two one-dimensional points together and check the one property a distance ought to keep.
+
+<Distance />
+
+At $x=4096$, both $x$ and $y=4097$ are stored exactly. But $y^2=16{,}785{,}409$ sits midway between adjacent binary32 values. It rounds down to the even significand, dropping the final one. The expanded expression now subtracts two identical quantities. The final subtraction itself is exact. It’s the **earlier multiplication** that lost the answer. Subtracting first still works.
+
+At $x=2^{24}$, the input $x+1$ itself rounds back to $x$. Now even the direct method sees two identical points. Converting them to double precision afterwards cannot tell them apart.
+
+The remedies differ. If inputs survive but products lose the separation, centre the data before forming products or recompute close pairs by direct subtraction in blocks. If inputs collapse, change the representation **before storage**: retain a local origin and small offsets, or use wider coordinates. Clamping a computed negative squared distance to zero may keep a square root finite, but it cannot recover a neighbour ordering.
+
+For an orbit ensemble I’d first compare matched drag-on and drag-off trajectories to a converged higher-precision reference, checking the difference in orbital energy as well as the much larger absolute position. Then vary the time step and the representation independently. The [eclipse experiment](/eclipse/) poses exactly the kind of question where a small difference between large trajectories carries the physical conclusion.
+
+[Arithmetic used here](https://github.com/shikivaahan/shikivaahan.github.io/blob/main/app/precision/arithmetic.ts) · [Goldberg’s analysis of rounding and cancellation](https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html). The browser uses `Math.fround` at the indicated operations, not fused matrix instructions or a simulated GPU.
