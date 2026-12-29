@@ -2,9 +2,9 @@ import Ledger from '../app/totals/Ledger'
 
 I had a quarter of daily sales figures and a much shorter column of costs. It had three rows. I wondered whether I could fill in the missing days by giving each day its share of the month's costs in proportion to sales.
 
-There's a quick way to see what would happen to one of the numbers I wanted to compare. Suppose materials took 40% of the month's sales. Under my rule, materials would take 40% of Tuesday's sales, 40% of Friday's sales and 40% of every other day's sales too. I could plot a beautifully level line for the percentage left over. I could have drawn it before looking at a single daily figure.
+Suppose materials took 40% of the month's sales. Under my rule they'd take 40% of sales on every day with positive takings. I could draw a perfectly level line at 60% for the percentage left over before looking at a single daily figure.
 
-Even a day with no sales gets a definite answer: zero cost. That would be quite a claim to make about a day spent preparing for tomorrow.
+On a day with no sales the percentage is undefined: I'd be dividing zero by zero. But the allocation still gives a definite cost of zero. That would be quite a claim to make about a day spent preparing for tomorrow.
 
 ## Two days with identical takings
 
@@ -12,11 +12,14 @@ I've made up a print shop to see how far I could get without that rule. It sells
 
 Here are the numbers of prints sold and the materials bill for each month.
 
-| Month | A | B | C | D | Bill |
-|:--|--:|--:|--:|--:|--:|
-| First | 100 | 100 | 100 | 100 | £1,000 |
-| Second | 200 | 100 | 100 | 100 | £1,200 |
-| Third | 100 | 200 | 100 | 100 | £1,400 |
+<table>
+  <thead><tr><th>Month</th><th>A</th><th>B</th><th>C</th><th>D</th><th>Bill</th></tr></thead>
+  <tbody>
+    <tr><td>First</td><td>100</td><td>100</td><td>100</td><td>100</td><td>£1,000</td></tr>
+    <tr><td>Second</td><td>200</td><td>100</td><td>100</td><td>100</td><td>£1,200</td></tr>
+    <tr><td>Third</td><td>100</td><td>200</td><td>100</td><td>100</td><td>£1,400</td></tr>
+  </tbody>
+</table>
 
 The second month is the first with 100 more copies of A. The extra £200 puts A at £2 a copy. Comparing the third month with the first puts B at £4. Take those two designs out of the first bill and there's £400 left for 100 copies each of C and D.
 
