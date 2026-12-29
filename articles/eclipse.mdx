@@ -1,5 +1,6 @@
 import Shadow from '../app/eclipse/Shadow'
 import Power from '../app/eclipse/Power'
+import Extremes from '../app/eclipse/Extremes'
 import Flight from '../app/eclipse/Flight'
 
 Give me a solar sail that I can steer and I'd like as much sunlight as I can get. Take away the steering and I'd like an orbit that spends more than a third of every lap in the dark.
@@ -20,7 +21,9 @@ That difference matters because I'm interested in *work*, the energy the push tr
 
 Trace any closed loop. However untidy the route, you must travel as far left as right, and as far up as down. **Every joule a constant push puts in, it takes back.** Leave the light on longer and you do get more *impulse*, the force multiplied by the time it acts. You don't necessarily get more orbital energy. This argument uses the original loop as a measuring track. The real spacecraft won't come back to quite the same place.
 
-Try it with the light **always on**. Move from noon to 180°, then switch on **Earth’s shadow**. The figures under the slider add up the gains and losses over an entire lap, in joules per kilogram of spacecraft.
+Leave the light **always on** and drag the sail anticlockwise from noon to noon, or use the slider. Watch the black arrow turn while the purple one stays put. When does the work first start to fall? At the end of the lap, compare how much impulse and how much energy the sail has received.
+
+Now go back to **180°** and switch on **Earth’s shadow**. Follow the flat stretch of the graph. What happens to the rest of the curve?
 
 <Shadow />
 
@@ -106,7 +109,7 @@ Why not put up more sail? Imagine sewing on a second sheet. It intercepts twice 
 
 To express that difference in metres, think of an ellipse. Measure the nearest and farthest distances from Earth's centre and take their average. That's the **semi-major axis**, $a$. In ordinary two-body gravity the more orbital energy you have, the larger $a$ is. On a circle it's just the radius. On an ellipse that average can go up while one of the two distances goes down.
 
-Try a sail that reflects 70% of the light like a mirror and absorbs the rest. At 700 km it loses about **26 metres** of semi-major axis per lap. Switch to 800 km and it gains **49 metres**. Double the area per kilogram at either altitude. Then raise the Sun until the eclipse disappears. The blue line shows how fast light adds energy above zero or takes it away below zero. The dashed line is the part Earth switches off.
+Try a sail that reflects 70% of the light like a mirror and absorbs the rest. At 700 km it loses about **26 metres** of semi-major axis per lap. Switch to 800 km and it gains **49 metres**. Double the area per kilogram at either altitude. Then raise the Sun until the eclipse disappears. The solid curve shows how fast light adds energy above zero or takes it away below zero. The dashed line is the part Earth switches off.
 
 <Power />
 
@@ -135,6 +138,10 @@ I wondered whether the high point, *apogee*, would rise while the low point, *pe
 Here's a way to see what could go wrong. Give a spacecraft on a circle a small kick straight outwards. It's moving sideways, so at first order the kick does no work. But now it's travelling outwards at a radius that used to be constant. It will reach a high point and come back through the old circle to a new low point. A push can change the **shape** of the orbit far more than its size.
 
 Take the 700 km perfect mirror and turn off drag. The energy gain predicts an increase of **112 m** in the average of those two distances after one lap. Calculating the shape separately gives a change of **334 m** in their half-difference. Add the two and apogee rises **446 m**. Subtract them and perigee falls **222 m**. Even the face-on sail, which broke even on work, can raise its apogee by about half a kilometre.
+
+Slide the tilt back to **0°**. The middle dot goes back to zero. Where do the other two go?
+
+<Extremes />
 
 <details>
 <summary>Predicting both ends of the ellipse and checking against an integration</summary>

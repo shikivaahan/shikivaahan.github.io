@@ -1,4 +1,5 @@
 import PowerMap from '../app/flight/PowerMap'
+import Leverage from '../app/flight/Leverage'
 
 In June 2025 I flew six climbs in X-Plane 10 with our team's design for a fighter trainer. I'd planned the flights around the white lines in this plot. Each line was a speed I could hold on the cockpit indicator while I climbed. The colours were meant to show how much power the aircraft had left to climb or accelerate.
 
@@ -140,6 +141,10 @@ $$
 Three distinct positive speeds suffice: multiply by $V$ and the problem becomes fitting a quadratic in $V^2$. Select the three-run fit above. It reproduces the reference surface to roundoff. This is also the least independent test of the four: the fit knows the family that generated the data.
 
 At 10,000 ft, in order of increasing input speed (150, 200, 300 KCAS), the weights for predicting $P_s$ at 250 are $(-0.31,1.00,0.32)$. At 350 they are $(0.94,-2.07,2.07)$. If each input is wrong by at most 2 ft/s, the worst aligned errors give about **3.3 ft/s inside the gap and 10.2 outside**. The extrapolation is five times as sensitive as a direct measurement with the same bound.
+
+The three errors below line up to do the most damage at 350 KCAS. Move back to 250. Which signs would you change to make the errors reinforce one another there?
+
+<Leverage />
 
 Even exact inputs can't protect against a missing force. As a stress test I added $0.005[\max(0,M-0.65)/0.15]^2$ to the drag coefficient, where $M$ is Mach number. This is an illustrative drag rise, not a correlation for the aircraft. At 20,000 ft the fastest fitted track barely touches the onset. The fit predicts 98.2 ft/s at 350 KCAS; the modified model delivers 87.3. I'd fly 350 at full power first. It tests the extrapolation where both noise and model error can do the most damage.
 

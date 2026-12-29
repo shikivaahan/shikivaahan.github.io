@@ -1,3 +1,4 @@
+import localFont from "next/font/local";
 import "@fontsource-variable/public-sans";
 import "@fontsource-variable/source-serif-4";
 import "@fontsource-variable/source-serif-4/wght-italic.css";
@@ -7,6 +8,20 @@ import "./archive.css";
 import "./reading.css";
 import Link from "next/link";
 import { site } from "./catalog";
+
+// Preload the two reading faces with metric-adjusted fallbacks. Fontsource
+// still supplies the other scripts and the italic cut on demand.
+const sans = localFont({
+  src: "../node_modules/@fontsource-variable/public-sans/files/public-sans-latin-wght-normal.woff2",
+  weight: "100 900",
+  variable: "--public-sans",
+});
+const serif = localFont({
+  src: "../node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2",
+  weight: "200 900",
+  adjustFontFallback: "Times New Roman",
+  variable: "--source-serif",
+});
 
 export const metadata = {
   metadataBase: new URL(site),
@@ -21,7 +36,7 @@ export const metadata = {
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${sans.variable} ${serif.variable}`}>
       <body id="top">
         <a className="skip" href="#main">Skip to content</a>
         <header className="mast">

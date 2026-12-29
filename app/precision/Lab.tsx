@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
-import { accumulate, separation, impulse } from "./arithmetic";
+import { accumulate, separation, impulse, firstStep } from "./arithmetic";
+import { Rounding } from "./Rounding";
 export function Impulse() {
   const [e, set] = useState(10);
   const n = 2 ** e,
@@ -18,6 +19,7 @@ export function Impulse() {
           onChange={(ev) => set(ev.target.valueAsNumber)}
         />
       </label>
+      <Rounding {...firstStep(n)} />
       <table>
         <caption>Speed lost in one day (m/s)</caption>
         <tbody>
@@ -40,9 +42,10 @@ export function Impulse() {
         </tbody>
       </table>
       <figcaption>
-        Each notch doubles the number of steps. Each step asks for{" "}
-        {((impulse / n) * 2048).toFixed(5)} spacings of the stored speed. Only
-        the displayed final combination of the two parts uses higher precision.
+        Each notch doubles the number of steps. The ruler shows one update.
+        Its endpoints are adjacent stored speeds, labelled by how many spacings
+        the speed would lose. Only the displayed final combination of the two
+        parts uses higher precision.
       </figcaption>
     </figure>
   );

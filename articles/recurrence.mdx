@@ -1,3 +1,5 @@
+import Routes from '../app/recurrence/ErrorRoutes'
+
 At $x=3/4$, the Legendre polynomial of degree 64 has magnitude less than one. Here are three numbers from an experiment with the routine that evaluates it:
 
 ```text
@@ -30,6 +32,8 @@ $$
 The first copy travelled through degree three. The second sat in the other slot until it was needed. At $x=3/4$, the first contribution is $105h/64$, the second is $-48h/64$. The net error is $57h/64$, smaller than the original mistake. But if all I know at degree three is that the two slots are wrong by at most $5|h|/4$ and $|h|$, I must allow for the contributions to reinforce one another. I get $153|h|/64$.
 
 No assumption about random rounding is involved. Whatever sign $h$ has, the two copies have to agree on it.
+
+<Routes />
 
 ## Let every step make a mistake
 

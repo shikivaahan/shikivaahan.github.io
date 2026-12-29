@@ -3,6 +3,7 @@
 import { useState } from "react";
 import samples from "../../public/heat/samples.json";
 import pulses from "../../public/heat/pulse.json";
+import { evolve, modes, project, wave } from "./modes";
 
 const accent = "#a24421";
 const blue = "var(--blue)";
@@ -104,10 +105,6 @@ function Profile({
   );
 }
 
-const modes = Array.from({ length: 11 }, (_, i) => i + 29);
-const basis = modes.map((k) =>
-  samples[40][0].map((_, j) => Math.sin((Math.PI * k * j) / 40)),
-);
 const runs = [
   "Console",
   "Re-evaluated sines",
@@ -116,24 +113,58 @@ const runs = [
   "Left neighbour first",
 ];
 
-function evolve(run: number, steps: number) {
-  let u = samples[40][run < 3 ? run : 0].slice();
-  let next = new Array<number>(41).fill(0);
-  const sigma = run === 2 || run === 3 ? 0.625 : 0.6249999999999999;
-  const side = run === 4 ? -1 : 1;
-  for (let i = 0; i < steps; i++) {
-    for (let j = 1; j < 40; j++) {
-      next[j] = u[j] + sigma * (u[j + side] - 2 * u[j] + u[j - side]);
-    }
-    [u, next] = [next, u];
-  }
-  return u;
+function Rod({ values, scale, name }: { values: number[]; scale: number; name: string }) {
+  return <div style={{ marginBlock: 14 }}>
+    <div style={{ ...row, justifyContent: "space-between" }}>
+      <strong>{name}</strong>
+      <span>Max |value|: {size(peak(values))}</span>
+    </div>
+    <svg width="100%" height="88" viewBox="0 -42 410 88" preserveAspectRatio="none" role="img"
+      aria-label={`${name}. Signed values along the rod. Maximum magnitude ${size(peak(values))}.`}>
+      <path d="M5 0H405" stroke="var(--muted)" vectorEffect="non-scaling-stroke" />
+      {values.map((v,j) => {
+        const y = -34 * v / scale;
+        const color = v < 0 ? blue : accent;
+        return <g key={j}>
+          <rect x={10*j} y="36" width="10" height="10" fill={color} fillOpacity={Math.abs(v)/scale} />
+          <path d={`M${10*j+5} 0V${y}`} stroke={color} vectorEffect="non-scaling-stroke" />
+          <path d={`M${10*j+5} ${y}h.01`} stroke={Math.abs(y) < .001 ? "var(--muted)" : color} strokeWidth="5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+        </g>;
+      })}
+    </svg>
+  </div>;
+}
+
+export function Stencil() {
+  const [k, setK] = useState(37);
+  const [sigma, setSigma] = useState(.625);
+  const { gain, nodes } = wave(k, sigma);
+  const next = nodes.map(v => gain*v);
+  return <figure>
+    <div style={{ ...row, justifyContent: "space-between" }}>
+      <strong>One step on the rod</strong>
+      <label style={row}>σ
+        <select value={sigma} onChange={e => setSigma(+e.target.value)}>
+          {[.4,.5,.625].map(v => <option value={v} key={v}>{v}</option>)}
+        </select>
+      </label>
+    </div>
+    <label>Mode k = {k}
+      <input type="range" min="1" max="39" value={k} onChange={e => setK(+e.target.value)} />
+    </label>
+    <Rod values={nodes} scale={1.5} name="Before" />
+    <Rod values={next} scale={1.5} name="After" />
+    <strong>G = {gain.toFixed(5)}</strong> · {gain === 0 ? "The wave vanishes." :
+      `${gain < 0 ? "Signs flip" : "Signs stay the same"} and the amplitude ${Math.abs(gain) > 1 ? "grows" : "shrinks"}.`}
+    <figcaption>Each dot is one grid value. The strip underneath shows the same rod from above, with positive values in rust and negative ones in blue. Both rows use the same scale. At mode 39, change σ from 0.625 to 0.5. Does the sign still flip?</figcaption>
+  </figure>;
 }
 
 export default function Fields() {
   const [run, setRun] = useState(0);
   const [step, setStep] = useState(96);
-  const u = evolve(run, step);
+  const sigma = run === 2 || run === 3 ? 0.625 : 0.6249999999999999;
+  const u = evolve(samples[40][run < 3 ? run : 0], step, sigma, run === 4 ? -1 : 1);
   const t = (0.1 * step) / 256;
   const exact = u.map((_, j) =>
     j === 40
@@ -143,11 +174,8 @@ export default function Fields() {
           Math.exp(-9 * Math.PI ** 2 * t) *
           Math.sin((3 * Math.PI * j) / 40),
   );
-  const coeff = basis.map(
-    (s) => u.reduce((sum, value, j) => sum + value * s[j], 0) / 20,
-  );
-  const largest = peak(coeff);
-  const leader = coeff.findIndex((a) => Math.abs(a) === largest);
+  const { coeff, band, single, largest, leader } = project(u);
+  const bandScale = Math.max(peak(band), largest);
   const energy = largest ** 2 / coeff.reduce((sum, a) => sum + a * a, 0);
   const scale = Math.max(1, peak(u));
   return (
@@ -184,6 +212,8 @@ export default function Fields() {
         Maximum error:{" "}
         <strong>{size(peak(u.map((v, j) => v - exact[j])))}</strong>
       </p>
+      <Rod values={band} scale={bandScale} name="Growing modes together" />
+      <Rod values={single} scale={bandScale} name={`Mode ${modes[leader]} alone`} />
       <strong>Signed amplitudes by mode k</strong>
       <div
         style={{
@@ -232,8 +262,10 @@ export default function Fields() {
       </div>
       <figcaption>
         Binary64 updates from saved initial samples. The field scale expands
-        beyond ±1. Bars share a zero line and rescale to the largest absolute
-        amplitude at each step. Try one arrow-key step, then compare the first
+        beyond ±1. The two rods share a separate scale so you can see the
+        stripes even before they spoil the solution. Bars share a zero line
+        and rescale to the largest absolute amplitude at each step.
+        Try one arrow-key step, then compare the first
         two runs at step 256.
       </figcaption>
     </figure>

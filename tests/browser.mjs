@@ -128,6 +128,29 @@ try {
         assert.match(await figure.innerText(), /takes energy away/);
         await select.first().selectOption("shadow");
         assert.match(await figure.innerText(), /In shadow: no push/);
+        if (width === 375) {
+          const ring = figure.locator('circle[stroke="transparent"]');
+          await ring.scrollIntoViewIfNeeded();
+          const box = await ring.boundingBox();
+          const radius = box.width * 90 / 220; // bounding box includes the hit stroke
+          const session = await p.context().newCDPSession(p);
+          for (let i = 0; i <= 12; i++) {
+            const angle = i * Math.PI / 12;
+            await session.send("Input.dispatchTouchEvent", {
+              type: i ? "touchMove" : "touchStart",
+              touchPoints: [{
+                x: box.x + box.width / 2 + radius * Math.cos(angle),
+                y: box.y + box.height / 2 - radius * Math.sin(angle),
+              }],
+            });
+            if (i === 6) await p.waitForFunction(() =>
+              document.querySelector('input[aria-label="Position from noon"]').value === "90");
+          }
+          await session.send("Input.dispatchTouchEvent", {type: "touchEnd", touchPoints: []});
+          await session.detach();
+          assert.equal(await slider.inputValue(), "180");
+          assert.match(await figure.innerText(), /In shadow: no push/);
+        }
         await slider.fill("345");
         assert.match(await figure.innerText(), /Light adds energy/);
         assert.match(await figure.innerText(), /Net \+434/);
@@ -172,15 +195,60 @@ try {
       }
       if (slug === "signal") {
         for (const [i, count] of ["0.00", "15.26", "38.67", "38.03"].entries()) {
-          await select.selectOption({ value: String(i) });
+          await select.first().selectOption({ value: String(2 ** -i) });
           assert((await figure.innerText()).includes(`Walk: ${count}`));
         }
+        await select.last().selectOption("1");
+        assert.match(await figure.innerText(), /Walk: 0\.00/);
+      }
+      if (slug === "seasons") {
+        const peaks = p.locator("figure").nth(1);
+        await peaks.getByRole("button", {name: "14° N", exact: true}).click();
+        assert.match(await peaks.innerText(), /26\.7 days apart/);
+        assert.match(await peaks.innerText(), /0\.027/);
+        await peaks.getByRole("button", {name: "20° N", exact: true}).click();
+        assert.match(await peaks.innerText(), /One peak in June/);
+      }
+      if (slug === "shape") {
+        await figure.getByRole("button", { name: "Restore size and eccentricity only" }).click();
+        assert.match(await figure.innerText(), /RMS gap 1\.0315/);
+        await figure.getByRole("radio", { name: "Equal times" }).check();
+        assert.match(await figure.innerText(), /RMS gap 0\.0000/);
+      }
+      if (slug === "flight") {
+        const fit = p.locator("figure").nth(3);
+        assert.match(await fit.innerText(), /Fit error \+10\.17/);
+        await fit.getByRole("slider").fill("20");
+        const limit = (await fit.innerText()).match(/limit ±([\d.]+)/);
+        assert.equal(Number(limit[1]).toFixed(1), "3.3");
+      }
+      if (slug === "springs") {
+        await select.last().selectOption("16");
+        await slider.fill("16");
+        assert.match(await figure.innerText(), /new left/);
+        await select.first().selectOption("right");
+        assert.match(await figure.innerText(), /new right/);
+      }
+      if (slug === "gauge") {
+        const pair = p.locator("figure").last();
+        assert.match(await pair.innerText(), /0\.01592/);
+        await pair.getByRole("slider").last().press("End");
+        await pair.getByRole("slider").first().press("Home");
+        assert.match(await pair.innerText(), /0\.00406/);
       }
       if (slug === "duct") {
         assert.match(await figure.textContent(), /Net force: 19\.0 N/);
         await select.selectOption("1");
         await slider.press("End");
         assert.match(await figure.textContent(), /Net force: -217\.1 N/);
+        const local = p.locator("figure").last();
+        const mach = local.getByRole("slider");
+        await mach.fill("1");
+        assert.match(await local.innerText(), /No force left/);
+        await mach.press("End");
+        assert.match(await local.innerText(), /Possible/);
+        await local.locator("select").selectOption("1");
+        assert.match(await local.innerText(), /Impossible/);
       }
       for (const input of await p.getByRole("slider").all()) {
         const bounds = await input.evaluate((e) => [e.min, e.max].map(Number));
@@ -192,11 +260,15 @@ try {
         assert(+(await input.inputValue()) < bounds[1]);
       }
       if (slug === "heat") {
-        await p.getByRole("slider").press("End");
-        assert.match(await p.locator("figure").first().innerText(), /99\.2%/);
-        await p.locator("select").first().selectOption("1");
-        assert.match(await p.locator("figure").first().innerText(), /57\.6%/);
-        await p.locator("select").nth(1).selectOption("crank");
+        await select.selectOption("0.5");
+        await slider.fill("20");
+        assert.match(await figure.innerText(), /The wave vanishes/);
+        const run = p.locator("figure").nth(1);
+        await run.getByRole("slider").press("End");
+        assert.match(await run.innerText(), /99\.2%/);
+        await run.locator("select").selectOption("1");
+        assert.match(await run.innerText(), /57\.6%/);
+        await p.locator("figure").last().locator("select").first().selectOption("crank");
         assert.match(await p.locator("figure").last().innerText(), /0\.3449/);
       }
       for (const select of await p.getByRole("combobox").all()) {
@@ -221,7 +293,7 @@ try {
         }
       }
       if (guides.includes(slug)) {
-        await p.locator("main small a").click();
+        await p.getByRole("link", { name: "All collections" }).click();
         await p.waitForURL(base + "/#notes");
         assert(await p.locator("#notes").isVisible());
       }

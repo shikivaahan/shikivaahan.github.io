@@ -1,0 +1,19 @@
+.walk {
+  --hot: #a24421;
+  display: grid;
+  gap: 1rem;
+}
+.walk figcaption { margin-top: 0; }
+.controls { display: flex; align-items: baseline; gap: .5rem 1.2rem; flex-wrap: wrap; }
+.controls label { display: grid; gap: .2rem; }
+.plot { position: relative; margin: .45rem .35rem 1.8rem; }
+.plot svg { display: block; width: 100%; height: 9rem; overflow: visible; }
+.plot path { vector-effect: non-scaling-stroke; }
+.tick { position: absolute; white-space: nowrap; top: calc(100% + .3em); transform: translateX(-50%); font-size: .875rem; }
+.tick:first-child { transform: none; }
+.tick:last-child { transform: translateX(-100%); }
+.trip { color: var(--hot); }
+.blue { color: var(--blue); }
+.walk .strip { width: 100%; height: 2.6rem; margin-top: .25rem; }
+.walk .strip path { vector-effect: non-scaling-stroke; }
+.ruler { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .25rem .75rem; }

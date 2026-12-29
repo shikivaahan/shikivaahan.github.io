@@ -145,7 +145,7 @@ export const collections = [
     route: ["The first three studies reconstruct old calculations. The last two are supporting notes on the ", ["precision", "precision needed to store a change in velocity"], " and the difference between ", ["stability", "eventual stability and a practical clearance limit"], "."],
     entries: ["springs", "bessel", "heat", "precision", "stability"],
   },
-] satisfies Array<{ slug: string; title: string; summary: string; introduction: string; route: (string | [Slug, string])[]; entries: Slug[] }>;
+] satisfies Array<{ slug: "space" | "verification" | "measurements" | "numerics"; title: string; summary: string; introduction: string; route: (string | [Slug, string])[]; entries: Slug[] }>;
 
 export const essays = [
   { id: "records", heading: "Records and reasoning", entries: ["dependencies", "labels", "sparse", "joins", "replay"] },

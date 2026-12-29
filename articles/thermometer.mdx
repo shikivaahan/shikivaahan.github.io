@@ -1,3 +1,6 @@
+import Parity from '../app/thermometer/Parity'
+import Likelihood from '../app/thermometer/Likelihood'
+
 For the IBM Z Datathon in 2024, I wanted to know whether you could give an online community a temperature. I had in mind something quite literal about the calculation. Give me a network, tell me which side of an issue each person is on, and let me work backwards from that one observation. No history of who changed their mind. No second observation.
 
 Our team built a simulation on a Reddit reply graph. We could set the temperature and watch what happened to the network. I never got as far as going the other way in the notebook. But there's enough information in one row of its output to try it now.
@@ -54,6 +57,8 @@ That gives a short way to count the possibilities. Keep seven switches, one for 
 - Agreement leaves everything alone.
 - Disagreement adds one to the running count and flips the switch of **every** loop containing the edge.
 
+<Parity />
+
 Whenever two histories have the same running count and switch positions, add their tallies together. No future edge can tell them apart. At the end, keep only the tallies with all seven switches off. Each surviving choice of disagreements gives eight spin configurations, since the starting sign in each of the three pieces is free.
 
 Instead of visiting $2^{57}$ configurations, we need at most $2^7=128$ switch settings per count. Here's the beginning of the resulting table. $D$ counts disagreements and $a_d$ counts spin configurations with $D=d$.
@@ -86,6 +91,8 @@ The slope decreases as $b$ increases: its derivative is $-4\operatorname{Var}_b(
 The hidden setting was **1.010**. It's the first positive temperature in the [saved run](https://github.com/shikivaahan/IBM-Z-Datathon-Ising-Model/blob/3988ae58ac9d4fef87e003ea038d12432f4d908f/Dataset/ising_data/soccer_ising.csv).
 
 How far off is that? At the actual setting, an equilibrium draw has about a 24% chance of giving us three disagreements or fewer. A central 95% confidence interval for temperature from this observation runs from about **0.487 to 1.355**. I found the low end by asking when the chance of three *or more* reaches 2.5%, and the high end by asking when the chance of three *or fewer* falls to 2.5%. With discrete counts this procedure can cover more than 95% of the time.
+
+<Likelihood />
 
 That's the uncertainty if we draw once from equilibrium. The [notebook](https://github.com/shikivaahan/IBM-Z-Datathon-Ising-Model/blob/3988ae58ac9d4fef87e003ea038d12432f4d908f/Notebooks/03_ising_model.ipynb) made 50 passes over the accounts and kept the last state. It didn't establish how long it takes to reach equilibrium. The interval says nothing about errors from stopping early.
 

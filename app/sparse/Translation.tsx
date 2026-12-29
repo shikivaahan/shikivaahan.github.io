@@ -1,11 +1,32 @@
 "use client";
 
 import { useState } from "react";
+import { streets } from "./streets";
 
-const streets = [
-  ["Arnold", "Doctor", "Nurse"],
-  ["Arnold", "Nurse", "Doctor"],
-];
+function Street({ occupants, allowed }: ReturnType<typeof streets>[number]) {
+  return (
+    <div className="grid grid-cols-3 text-center max-w-[30rem] mx-auto">
+      {occupants.map((person, i) => (
+        <div key={person}>
+          <svg viewBox="0 0 96 76" aria-hidden="true" className="w-full" fill="none"
+            stroke={allowed[i] ? "var(--blue)" : "var(--muted)"} strokeWidth="1.5">
+            <path d="M0 74H96" stroke="var(--muted)" />
+            <path d="M19 74V42L48 22L77 42V74Z" fill="white" />
+            <path d="M12 47L48 22L84 47" strokeWidth="3" />
+            <path d="M28 50H40V62H28ZM56 74V50H68V74" />
+            {allowed[i] && (
+              <path d="M48 0V16M42 10L48 16L54 10" strokeWidth="3" />
+            )}
+          </svg>
+          <span className="block text-sm text-(--muted) mt-1">House {i + 1}</span>
+          <strong style={{ color: person === "Doctor" ? (allowed[i] ? "var(--blue)" : "#923a1a") : undefined }}>
+            {person}
+          </strong>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export default function Translation() {
   const [immediate, setImmediate] = useState(true);
@@ -24,19 +45,12 @@ export default function Translation() {
         </select>
       </label>
       <div aria-live="polite" aria-atomic="true">
-        {streets.map((street) => {
-          const gap = street.indexOf("Doctor") - street.indexOf("Arnold");
-          const accepted = immediate ? gap === 1 : gap > 0;
+        <div className="mt-4">Arrows mark where the rule allows the doctor to live.</div>
+        {streets(immediate).map((street) => {
+          const { accepted, gap } = street;
           return (
-            <div key={street[1]} className="mt-5">
-              <div className="grid grid-cols-3 gap-1 text-center">
-                {street.map((person, i) => (
-                  <div key={person} className="bg-white py-2 rounded-sm">
-                    <span className="block text-xs text-(--muted)">House {i + 1}</span>
-                    <strong>{person}</strong>
-                  </div>
-                ))}
-              </div>
+            <div key={street.occupants[1]} className="mt-5">
+              <Street {...street} />
               <div className="mt-1.5">
                 <strong style={{ color: accepted ? "var(--blue)" : "#923a1a" }}>
                   {accepted ? "Accepted" : "Rejected"}

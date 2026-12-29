@@ -1,3 +1,5 @@
+import Fold from '../app/joins/Fold'
+
 I have two files, both sorted by shop. One is a pile of receipts. The other is a directory with one address per shop. I want the address alongside each receipt, but I also want to keep receipts from shops missing from the directory, and shops that didn't sell anything.
 
 Here are the complete files. The numbers identify individual pieces of paper; the letters identify shops.
@@ -59,6 +61,8 @@ This works even if the files have wildly different lengths. A Tuesday at one out
 In general, to run independent outer joins and concatenate their answers, put **every pair that could match in the same partition**, with each input row assigned once. Splitting by outlet uses only part of the key, which is fine. Within a partition you still compare the full key. A database can do much the same thing by assigning keys to numbered buckets. Both files must use the same assignment rule, including the same treatment of things like leading zeroes in identifiers. [Dask calls the rearrangement a shuffle](https://docs.dask.org/en/stable/generated/dask.dataframe.DataFrame.shuffle.html).
 
 For the two sorted files we started with, there's no need to rearrange anything. Read through all the A's on both sides. Once both files have advanced past A or ended, decide the fate of every A and move on. A batch boundary in the middle of the A's is just a place to refill a buffer.
+
+<Fold />
 
 ## How big should the answer be?
 

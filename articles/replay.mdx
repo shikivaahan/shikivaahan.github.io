@@ -1,3 +1,5 @@
+import Replay from '../app/replay/Replay'
+
 In February 2026 I wanted to record five minutes of activity on Polymarket. One market, selected by hand. If that worked, the next job was to have the program find its own way to the next five minutes. I could leave the analysis until later, provided I kept enough to reconstruct what had happened.
 
 That last condition did quite a bit of work. I wanted to be able to stop the program, restart it and carry on recording without counting anything twice. The [README of the resulting prototype](https://github.com/shikivaahan/polymarket-clob-collector/blob/be0d837b1886f5c755a9570cfb4fcf6efce6c3cc/README.md) calls it “restart-proof”. I'd retire that description. Consider what happens on a perfectly ordinary restart, using a message format the exchange announced ten months later.
@@ -44,6 +46,8 @@ Take just two prices on the buy side of the fifteen-minute book. Here are two po
 ```
 
 Here change 42 sets the amount at 8¢ to either 12 or 7. Let 43 be an update at a third price, identical in both histories. The new snapshot includes both changes. Give both snapshots in each run an empty hash, as in the announcement.
+
+<Replay />
 
 The collector stores snapshot 41, discards snapshot 43 as a duplicate and stores the change at 44. The surviving book and change rows are identical in A and B. The correct answer at 8¢ differs. Carrying forward 30 gives the wrong answer in *both* histories, even though the answer at 9¢ is up to date. A display of the highest bid alone could look fine throughout.
 

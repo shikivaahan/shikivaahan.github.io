@@ -1,3 +1,5 @@
+import { Daylight, Merger, Memory } from '../app/seasons/Sun'
+
 At 20° north the Sun passes directly overhead twice a year. On neither day does a horizontal field receive its largest daily dose of sunlight, even on a perfectly clear planet with no atmosphere.
 
 If the angle at which light hits the ground determines the season, the best angle ought to be straight down. Give Earth a circular orbit and the two overhead passages at the equator are half a year apart. Further north they draw together, meeting at the Tropic of Cancer. That's the latitude I was given when I asked where two summers become one.
@@ -9,6 +11,10 @@ It answers one version of the question. A watt per square metre at noon is a rat
 Give Earth a circular orbit, an axial tilt of 23.44° and a constant beam of 1,361 watts per square metre facing the Sun. Imagine collecting the light above the atmosphere on a surface parallel to the local ground. At noon the only angle we need is the difference between our latitude and the latitude where the Sun is overhead. That second latitude is called the solar declination.
 
 Once the overhead Sun has passed north of our field, the beam at noon starts to weaken. But very slowly at first. Tilt a page slightly away from a lamp and its shadow on a screen behind it hardly shrinks. Mathematically, the cosine is flat at zero. Meanwhile the days are still getting longer, and the Sun can be higher than before for much of the morning and afternoon. At 20° north those gains keep winning right up to the June solstice.
+
+Compare the June solstice with the day the Sun is overhead. Can you find the brief loss around noon? The lower curve subtracts the two days hour by hour, so even that small loss shows up.
+
+<Daylight />
 
 At the equator there's no competition from day length. We get twelve hours all year in this model. The two peaks in noon intensity survive intact in the daily total. Somewhere in between, the June solstice must change from a dip between two peaks to the peak itself.
 
@@ -26,6 +32,10 @@ At the equator there's no competition from day length. We get twelve hours all y
 </table>
 
 At 14° the two best days are still nearly a month apart. The difference between them and the intervening low is only about six parts in a hundred thousand of the daily mean. Counting peaks would make this latitude sound far more like the equator than the actual energy supply suggests.
+
+Slide the field north. Which pair of dots meets first? Keep an eye on the scale under the close-up as you approach the merger.
+
+<Merger />
 
 ## The latitude of the merger
 
@@ -76,6 +86,8 @@ $$
 The response time $\tau$ measures how slowly the surface adjusts. A sinusoidal variation at angular frequency $\omega$ comes through with its amplitude divided by $\sqrt{1+(\omega\tau)^2}$ and its phase delayed by $\arctan(\omega\tau)$. The twice-yearly variation is attenuated more than the annual one. The two also shift by different amounts of calendar time.
 
 I calculated the repeating response, so there's no arbitrary January starting temperature. With a ten-day response time, two local maxima survive up to about **13.3° N**. With thirty days the transition moves to **9.1° N**; with sixty days, **5.9° N**. At the equator the forcing repeats every half year, so this linear model still gives two identical cycles even when they're very small.
+
+<Memory />
 
 These are calculations for this essay, not boundaries on a climate map. The actual Earth is closer to the Sun in January than in July. Clouds can remove more sunlight in the very months when the geometry supplies most of it. An island and a continental interior at the same latitude exchange heat with different surroundings. If I wanted to test the result against observations, I'd start with daily energy at the top of the atmosphere, then compare it with measured surface radiation, then with temperature. Each comparison asks about a different piece of physics.
 

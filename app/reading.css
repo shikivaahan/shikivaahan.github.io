@@ -1,5 +1,5 @@
 .investigation {
-  --reading-sans: "Public Sans Variable", sans-serif;
+  --reading-sans: var(--sans);
   max-width: 43rem;
   margin: clamp(2.25rem, 6vw, 5rem) auto 0;
   scroll-margin-top: 8rem;
@@ -11,6 +11,8 @@
   line-height: 1.07;
   text-wrap: balance;
 }
+
+.reading-copy em { font-family: "Source Serif 4 Variable", Georgia, serif; }
 
 .reading-context,
 .reading-next > div {
@@ -234,6 +236,8 @@
   margin: 2.25rem calc(-1 * var(--gutter));
   padding: clamp(1rem, 3vw, 2rem);
   font: 0.9375rem/1.5 var(--reading-sans);
+  border-block: 1px solid var(--line);
+  scroll-margin-block: 1rem;
   font-variant-numeric: tabular-nums;
   background: var(--wash);
 }
@@ -257,7 +261,21 @@
   margin: 0;
 }
 
+.reading-copy figure :where(button) {
+  cursor: pointer;
+  min-height: 2.75rem;
+}
+
+.reading-copy figure :where(button:disabled) { cursor: default; }
+.reading-copy figure :where(input[type="checkbox"], input[type="radio"]) {
+  width: 1.15rem;
+  height: 1.15rem;
+  vertical-align: middle;
+}
+
 .reading-copy figcaption {
+  border-top: 1px solid var(--line);
+  padding-top: .85rem;
   margin-top: 1rem;
   max-width: 76ch;
   text-wrap: pretty;
@@ -289,6 +307,10 @@
 .reading-copy :is(summary, select, input, pre, table, .katex-display):focus-visible {
   outline: 3px solid var(--blue);
   outline-offset: 3px;
+}
+
+.reading-copy input[type="range"]:focus-visible {
+  outline-offset: -3px;
 }
 
 .reading-next {

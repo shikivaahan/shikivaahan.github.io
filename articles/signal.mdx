@@ -1,4 +1,4 @@
-import Walk from '../app/signal/Walk'
+import Walk, { Stripes } from '../app/signal/Walk'
 
 We agree on a time, a minute from now. At that instant I either heat a spot on a long, cold rod or leave it alone. You watch a thermometer four metres away. I want to send you one bit.
 
@@ -14,7 +14,7 @@ Now halve the spacing. How many ticks should we allow if we want the cloud to sp
 
 A useful measure of width is the average **squared** distance. From position $x$, the two possible moves of length $h$ give $(x+h)^2$ and $(x-h)^2$. Average them and the cross terms cancel, leaving $x^2+h^2$. Include the half that stay still and each tick adds just $h^2/2$. So halving the spacing requires **four times as many ticks**.
 
-Try it. The cloud keeps its one-metre root-mean-square width. Watch the furthest possible path.
+Try it. Keep the spreading rate fixed and halve the spacing a few times. The cloud keeps its one-metre root-mean-square width. Watch the furthest possible path. Then keep the top speed fixed instead. What happens to the width?
 
 <Walk />
 
@@ -63,10 +63,14 @@ $$
 
 The stripes fade. **They cannot swap places.** Now imagine splitting the pattern into two equal copies moving in opposite directions. Once each has travelled half a wavelength, both put their hot stripes where the cold ones were. Even a heavily damped reversal would rule out simple diffusion for that experiment.
 
+Move the copies back towards their starting positions. At a quarter of a wavelength the stripes disappear altogether. Keep going and watch the hot stripes return.
+
+<Stripes />
+
 The two copies describe the early motion if half the carriers start each way and very few have turned around. Make the stripes too wide and the carriers can lose their sense of direction before travelling half a wavelength. A finite speed alone doesn't guarantee a visible reversal.
 
 [Huberman and colleagues](https://doi.org/10.1126/science.aav3548) used a laser interference pattern in graphite. Around 120 K they observed evidence of wave-like thermal transport called [second sound](https://news.mit.edu/2019/second-sound-observed-graphite-0314). The microscopic physics involves collective motion of lattice vibrations, not coins. The walk shows how a speed limit can disappear; it doesn't predict graphite's wave speed.
 
 One precaution if you're looking for a reversal in a computer model: [ordinary diffusion can produce alternating hot and cold sites](/heat/) when the numerical time step is too long.
 
-[Exact binomial calculation and plot](https://github.com/shikivaahan/shikivaahan.github.io/blob/main/app/signal/Walk.tsx)
+[Binomial calculation and travelling stripes](https://github.com/shikivaahan/shikivaahan.github.io/blob/main/app/signal/transport.ts)

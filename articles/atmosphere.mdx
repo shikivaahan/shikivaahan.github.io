@@ -1,3 +1,5 @@
+import Height from '../app/atmosphere/Height'
+
 At 10:00 UTC on 30 October 2003, 400 km above 60° north, 70° west, how much air was there?
 
 I can give you two answers from the same computer program, using the same archive of space weather. In nanograms per cubic metre they're **7.50** and **6.48**. Both agree with the reference implementation. I don't know which was closer to the air over Canada that morning.
@@ -28,16 +30,11 @@ I'd be delighted if I knew atmospheric density that well. I've checked that I'm 
 
 A second model, JB2008, asks for latitude measured from Earth's centre and height in kilometres. The latter sounds like the unambiguous one. But Earth is about 21 km wider in radius at the equator than at the poles. Subtract a single radius from the distance to Earth's centre and the result depends on which radius you picked.
 
-I took points 400 km above the WGS84 reference ellipsoid, the slightly flattened surface commonly used to describe Earth. Keeping each position fixed, I changed only the number passed as height. Here are the ratios of computed density to the ellipsoidal-height result, averaged over longitude in the [height experiment](https://github.com/shikivaahan/leo-dynamics/blob/e070382f1560df6fbdb1842bf7ae80dc626f42f9/docs/atmosphere/VALIDATION.md).
+I took points 400 km above the WGS84 reference ellipsoid, the slightly flattened surface commonly used to describe Earth. Keeping each position fixed, I changed only the number passed as height. I compared the resulting densities with the ellipsoidal-height answer and averaged the ratios over longitude in the [height experiment](https://github.com/shikivaahan/leo-dynamics/blob/e070382f1560df6fbdb1842bf7ae80dc626f42f9/docs/atmosphere/VALIDATION.md).
 
-<table>
-  <thead><tr><th>Height supplied</th><th>Equator</th><th>45°</th><th>89.9°</th></tr></thead>
-  <tbody>
-    <tr><td>Ellipsoidal</td><td>1</td><td>1</td><td>1</td></tr>
-    <tr><td>Radius minus 6,356.766 km</td><td>0.683</td><td>0.826</td><td>1.000</td></tr>
-    <tr><td>Radius minus 6,378.137 km</td><td>1.000</td><td>1.212</td><td>1.463</td></tr>
-  </tbody>
-</table>
+Try the equator, then move north. The two spherical rules always give heights 21.371 km apart. Which one comes closer to 400 km?
+
+<Height />
 
 With the equatorial radius, an equatorial test would pass perfectly. Fly over a pole and the same convention makes the air about 46% denser in this comparison. That's a particularly unfortunate test to skip for a sail in a near-polar orbit.
 

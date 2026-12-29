@@ -1,3 +1,5 @@
+import Projection from '../app/certificates/Projection'
+
 For the slope of a particular quadratic, I have two error bounds on exactly the same calculation. In both, the coordinate supplied to the routine may differ from the intended coordinate by at most $e$. The answers are
 
 $$
@@ -116,6 +118,10 @@ $$
 $$
 
 Everything except the final rounding cancels. If instead I handed over just $|p-2x|\le R+2e$ and the separate bound on $w$, the triangle inequality would allow $D+3R+6e$. Both statements are sound. Only the first remembers that the two errors came from the same intermediate number. Tightening the individual rounding estimates won't bring that information back.
+
+Call the line error $A$ and the slope error $B$. Draw their separate limits as a rectangle. If the caller used the same $p$, the pair must also lie in a narrow strip along $B=1.5A$. What happens to the two shapes when we subtract $1.5A$ from every height?
+
+<Projection />
 
 This is also why a general-purpose rule to add up the worst errors of a library's primitives has limits. In [a recurrence for higher degrees](/recurrence/), discarding the shared history of two numbers at each step gave an error allowance larger than 600 for a polynomial bounded by one.
 

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { note, type Slug } from "./catalog";
 import Archive from "./Archive";
+import StudyPlate from "./StudyPlate";
 
 function articlePath(slug: Slug) {
   return `/${slug}/`;
@@ -15,17 +16,24 @@ export default function Home() {
       </section>
       <section className="feature" aria-label="Featured investigations">
         <Link className="cover" href="/eclipse/" prefetch={false}>
-          <h2>{note("eclipse").title}</h2>
-          <p>{note("eclipse").summary}</p>
-          <span>Read the investigation</span>
+          <div>
+            <h2>{note("eclipse").title}</h2>
+            <p>With the sail tilted the right way, losing a third of a lap’s sunlight can help it climb. Follow one orbit to see which part of the push goes missing.</p>
+            <span>Explore the orbit</span>
+          </div>
+          <StudyPlate subject="space" />
         </Link>
         <div className="selections">
-          {[note("trust"), note("heat")].map(({ slug, title, summary }) => (
-            <a key={slug} href={articlePath(slug)}>
-              <h2>{title}</h2>
-              <p>{summary}</p>
-            </a>
-          ))}
+          {([["springs", "numerics"], ["trust", "verification"], ["seasons", "seasons"]] as const).map(([slug, subject]) => {
+            const { title, summary } = note(slug);
+            return (
+              <a key={slug} href={articlePath(slug)}>
+                <StudyPlate subject={subject} />
+                <h2>{title}</h2>
+                <p>{summary}</p>
+              </a>
+            );
+          })}
         </div>
       </section>
       <Archive />

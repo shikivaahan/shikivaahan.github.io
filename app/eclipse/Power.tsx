@@ -121,17 +121,23 @@ export default function Power() {
             {deg}°
           </text>
         ))}
+        <defs>
+          <linearGradient id="signed-power" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="25" y2="163">
+            <stop offset=".5" stopColor={blue} />
+            <stop offset=".5" stopColor={rust} />
+          </linearGradient>
+        </defs>
         <g fill="none" strokeWidth="2.8">
-          <polyline points={path(0, L)} stroke={blue} />
-          <polyline points={path(end, 2 * Math.PI)} stroke={blue} />
+          <polyline points={path(0, L)} stroke="url(#signed-power)" />
+          <polyline points={path(end, 2 * Math.PI)} stroke="url(#signed-power)" />
           {delta > 0 && (
             <>
               <polyline
                 points={path(L, end)}
-                stroke={rust}
+                stroke="var(--muted)"
                 strokeDasharray="6 4"
               />
-              <path d={`M${x(L)} 94H${x(end)}`} stroke={blue} />
+              <path d={`M${x(L)} 94H${x(end)}`} stroke="var(--ink)" />
             </>
           )}
         </g>
@@ -198,8 +204,8 @@ export default function Power() {
         </label>
       </div>
       <figcaption>
-        Noon is 0°, midnight is 180°. Blue is delivered power; the dashed
-        section shows what the shadow removes. Drag acts throughout and is
+        Noon is 0°, midnight is 180°. Blue adds energy, brown takes it away.
+        The dashed section shows what the shadow removes. Drag acts throughout and is
         included in Δa, not in the curve. Positive tilt points the front normal
         towards the shadow exit. Each elevation resets the normal relative to
         the Sun. At 90° the noon axis is the limiting one.

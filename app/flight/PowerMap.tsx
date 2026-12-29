@@ -47,7 +47,7 @@ export default function PowerMap() {
             ))}
           </select>
         </label>
-        <label className="min-w-44 flex-1 font-medium">
+        <label className="flex-[1_1_12rem] font-medium">
           <span className="flex justify-between gap-2">
             Altitude <span>{label}</span>
           </span>
@@ -62,11 +62,11 @@ export default function PowerMap() {
         </label>
       </div>
       <svg
-        className="mt-3 block w-full"
-        viewBox="0 0 482 553"
+        className="mx-auto mt-3 block w-full max-w-xl"
+        viewBox="-6 0 488 553"
         role="img"
         aria-label={`${methods[method].label}. ${summary}`}
-        fontSize="17"
+        fontSize="19"
         fill="currentColor"
       >
         <text x="0" y="20">

@@ -1,4 +1,5 @@
 import Survey from '../app/gauge/Survey'
+import Paired from '../app/gauge/Paired'
 
 I wouldn't put the wing back in the tunnel for the first run. I'd connect the two banks of pressure tubes, leave the test section empty and check that both banks agreed on the speed of the undisturbed air. In the readings I can reconstruct, their reference pressures differ by about 51 pascals.
 
@@ -146,6 +147,10 @@ Why does less than a millimetre in the reference matter so much? Far from the ce
 For the subtraction to mean anything, the two surveys must represent the same operating point and freestream. The bounds below also assume negligible additive reference bias. With the outer mean, the nominal residual is $0.01012-0.01601=-0.00589$. To bound it, the six reference readings have to change in the numerator **and** the denominator together.
 
 For this array, increasing an inner head lowers the integral, since every allowed $r$ exceeds one half. Increasing any one of the six outer heads raises it: the increase in $M$ acts across the rake and outweighs the local loss. The calculation below checks that derivative inequality over the full reading ranges. So the high-drag extreme puts all six outer heads 2 mm high and the others 2 mm low. Moving *every* head together by 2 mm instead changes the result by less than 0.00015.
+
+Start at that high extreme. Move the inner readings up to join the outer ones. The centre still shows a deficit, but what happens to the total when the same error affects both groups?
+
+<Paired />
 
 Allowing opposite errors gives a wake range of **0.00406–0.01592**. Subtracting the folded pressure range gives **−0.01661 to +0.00434**. Even the largest positive friction share under these assumptions is about **27%**. That is a limit on this particular reduction, not a measurement of the true share. It excludes neither errors in the wake model nor an unobserved bias in the reference. The negative nominal result is a warning against interpreting the difference as shear.
 

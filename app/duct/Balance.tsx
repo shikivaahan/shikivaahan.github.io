@@ -23,7 +23,7 @@ export default function Balance() {
     <label className="mt-3 block">Outlet Mach number: {outlet.toFixed(1)}
       <input type="range" min="0" max="5" value={step} aria-valuetext={`Mach ${outlet.toFixed(1)}`} onChange={e => setStep(+e.target.value)} />
     </label>
-    <svg viewBox="0 0 320 206" className="w-full" role="img" aria-label={`Gas moving right. Total force ${net.toFixed(1)} newtons. Bars from left to right are positive.`}>
+    <svg viewBox="0 0 320 206" className="mx-auto block w-full max-w-md" role="img" aria-label={`Gas moving right. Total force ${net.toFixed(1)} newtons. Bars from left to right are positive.`}>
       <path d="M214 6V202" stroke="#8292a4" strokeDasharray="3 3" />
       {[['Inlet pressure',0,100],['Outlet pressure',100,push],['Wall friction',push,net],['Net force',0,net]].map(([label,a,b], i) => {
         const width = x(+b)-x(+a);
@@ -37,6 +37,7 @@ export default function Balance() {
       })}
     </svg>
     <strong>Exit speed: {(100*speed).toFixed(1)}% of inlet speed</strong>
+    <div>Exit temperature: {(100*temperature).toFixed(1)}% of inlet temperature (kelvin)</div>
     <div>Recoverable pressure: {(100*pressure/temperature**3.5).toFixed(1)}% of inlet stagnation pressure</div>
     <figcaption>Flow to the right. Add the first three arrows tip to tail, starting on the dotted line. Each case uses 100 kPa at entry and a 10 cm² section. The slider chooses an exit state, not a length. No shock inside the selected section.</figcaption>
   </figure>;

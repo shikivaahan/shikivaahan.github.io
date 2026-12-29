@@ -1,3 +1,5 @@
+import Shortcuts from '../app/dependencies/Shortcuts'
+
 Four names in the output of a graph tool had no lines of their own in the file I was reading: `nor_ind`, `nor_rec`, `nor_rect` and `nor_sind`.
 
 I was helping extract problems from *Logical Foundations*, a textbook that doubles as a computer program. The authors write definitions, state theorems and supply proofs. A program called Rocq, then widely known as Coq, checks the mathematics as you work through the book. Our project was to translate the material into Lean, another proof assistant.
@@ -37,6 +39,8 @@ Open [the source](https://github.com/theorem-labs/lf-lean/blob/2c0d52ee93e808c9e
 `parseConjunctionExp` and `parseAtomicExp` are defined together: a conjunction contains smaller expressions, and a parenthesised expression can contain a whole conjunction. The [Lean solution](https://github.com/theorem-labs/lf-lean/blob/2c0d52ee93e808c9e09fb6852b43fe080adef8bb/results/result-100/solution.lean#L800-L819) builds a pair of parsers and takes one member of the pair for each function. A graph of tasks isn't a list of the words on the right of each definition.
 
 The released task graph has no cycles. Remove any arrow whose destination you can still reach by another route. For `parseBExp` only the arrow to `parseAtomicExp` remains. That task already leads to the other three. If my job is to schedule the work, one check suffices: has `parseAtomicExp` finished successfully, under the same scheduling rule? If my job is to explain the input and output types of `parseBExp` to a translator, the other names still matter.
+
+<Shortcuts />
 
 A tiny example makes the distinction precise. If C needs A and B, and B needs A, the following two lists impose exactly the same order:
 

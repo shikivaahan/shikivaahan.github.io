@@ -1,3 +1,5 @@
+import Rays from '../app/shape/Rays'
+
 One revision of my orbit determination program survived for a single commit. It asked a least-squares solver for five numbers. Two of them could have been set to almost anything in their permitted ranges without making the fit any worse.
 
 Those two numbers were the ones I wanted most: the size of the orbit and how elongated it was.
@@ -26,6 +28,12 @@ The first choice imposed a very particular timetable in place of the one I'd rem
 The second choice is easier to see with tracing paper. Put the Earth at a pinhole and draw ten rays at the assigned angles. Draw a circle centred on the pinhole. Mark where it cuts each ray. Now draw a long thin ellipse with one focus at the pinhole and mark the new intersections. Slide every mark back along its ray until it is exactly one centimetre from the pinhole. The two sets of marks coincide.
 
 That's the entire prediction my solver got to see.
+
+Try changing the size and eccentricity below. With **equal angles**, watch the second blue dot move along its ray. Can you make the gap on the right any smaller? Now keep the same ten observations but predict where the satellite will be at **equal times**. Try the original orbit under both rules.
+
+<Rays />
+
+Even the orbit that generated these observations gets a poor score under the first rule. Under the second, changing the size changes how long a lap takes. Changing the eccentricity changes how much of each lap the satellite spends near the far end. Both changes are visible in the directions alone.
 
 ### The cancellation
 

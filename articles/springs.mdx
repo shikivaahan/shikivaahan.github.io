@@ -1,3 +1,5 @@
+import {Bench} from '../app/springs/Bench'
+
 The middle spring moves with the other two, but it ought to exert no force. I'd use it as the first test of my old C++ vibration code.
 
 Fix three identical linear springs in a line between two walls, with an identical mass at each of the two joins. Start with all three springs relaxed. Give both masses the same shove to the right. The left spring stretches and the right spring compresses, each pushing its mass back to the left by the same amount. As long as the two masses move together, the length of the middle spring never changes. There's nothing to start them moving apart.
@@ -31,6 +33,10 @@ $$
 $$
 
 Set $x=y=0$ and both initial velocities to one. The exact answer is $x=y=\sin t$. Everything scales with the initial speed, so the test can be made as small as necessary to avoid contact.
+
+Start with a deliberately long step, $h=1$. Reverse the order before changing the time. Which mass gets ahead? Then keep $t=1$ and shorten the step. Watch the middle spring and the total energy separately.
+
+<Bench />
 
 Now solve the first mass **exactly** with its neighbour frozen at zero. The left mass feels both springs pulling it towards its starting point, with twice the stiffness it should experience when the neighbour moves along with it. After one step of duration $h$ its displacement is
 

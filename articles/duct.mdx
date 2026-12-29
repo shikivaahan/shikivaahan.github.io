@@ -1,4 +1,5 @@
 import Balance from '../app/duct/Balance'
+import Gradient from '../app/duct/Gradient'
 
 Air flowing steadily through a straight, insulated pipe of constant width can speed up as it rubs against the walls. In the standard one-dimensional model it has to speed up if it enters below the speed of sound and the only resistance is wall friction. Above the speed of sound, the same wall slows it down.
 
@@ -43,6 +44,10 @@ $$
 $$
 
 Take air with $\gamma=1.4$. At Mach 0.5, for a small speed increase the pressure term has coefficient 1.1 and momentum needs just 0.35. There's 0.75 left for friction. At Mach 2 the coefficients are 2.6 and 5.6. The only way to leave a positive balance is to **decrease** the speed. On both branches the change in temperature makes the Mach number move even further in the same direction as the speed.
+
+Try to make the slow stream slow down. Here the wall force has a sign: a push **backwards** is negative. Keep the proposed change in speed and move through Mach one. Where does the wall stop needing to help the flow?
+
+<Gradient />
 
 The extra kinetic energy in the slow stream comes from its enthalpy. In the Mach 0.5 to 0.8 example the air actually **cools** as it rubs along the wall. Its absolute temperature falls by about 7%. The pipe supplies no power.
 

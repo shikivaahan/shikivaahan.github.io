@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import data from "../../public/gauge/curves.json";
+import { wake } from "./wake";
 
 const blue = "var(--blue)",
   rust = "#a24421";
@@ -37,11 +38,11 @@ function Chart({
     points.map(([x, y]) => `${X(x)},${Y(y)}`).join(" ");
   return (
     <svg
-      viewBox="0 0 472 264"
-      className="my-3 w-full"
+      viewBox="0 0 480 264"
+      className="mx-auto my-3 block w-full max-w-xl"
       role="img"
       aria-label={description}
-      fontSize="16"
+      fontSize="19"
       fill="currentColor"
     >
       {yTicks.map((y) => (
@@ -192,8 +193,8 @@ function Surface() {
 
 function Wake() {
   const [head, setHead] = useState(data.outer);
-  const r: Point[] = data.z.map((z, i) => [z, Math.sqrt(data.head[i] / head)]);
-  const drag = (2 * area(r.map(([z, u]) => [z, u * (1 - u)]))) / data.chord;
+  const { ratio, drag } = wake(data, head);
+  const r: Point[] = data.z.map((z, i) => [z, ratio[i]]);
   return (
     <figure>
       <label>

@@ -1,0 +1,25 @@
+.row, .key, .row label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem .75rem;
+}
+.row { justify-content: space-between; }
+.rig { margin-top: 1.25rem; }
+.rig svg { width: 100%; margin: .35rem 0; }
+.balance { display: flex; height: .65rem; margin-top: .35rem; }
+.key { margin: .6rem 0 1.35rem; font-size: .875rem; }
+.key span::before {
+  content: '';
+  display: inline-block;
+  width: .7rem;
+  height: .7rem;
+  margin-right: .35rem;
+  background: var(--blue);
+}
+.key span:nth-child(2)::before { background: var(--muted); }
+.key span:last-child::before { background: #a24421; }
+.reads { line-height: 1.65; }
+.bench details { margin: .75rem 0 0; }
+.bench details[open] { padding-bottom: .75rem; }
+.bench details table { width: 100%; display: table; }

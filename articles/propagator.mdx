@@ -1,4 +1,5 @@
 import SailBudget from '../app/propagator/SailBudget'
+import Spin from '../app/propagator/Spin'
 
 One of our early simulations let sunlight turn a spacecraft in the dark.
 
@@ -60,6 +61,12 @@ Now move the point where the light pushes a few centimetres off centre. The push
 I'd hoped that an offset in the plane of the sail would largely average away as the sail spun. There is a precise case where that works. Hold the normal fixed and let the offset circle it at constant speed for one complete turn in steady light. The turning moment, or torque, is the cross product of the offset and the force. The offset on the second half-turn is the negative of the first, so the torques cancel in pairs. For an ideal mirror, sliding the point of application *along* the normal changes no torque at all: it's the line of action of the force.
 
 Cut the light halfway through that turn and the cancellation fails. Let the axis wobble and the force itself changes. And a different kind of torque, from the variation of gravity across a large sail, [doesn't even need an offset](/eclipse/). A fast spin gives me a possible approximation. I still have to establish when I can use it.
+
+Try one turn with the axis held still. The black mark travels with a corner of the sail. The blue arrow points along the axis the push would turn the sail about. Half a turn later the push is the same, but which way does the arrow point?
+
+The diagram on the right adds up those arrows over time. The result is the **angular impulse**, the change in angular momentum the light alone would supply. Go all the way to **360°**, then cut the light for the second half of the turn. Does the dot still get home?
+
+<Spin />
 
 ## One force, two uses
 

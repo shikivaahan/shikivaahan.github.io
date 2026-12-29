@@ -1,3 +1,5 @@
+import Clocks from '../app/parallel/Clocks'
+
 The files were coming out in the wrong order.
 
 I was varying two angles in a Julia simulation of a solar sail. One set the plane of the orbit, the other the tilt of the sail. Sixty values of each gave me 3,600 flights. I'd expected to see sixty files for the first orbit plane, then sixty for the second. Instead the directory seemed to fill at random. At one point I asked to go back to running one flight at a time.
@@ -32,6 +34,10 @@ The dependence on previous steps makes it hard to split a *single* flight this w
 A worker has a position, an orientation and a time. To calculate the light on a panel it asks NASA's CSPICE library where the Sun is relative to Earth. That looks like a read. But the library keeps state for the whole program, including the set of astronomical data files it has loaded. Giving every worker its own copy of the spacecraft doesn't give it a private copy of the library.
 
 In this build I protect access with a mutex, a lock that admits one thread at a time. A second worker asking for the Sun may have to wait. For the empirical atmospheres, the same lock also protects calls to convert time and find the orientation of Earth. And the particular C and Fortran atmosphere implementations each need a lock of their own because overlapping calls can interfere.
+
+Imagine eight workers each asking for the Sun once. Spread the requests out until nobody has to wait. Did the last worker finish any sooner?
+
+<Clocks />
 
 A bit of the [time conversion code](https://github.com/shikivaahan/leo-dynamics/blob/e070382f1560df6fbdb1842bf7ae80dc626f42f9/src/environment/spice.cpp#L245-L320) illustrates the difficulty. After getting a UTC date from the library, I can release the lock while I parse the text. By the time I take it again, am I still using the same astronomical data? The code records a configuration number before letting go and checks it again on return. If the library has been reconfigured through my loader, old entries in the table of civil dates are no longer valid. A lock around each read alone wouldn't prevent joining answers from two different configurations.
 

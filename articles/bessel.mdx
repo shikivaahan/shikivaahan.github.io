@@ -1,3 +1,5 @@
+import {Angles} from '../app/bessel/Angles'
+
 In March 2023 I asked for comments on three MATLAB functions. The first used the trapezoidal rule to estimate a Bessel function. The second was called `simpsonJ1`. It also used the trapezoidal rule, by accident.
 
 In a reconstruction with 16 intervals, putting the missing weights back in costs ten decimal places of accuracy. In another draft from the same week, reading a list backwards changes the sign of the estimate. Both results follow from the formulas in the loops.
@@ -88,6 +90,10 @@ The first point is evaluated at its **weighted** angle. Every later point inheri
 <tr><td>1,024</td><td>0.37268</td><td>−0.37529</td></tr>
 </tbody>
 </table>
+
+Try the eight points in both orders. Follow one rectangle at a time, or look at the balance of the two areas. Increasing the number of points makes the rectangles thinner. Does it make those areas equal?
+
+<Angles />
 
 At $x=0$ we're just averaging the cosine of the running angle. A point with twice the weight contributes twice as much to the average, so measure progress by the fraction $q$ of the total weight consumed. For many points the weighted distribution of angles approaches a uniform distribution on the half-turn. In increasing order the angle at fraction $q$ therefore approaches $\pi q$. Each bit of progress $dq$ adds weight $2\,dq$. The running sum inside the cosine approaches
 

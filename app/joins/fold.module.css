@@ -1,0 +1,44 @@
+.diagram {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(5.5rem, 1fr) 1.3fr minmax(5.5rem, 1fr);
+  height: 11rem;
+  margin-block: 1rem;
+}
+.papers {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  align-items: center;
+  text-align: center;
+}
+.papers div {
+  background: white;
+  padding: .45rem 0;
+  border-block: 1px solid var(--line);
+}
+.papers strong { display: block; }
+.papers em { grid-row: 1 / -1; color: var(--muted); }
+.fold {
+  position: absolute;
+  top: 50%;
+  width: 100%;
+  border-top: 1px dashed var(--muted);
+}
+.fold span {
+  background: var(--wash);
+  position: absolute;
+  left: 15%;
+  transform: translate(-50%,-54%);
+  padding-inline: .4rem;
+  color: var(--muted);
+}
+.pairs { margin-top: .6rem; display: flex; flex-wrap: wrap; gap: .45rem; }
+.pairs span {
+  padding: .2rem .55rem;
+  border: 1px solid var(--line);
+  background: white;
+  word-spacing: .3rem;
+}
+.pairs .extra, .pairs .missing { color: #923a1a; border-color: currentColor; }
+.pairs .missing { border-style: dashed; background: transparent; }
+.pairs b { margin-left: .65rem; font-weight: 600; }

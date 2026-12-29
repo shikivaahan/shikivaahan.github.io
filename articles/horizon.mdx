@@ -1,3 +1,5 @@
+import { Crossed, Allowance } from '../app/horizon/Comparisons'
+
 In a six-hour simulation of a compact satellite, I changed one coordinate of the Sun by thirty micrometres. The predicted final position of the satellite moved by eleven centimetres.
 
 This was a stress test, not the solar sail mission. The satellite had six panels and I'd shifted the application points of their loads by ten centimetres to make the body easy to turn. My [orbital propagator](/propagator/) looks up the position of the Sun to work out which faces are lit, how hard the light pushes and how much that push turns the vehicle. I'd been trying to save time by fetching the answer once a minute and filling in the gaps. The Sun is about 150 million kilometres away.
@@ -43,7 +45,9 @@ I repeated the Sun displacement on a fixed schedule. At every stage of every ste
 
 That last row ought to discourage anyone from extrapolating a nice answer from the first two fixed steps. And I've changed both the schedule and the integration formula. What I can say is that **two calculations can agree to nanometres about the effect of moving the Sun and disagree by metres about where the spacecraft is**.
 
-Compare the *unperturbed* runs on the half-second and quarter-second grids. Even with exactly the same Sun, their [final positions differ by 8.44 metres](https://github.com/shikivaahan/leo-dynamics/blob/e070382f1560df6fbdb1842bf7ae80dc626f42f9/docs/numerical-audit/evidence/attitude-conditioning.json#L3458) and their orientations by 1.49 radians, about 85°. The two members of a pair can make almost the same mistake. Asking for the difference within the pair conceals it.
+Keep the same four runs and change which answers you subtract. Compare the *unperturbed* runs on the half-second and quarter-second grids. Even with exactly the same Sun, their final positions differ by 8.44 metres and their orientations by 1.49 radians, about 85°. The two members of a pair can make almost the same mistake. Asking for the difference within the pair conceals it.
+
+<Crossed />
 
 ## What sort of spacecraft was this?
 
@@ -55,18 +59,11 @@ Those are different spacecraft or different equations. I can't fix the original 
 
 ## How long is the useful part of the run?
 
-Suppose I can afford 10 cm of numerical uncertainty in position and 0.01° in orientation. These are example allowances for a planning decision, distinct from the original test of whether the Sun table could replace direct calls. I compared finer steps, tighter tolerances and different integration methods at common output times. The table shows an empirical margin, twice the measured spread of the fine calculations, using the worst sampled state up to each time.
+Suppose I can afford 10 cm of numerical uncertainty in position and 0.01° in orientation. These are example allowances for a planning decision, distinct from the original test of whether the Sun table could replace direct calls. I compared finer steps, tighter tolerances and different integration methods at common output times. My empirical margin is twice the measured spread of the fine calculations, using the worst sampled state up to each time.
 
-<table>
-  <caption>The same off-centre stress case, without a Sun table.</caption>
-  <thead><tr><th>Time</th><th>Position margin</th><th>Orientation margin</th></tr></thead>
-  <tbody>
-    <tr><td>1 hour</td><td>0.044 mm</td><td>0.000049°</td></tr>
-    <tr><td>2 hours</td><td>0.32 mm</td><td>0.012°</td></tr>
-    <tr><td>3 hours</td><td>36 mm</td><td>0.235°</td></tr>
-    <tr><td>6 hours</td><td>19 m</td><td>over 180°</td></tr>
-  </tbody>
-</table>
+Watch which crosses the line first in the stress case. Then change spacecraft without changing either allowance.
+
+<Allowance />
 
 No pair of orientations is more than 180° apart by the shortest rotation. It's the *doubled* spread that runs off the scale. This margin is a warning, not a mathematical bound. All the methods could still share an error.
 

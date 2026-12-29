@@ -1,10 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { thirds } from "./thirds";
 
-// For these odd precisions, the nearest input to −1/3 is
-// −(2^(p+1) − 1)/(3·2^(p+1)). Its exact product with 3 is halfway
-// between −1 and its neighbour. Never round that midpoint to a JS number.
 function gap(power: number) {
   return (
     <>
@@ -17,6 +15,8 @@ export default function Rounding() {
   const [bits, setBits] = useState(3);
   const [fused, setFused] = useState(false);
   const small = bits === 3;
+  const { position, midpoint, numerator, denominator } = thirds(bits);
+  const inputMark = 18 + position * 264;
   const residual = small ? "1/16" : gap(bits + 1);
 
   return (
@@ -41,15 +41,28 @@ export default function Rounding() {
         </label>
       </div>
       <div aria-live="polite" aria-atomic="true">
-        <div className="mt-6 text-center">
-          Stored x = {small ? "−5/16" : "−6004799503160661 / 2⁵⁴"}
+        <div className="mt-6 mx-auto max-w-96">
+          <div className="text-center font-semibold text-(--blue)">Intended input = −1/3</div>
+          <svg viewBox="0 0 300 40" className="w-full" aria-hidden="true">
+            <path d="M18 21H282 M18 13V29 M282 13V29" stroke="currentColor" strokeWidth="1.5" />
+            <circle cx={inputMark} cy="21" r="5" fill="var(--blue)" />
+            <path d={`M${inputMark + 6} 18 Q236 -7 277 18 M271 8L277 18L265 20`}
+              fill="none" stroke="var(--blue)" strokeWidth="2" />
+          </svg>
+          <div className="flex justify-between">
+            <span>{small ? "−6/16" : <>x − {gap(bits + 1)}</>}</span>
+            <strong>{small ? "−5/16" : "x"}</strong>
+          </div>
+          <div className="mt-2 text-center">
+            Stored x = −{String(-numerator)} / {small ? String(denominator) : "2⁵⁴"}
+          </div>
         </div>
         <div className="mt-4 text-center font-semibold text-(--blue)">
           Exact 3x = {small ? "−15/16" : <>−1 + {residual}</>}
         </div>
         <svg viewBox="0 0 300 40" className="mx-auto w-full max-w-96" aria-hidden="true">
           <path d="M18 21 H282 M18 13 V29 M282 13 V29" stroke="currentColor" strokeWidth="1.5" />
-          <circle cx="150" cy="21" r="5" fill="var(--blue)" />
+          <circle cx={18 + midpoint * 264} cy="21" r="5" fill="var(--blue)" />
           {!fused && (
             <path d="M143 18 Q80 -9 23 18 M29 8 L23 18 L35 20" fill="none" stroke="var(--blue)" strokeWidth="2" />
           )}
@@ -75,8 +88,9 @@ export default function Rounding() {
         </div>
       </div>
       <figcaption>
-        One gap between consecutive machine numbers, magnified to fill the line.
-        The exact product sits halfway across. The usual tie rule chooses the
+        Each line magnifies one gap. The requested input is two thirds of
+        the way to the right mark. The gap doubles near −1 and the exact
+        product sits halfway across. The usual tie rule chooses the
         endpoint whose last binary digit is zero: here, −1. With three digits
         the two magnitudes are 1.00 and 0.111 in binary. A fused operation
         never has to choose an endpoint for the product.

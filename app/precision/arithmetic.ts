@@ -1,5 +1,15 @@
 const f = Math.fround;
 export const impulse = 0.5 * 1e-11 * 7500 ** 2 * 2.2 * (2 / 500) * 86400;
+
+export function firstStep(n: number) {
+  const decrement = f(impulse / n);
+  const spacing = 2 ** -11;
+  return {
+    request: decrement / spacing,
+    stored: (7500 - f(7500 - decrement)) / spacing,
+  };
+}
+
 export function accumulate(n: number) {
   const increment = f(-impulse / n);
   let naive = 7500,

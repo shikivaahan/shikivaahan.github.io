@@ -1,4 +1,5 @@
 import Spectrum from '../app/quadrature/Spectrum'
+import Moments from '../app/quadrature/SignedMoments'
 
 At 98 sample points the formula gives the area of a rectangle of width two and height one as 2. At 99 points it gives zero. At 100 it gives no number at all.
 
@@ -19,6 +20,8 @@ p_j^T w=0,\qquad j=1,\ldots,d.
 $$
 
 If $w$ passes in exact arithmetic, so does $2w$. So does the all-zero vector. In floating point a tolerance might notice that a residual doubled, but making the weights smaller can only make this absolute residual test easier in exact arithmetic. Adding more homogeneous equations cannot determine the scale.
+
+<Moments />
 
 ### How all 99 weights vanish
 

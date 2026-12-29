@@ -1,4 +1,5 @@
 import {Stability, Envelope} from '../app/figures'
+import {Clearance} from '../app/stability/Clearance'
 
 For a circular clearance of 100 mm, a familiar stability proof certifies initial displacements up to about 1 mm. The actual limit in this example is 2.73 mm. A 3 mm disturbance can bring the mechanism into contact with the stop.
 
@@ -117,6 +118,10 @@ $$
 At 0.99 the eigenvalues are about 25.38 and 246,338. The bound is **98.52**, nearly 2.7 times the exact peak. It permits just 1.015% of the clearance. The two enclosures let the trajectory start on the expensive axis and instantly spend its entire budget on the cheap axis. The dynamics cannot make that transfer without losing some budget along the way.
 
 An alternative certificate is the exact safe set: intersect the inverse images of the clearance ball under every $A^k$. Once $G(k)$ falls below one on the descending side, all later constraints are redundant because the initial ball is already required. This gives a finite construction for the shear. It also explains why one quadratic bowl need not describe all the safe launches.
+
+Fix the horizontal part of the disturbance and ask how much vertical displacement is left to play with. A positive vertical displacement adds to the horizontal one at every shear. Try starting 80 mm to the left, then 80 mm to the right.
+
+<Clearance />
 
 <details>
 <summary>A related control question: an instant of zero energy loss</summary>

@@ -6,7 +6,7 @@
     "build": "next build --webpack",
     "lint": "eslint app",
     "check": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test tests/models.mjs"
+    "test": "node --experimental-strip-types --test \"tests/!(browser).mjs\""
   },
   "dependencies": {
     "@fontsource-variable/public-sans": "^6.0.1",

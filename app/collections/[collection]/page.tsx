@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { collections } from "../../catalog";
 import ReadingList from "../../ReadingList";
+import StudyPlate from "../../StudyPlate";
 
 type Props = { params: Promise<{ collection: string }> };
 export const dynamicParams = false;
@@ -21,8 +22,11 @@ export default async function Collection(props: Props) {
   return (
     <>
       <section className="intro">
-        <small><Link href="/#notes">All collections</Link> / {collection.entries.length} articles</small>
-        <h1>{collection.title}</h1>
+        <small><Link href="/#notes">All collections</Link> / <a href="#reading-list">{collection.entries.length} articles</a></small>
+        <div className="collection-heading">
+          <h1>{collection.title}</h1>
+          <StudyPlate subject={collection.slug} />
+        </div>
         <div className="guide">
           <p>{collection.introduction}</p>
           <p>{collection.route.map(part => typeof part === "string" ? part : (
@@ -30,7 +34,7 @@ export default async function Collection(props: Props) {
           ))}</p>
         </div>
       </section>
-      <section className="sequence" aria-label="Reading list">
+      <section id="reading-list" className="sequence" aria-label="Reading list">
         <h2>In this collection</h2>
         <ReadingList entries={collection.entries} />
       </section>

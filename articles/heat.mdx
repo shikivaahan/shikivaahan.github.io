@@ -1,4 +1,4 @@
-import Fields, { Pulse } from '../app/heat/Fields'
+import Fields, { Pulse, Stencil } from '../app/heat/Fields'
 
 At step 86 of a calculation of heat flow along a rod, the largest of the growing error patterns has 37 half-waves. By step 256 it has lost out to a wave with 39. Change two starting temperatures, each by less than $2.23\times10^{-16}$ in the model's units, and a third pattern leads at the finish.
 
@@ -32,11 +32,13 @@ $$
 
 At $N=40$ and $\sigma=0.625$, eleven waves grow: $k=29$ through $39$. The initial profile contains exactly two, $k=1$ and $3$, and both decay. Even the **truncation error** stays in their span: subtract the exact solution after a step and all that has changed is the two amplitudes.
 
+<Stencil />
+
 With exact samples and arithmetic the answer would converge on refinement for this particular input. There is no contradiction. Stability asks how the scheme treats perturbations outside that two-dimensional space too.
 
 ## Watching one pattern overtake another
 
-The first reconstruction follows the console run. It takes 256 steps to reach $T=0.1$. Start near step 96, then go back ten steps. At 86 the growing waves together first exceed $0.01$ in maximum absolute temperature. The largest is **mode 37**, not 39.
+The first reconstruction follows the console run. It takes 256 steps to reach $T=0.1$. Start near step 96, then go back ten steps. Watch the two rods below the temperature curve. At 86 the growing waves together first exceed $0.01$ in maximum absolute temperature. The largest is **mode 37**, not 39.
 
 <Fields />
 
@@ -199,4 +201,4 @@ The original questions concerned the different error tables and the behaviour of
 
 The [Python calculation](https://github.com/shikivaahan/shikivaahan.github.io/blob/main/experiments/heat/investigate.py) runs from the site repository with `python experiments/heat/investigate.py`. The reconstruction used Python 3.13.3, NumPy 2.2.6, SciPy 1.18.0 and mpmath 1.3.0. By default it reads the [saved starting fields](/heat/samples.json) in A, B, scalar order. Use `--capture` to replace them with local library results and `--publish` to regenerate the [signed projections](/heat/projections.csv) and [pulse profiles](/heat/pulse.json).
 
-The first figure advances those stored numbers directly in the browser, starting the display at step 64 so the leading projections are clear of the binary64 noise floor. The CSV includes step zero and uses high-precision projections throughout. For the pulse, the script applies each scheme's gains to the discrete sine coefficients and checks the implicit schemes against matrix solves. The continuous comparison integrates the initial box against each sine and retains 99 terms; at this time even the exponential factor of term 100 is below $10^{-850}$. For more on oscillations in diffusion schemes see [Langtangen and Linge's diffusion chapter](https://hplgit.github.io/fdm-book/doc/pub/book/sphinx/._book011.html).
+The reconstruction with the **Run** selector advances those stored numbers directly in the browser, starting the display at step 64 so the leading projections are clear of the binary64 noise floor. The CSV includes step zero and uses high-precision projections throughout. For the pulse, the script applies each scheme's gains to the discrete sine coefficients and checks the implicit schemes against matrix solves. The continuous comparison integrates the initial box against each sine and retains 99 terms; at this time even the exponential factor of term 100 is below $10^{-850}$. For more on oscillations in diffusion schemes see [Langtangen and Linge's diffusion chapter](https://hplgit.github.io/fdm-book/doc/pub/book/sphinx/._book011.html).
