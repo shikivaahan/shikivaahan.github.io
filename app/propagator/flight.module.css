@@ -1,0 +1,131 @@
+.lab {
+  container-type: inline-size;
+}
+
+.row, .transport, .choices, .jump, .row label {
+  display: flex;
+  align-items: center;
+}
+
+.row {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .4rem 1rem;
+}
+
+.row label {
+  min-height: 2.75rem;
+  gap: .55rem;
+}
+
+.choices {
+  border: 1px solid var(--blue);
+  border-radius: .3rem;
+}
+
+.lab button {
+  font-weight: 600;
+  color: var(--blue);
+  padding-inline: .8rem;
+}
+
+.choices button + button {
+  border-left: 1px solid var(--blue);
+}
+
+.lab .play, .choices button[aria-pressed="true"] {
+  color: white;
+  background: var(--blue);
+}
+
+.lab .play {
+  min-width: 5.6rem;
+  border-radius: .3rem;
+}
+
+.lab button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  z-index: 1;
+}
+
+.lab .view {
+  padding-inline: .3rem;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.view[aria-pressed="true"] {
+  text-decoration-thickness: 3px;
+  background: white;
+}
+
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  gap: .6rem 1rem;
+  margin-block: .75rem;
+  padding-block: .5rem .85rem;
+  border-block: 1px solid var(--line);
+}
+
+.mirror, .track {
+  display: block;
+  width: 100%;
+  margin-inline: auto;
+}
+
+.mirror { max-width: 26rem; }
+.track { max-width: 15.5rem; }
+.course {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  align-items: center;
+  text-align: center;
+  gap: .45rem;
+  border-left: 1px solid var(--line);
+  padding-left: .65rem;
+}
+
+.metrics {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .4rem;
+}
+
+.metrics b { white-space: nowrap; }
+.transport { gap: .9rem; }
+.transport input { min-width: 0; }
+.transport span { white-space: nowrap; }
+.jump button { padding-inline: .65rem; }
+.lab .row + p { margin-top: .6rem; }
+
+@media (hover: hover) {
+  .lab button:hover { text-decoration: underline; text-underline-offset: .2em; }
+}
+
+@container (max-width: 34rem) {
+  .stage { grid-template-columns: 1fr minmax(7rem, .75fr); gap: .5rem; }
+  .closeup { grid-column: 1 / -1; }
+  .mirror { max-width: 21rem; }
+  .track { max-width: 11rem; }
+  .course { border-left: 0; padding: 0; }
+  .metrics {
+    grid-column: 2;
+    flex-direction: column;
+    justify-content: space-evenly;
+    border-left: 1px solid var(--line);
+    padding-left: .85rem;
+  }
+  .metrics b { display: block; }
+  .transport { gap: .55rem; }
+  .lab .play { min-width: 4.8rem; padding-inline: .35rem; }
+  .lab .choices { width: 100%; }
+  .choices button { flex: 1; padding-inline: .2rem; }
+  .jump { flex: 1; justify-content: space-between; }
+  .row label { flex: auto; }
+  .row select { margin-left: auto; }
+}

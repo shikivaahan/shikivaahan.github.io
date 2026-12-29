@@ -1,5 +1,6 @@
 import SailBudget from '../app/propagator/SailBudget'
 import Spin from '../app/propagator/Spin'
+import FreeMirror from '../app/propagator/FreeMirror'
 
 One of our early simulations let sunlight turn a spacecraft in the dark.
 
@@ -67,6 +68,42 @@ Try one turn with the axis held still. The black mark travels with a corner of t
 The diagram on the right adds up those arrows over time. The result is the **angular impulse**, the change in angular momentum the light alone would supply. Go all the way to **360°**, then cut the light for the second half of the turn. Does the dot still get home?
 
 <Spin />
+
+## Let go of the axis
+
+I once had a torque routine that looked up the spacecraft's orientation to find the lever arm, but chose the sail normal from the direction of travel and the Sun. In effect the lever arm belonged to a freely turning spacecraft and the mirror to one with a very obliging pilot.
+
+Here I've taken the pilot out. Start a smaller mirror at rest in a steady beam. Its centre of pressure, the point where I can apply the whole push, is **20 cm to the left** of its centre of mass along the sheet. I've deliberately made that a large offset. The light pushes down and left. Will it still be pushing left after five minutes?
+
+Release the mirror, then use **5:00** to stop there. Compare the direction of the purple arrow with the direction the black dot is travelling.
+
+<FreeMirror />
+
+The left side went down. For an instant the mirror faced the Sun squarely. That's when it got the **largest push and no sideways push at all**. It carried on turning. At five minutes the light is pushing right, but the mirror is still moving left. By eight minutes it's travelled 94 cm to the left. Keeping its original tilt would have taken it 1.61 m.
+
+Go back to the start and put the offset on the other side. Same initial push, opposite torque. Now the mirror turns **edge-on** to the light. Look from the Sun just after seven minutes to see the narrow strip it presents. The push all but disappears, then returns on the back.
+
+Try **−20 cm** again with a spin of **0.05 rpm**. The mirror can now tip out of the plane of the side view. At eight minutes its centre is about 40 cm out of that plane. That's why the distance between the flights can be greater than the gap you see on the grid. Increase the spin tenfold. How good a substitute for the moving mirror is the open circle now?
+
+<details>
+<summary>What moves in this experiment?</summary>
+
+This is a new calculation in empty space, not an orbit, a deployment design or a run of the C++ propagator. I keep the Sun fixed above the drawing and neglect gravity, air and every other source of force. The shutter cuts the beam at exactly five minutes if selected. The mirror then travels in a straight line, but it needn't stop turning.
+
+Take a rigid 2 m square, reflecting perfectly on both sides. I prescribe a mass of 1 kg and principal moments of inertia $(1/3,1/3,2/3)$ kg·m². The third axis is the front normal. I vary the displacement of the optical square from the mass centre, keeping those moments fixed to isolate the lever arm. The initial tilt is the same 35.26° as before. Positive offset points towards the edge with the black tick.
+
+Let $c$ be the component of the front normal $\mathbf n$ towards the Sun. The area seen from the Sun is $A|c|$. Reflection reverses the normal component of each photon's momentum, giving a second factor of $c$. With the same pressure $P$ as above, the force in space and torque in body axes are
+
+$$
+\mathbf F=-2PAc|c|\,\mathbf n,\qquad
+\boldsymbol\tau=(0,2dPAc|c|,0),
+$$
+
+where $d$ is the signed offset in metres. Both expressions change sign relative to the body when the back catches the light. With the shutter closed I set $P=0$ in both.
+
+I divide the force by mass to advance the velocity. For rotation I use [the same rigid-body equation as in the kernel](https://github.com/shikivaahan/leo-dynamics/blob/e070382f1560df6fbdb1842bf7ae80dc626f42f9/src/kernel/dynamics.cpp), $I\dot{\boldsymbol\omega}=\boldsymbol\tau-\boldsymbol\omega\times(I\boldsymbol\omega)$, with inertia matrix $I$ and angular velocity $\boldsymbol\omega$ in body axes. The angular velocity turns the body axes, including the normal. I recalculate the force at every stage of a fourth-order Runge–Kutta step of one second. The open circle instead uses constant acceleration until the light goes out.
+
+</details>
 
 ## One force, two uses
 
