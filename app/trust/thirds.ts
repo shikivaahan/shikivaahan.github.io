@@ -11,3 +11,13 @@ export function thirds(bits: number) {
     residual: Number(remainder) / Number(denominator),
   };
 }
+
+// In both precisions the exact product is the midpoint above −1. The
+// residual itself is a power of two, so a fused sum and halving are exact.
+export function evaluate(bits: 3 | 53, fused: boolean, targetStored: boolean) {
+  const input = thirds(bits);
+  const sum = fused ? input.residual : 0;
+  const answer = sum / 2;
+  const target = targetStored ? input.residual / 2 : 0;
+  return { ...input, sum, answer, target, error: answer - target };
+}
