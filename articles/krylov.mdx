@@ -1,0 +1,85 @@
+import Stencil from '../app/krylov/Stencil'
+
+I got stuck on the first multiplication. The attraction of conjugate gradients was supposed to be that I could solve $Ax=b$ without storing $A$. Yet there was $A$, multiplying the search direction $d$ at every iteration. If I put that line inside a function called *multiply*, where would the function get the numbers from?
+
+## A rod with one heater
+
+Take a rod with both ends held at zero temperature. Mark nine equally spaced points, numbered 0 to 8. Supply one unit of heat per second at point 4. Choose units so that each link conducts one unit of heat per second for each degree of temperature difference.
+
+If I propose a list of temperatures $x$, I can check the balance at point 4. Heat flows out to the left at rate $x_4-x_3$ and to the right at rate $x_4-x_5$. The total should be one. Everywhere else in the interior the total should be zero.
+
+That gives seven equations for seven unknowns. Write the supply as $b$ and the net outward flow as $Ax$. To compute the latter for **any** input $v$, use the same rule at every interior point:
+
+$$
+(Av)_j=2v_j-v_{j-1}-v_{j+1},\qquad v_0=v_8=0.
+$$
+
+The fourth row of a matrix would say exactly this:
+
+$$
+(0,0,-1,2,-1,0,0).
+$$
+
+I don't need to look up which entries are nonzero. I know where the neighbours are. And I know the three weights because I just added two heat flows. This little pattern of reads and weights is called a *stencil*.
+
+## Follow one multiplication
+
+Start with a cold rod. The residual $r=b-Ax$ is the heat supply still unaccounted for. The first search direction is $d=r$, so only its middle entry is nonzero. The solver tries a correction $\alpha d$ to the temperatures. The corresponding change in outward flow is $\alpha Ad$.
+
+Select the output immediately left of the heater. Its input is zero, but its neighbour would get hotter, so its net outward flow would **decrease**. Now take the next step and select the middle output. Three adjacent points would warm equally. How much would the flow at the middle one change?
+
+<Stencil />
+
+The middle output is now zero. The first step balanced the heater by raising its temperature to $1/2$. The second takes it up to 1 without disturbing that balance. Had I simply warmed the two neighbours and left the heater alone, I would have undone the first step's work.
+
+The residual norm shown is $\sqrt{\sum_j r_j^2}$. It stays at about $0.707$ after each of the first three steps. Each time there are two imbalances of $1/2$, one on either side, moving a point further out. These are successive guesses at a steady state, not snapshots of the rod warming up.
+
+There's a short independent check. Symmetry sends half the supplied heat towards each end. With no other heaters, every link on each side must carry that same half unit. Four drops of half a degree put the centre at 2, just where the fourth step leaves it.
+
+## What a conjugate direction preserves
+
+The quantity that improves at every step here is the quadratic
+
+$$
+F(x)=\tfrac12 x^T A x-b^T x.
+$$
+
+Its gradient is $-r$ because $A$ is symmetric. To see why it has a unique minimum, group the terms by link:
+
+$$
+v^TAv=\sum_{j=0}^{7}(v_{j+1}-v_j)^2.
+$$
+
+Zero would require a constant vector all the way to the fixed ends, hence zero everywhere. This is positive definiteness. It also tells us what the error costs: if $x_*$ solves the equations, expanding about it gives $F(x)-F(x_*)=\tfrac12(x-x_*)^TA(x-x_*)$. The cost measures errors in the drops along the rod.
+
+Minimising along a direction $p$ leaves $p^Tr=0$: the slope along that line vanishes. After a further step along $d$, the same test reads
+
+$$
+p^T(r-\alpha Ad)=-\alpha p^TAd.
+$$
+
+So $p^TAd=0$ is exactly the condition for keeping the old slope zero. That's what *conjugate* means. In the figure the first direction picks out the centre, so this test on the second direction is precisely the zero middle output. The ordinary dot product of those two directions is $1/2$, not zero.
+
+For linear conjugate gradients the whole update, starting with $d=r$, is
+
+$$
+\begin{aligned}
+q&=Ad, & \alpha&=\frac{r^Tr}{d^Tq},\\
+x'&=x+\alpha d, & r'&=r-\alpha q,\\
+d'&=r'+\frac{{r'}^Tr'}{r^Tr}d.
+\end{aligned}
+$$
+
+Stop if the new residual vanishes. The step length comes from setting the slope along $d$ to zero: its numerator is $d^Tr$, equal to $r^Tr$ because the previous direction has zero slope. The last line adds back just enough of $d$ to make the new direction conjugate to it.
+
+Why don't we also need all the older directions? In exact arithmetic, suppose the directions so far are pairwise conjugate. Then $r'$ is orthogonal to all of them, hence also to all earlier residuals, each a combination of successive directions. For an older direction $p$, the product $Ap$ is the difference of two of those residuals divided by its step length. So $(r')^TAp=0$ already.
+
+For the latest direction, $Ad=(r-r')/\alpha$ instead, giving $(r')^TAd=-(r')^Tr'/\alpha$. The added term cancels that exactly. Rounding can spoil this argument, so in practice I'd check the actual imbalance $b-Ax$ against a tolerance.
+
+## What still has to be stored
+
+A dense array for this rod holds 49 coefficients. A sparse row format holds 19 nonzero coefficients plus indexing information. Both give the same product as the stencil. The stencil needs no coefficient array here, but the solver still keeps whole vectors such as $x,r,d,q$. Even the step length needs sums across the entire rod.
+
+For a rod with different conductances I'd need those link values or a way to calculate them. For an arbitrary matrix handed to me as a table, conjugate gradients gives me no licence to throw the table away. The saving came from the model.
+
+This also settles my comparison with Newton's method. For this quadratic an exact Newton step solves $A\Delta x=r$. It reaches the answer in one step, **provided I can do that solve**. I could use these very iterations to do it. Newton–CG uses that idea with the current Hessian in an outer optimisation loop. Nonlinear conjugate gradients instead updates search directions from gradients of the changing objective; the fixed-matrix conjugacy argument above no longer applies.

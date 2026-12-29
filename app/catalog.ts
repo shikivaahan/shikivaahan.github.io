@@ -194,6 +194,10 @@ export const notes = [
     summary: "An appeal to rotations seemed circular. Adding and subtracting two numbers gets me as far as the square root of two, but so does a ruler with an octagonal unit ball.", related: "shape",
   },
   {
+    slug: "krylov", group: "mathematics", field: "Numerical linear algebra", title: "Multiplying by a matrix I never built",
+    summary: "Conjugate gradients asks for a matrix product at every step. On a heated rod I can get each entry by reading just three temperatures.", related: "heat",
+  },
+  {
     slug: "heat", field: "Heat equation", title: "Why roundoff draws stripes",
     summary: "A simulation puts hot and cold spots at alternate points along a rod. Changing just two starting values changes which pattern wins.", related: "signal",
   },
