@@ -1,0 +1,16 @@
+.balance { container-type: inline-size; accent-color: var(--blue); }
+.balance legend { font-weight: 650; margin-bottom: .4rem; }
+.balance label { display: inline-flex; gap: .5rem; align-items: center; min-height: 44px; cursor: pointer; }
+.balance fieldset label, .options label { margin-right: 1rem; }
+.balance > label { display: flex; flex-wrap: wrap; }
+.balance input[type='range'] { flex: 1 1 10rem; min-width: 0; height: 44px; }
+.scene { display: grid; gap: 1rem; align-items: center; padding-block: 1rem; margin-bottom: .5rem; border-block: 1px solid var(--line); }
+.scene svg { width: 100%; max-width: 26rem; margin-inline: auto; }
+.scene dl { display: grid; grid-template-columns: 1fr auto; gap: .35rem .5rem; }
+.scene dd { text-align: right; font-weight: 650; }
+@container (min-width: 39rem) {
+  .scene { grid-template-columns: 1fr 14rem; }
+  .scene dl { display: block; }
+  .scene dd { text-align: left; font-size: 1.1rem; }
+  .scene dt:not(:first-child) { margin-top: .65rem; }
+}

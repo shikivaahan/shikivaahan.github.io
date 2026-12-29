@@ -1,0 +1,52 @@
+import Balance from '../app/torque/Balance'
+
+I was trying to see a solar sail gain orbital energy. Instead, the semi-major axis was going down. I'd set the drag coefficient to zero. When I took the atmospheric model out altogether, the answer changed.
+
+I'd expected the two runs to agree even if I'd pointed the sail completely the wrong way. That made the disagreement a much better lead than the direction of the drift.
+
+## Two numbers with the same name
+
+There was a drag coefficient in the settings. There was also a drag coefficient on the line that calculated the force. In the version of the calculation I was looking at, the second number came from a function of the angle between the sail normal and the incoming flow. The function returned a lift coefficient as well. Neither number needed the one I'd set to zero.
+
+I went on to tabulate the pair at fifteen-degree intervals. That answers a useful question about the angle law, but even a perfect table couldn't tell me whether changing the setting had any effect. I'd need to see which calculation actually ran, with which attitude, and what force it returned. I don't have that trace for the two orbits.
+
+There's a further ambiguity even if the zero *does* reach the force calculation. I can ask for no force along the direction of travel through the air. Or I can ask for no interaction with the air. Here's a way of telling those requests apart without propagating an orbit.
+
+## Take out the drag with a ruler
+
+Draw the spacecraft's velocity through the air horizontally to the right. Now let the air itself move upwards. The spacecraft's velocity in an inertial frame points slightly uphill on the page.
+
+I'm using the force law for one panel from [Orekit 12.0](https://www.orekit.org/site-orekit-12.0/xref/org/orekit/forces/BoxAndSolarArraySpacecraft.html#L172), a separate, public calculation. **Remove drag component** is my intervention *after* that calculation: erase the horizontal part of the force. **Zero common factor** instead sets the multiplier inside the calculation to zero.
+
+<Balance />
+
+Start with the drag component removed and the normal at 45°. The remaining force points straight down. It does no work on the horizontal motion, yet the spacecraft is moving upwards at 400 m/s as well. Multiply that by the downward 14.0625 micronewtons and the rate of change of orbital energy is **−5.625 milliwatts**. Turn the normal to −45° and the sign reverses.
+
+Now uncheck **Moving air**. I'm subtracting the same vertical velocity from the spacecraft and the air, so the panel meets exactly the same stream of molecules. The force stays put. The orbital power vanishes. The turning moment doesn't.
+
+That last distinction matters for a sail. A force applied away from the centre of mass can turn the reflecting surface and change what sunlight does later. Move the centre of mass onto the force's point of application by clearing **Offset by 20 cm**. The moment disappears without any change to the force. Only the common factor guarantees that this whole panel contribution vanishes for *every* tilt in the experiment.
+
+## What the multiplier actually multiplies
+
+[Orekit takes air velocity minus spacecraft velocity](https://www.orekit.org/site-orekit-12.0/xref/org/orekit/forces/drag/DragForce.html#L79). I'll use the opposite vector $\mathbf u=\mathbf v-\mathbf v_{\rm air}$, pointing right, and write $\mathbf e=\mathbf u/|\mathbf u|$. For the exposed face, $c=\mathbf n\cdot\mathbf e=\cos\theta$ is positive. The panel presents an area $Ac$ to the stream. Multiplying the published acceleration by mass gives, in these axes,
+
+$$
+K=\tfrac12\rho |\mathbf u|^2 A c\,C_D g,
+\qquad
+\mathbf F=-K\big[(1-\lambda)\mathbf e+2\lambda\mathbf n\big].
+$$
+
+Here the panel coefficient $C_D$ and common factor $g$ both multiply the **entire** bracket. Either zero works for this one panel. The parameter called the lift ratio, $\lambda$, mixes a streamwise term with a normal term. The latter also contributes to drag: at zero tilt both terms point left. Setting the lift ratio to zero leaves a purely streamwise force.
+
+I chose $A=1\,\mathrm{m^2}$, $\rho=10^{-12}\,\mathrm{kg/m^3}$, $|\mathbf u|=7500\,\mathrm{m/s}$, $C_D=1$, $\lambda=1/2$ and ordinarily $g=1$. The density is an input, not an estimate for the original orbit. Removing just the horizontal component is a diagnostic, not a proposed gas model. I added the moment calculation, treating the panel as a metre square with a single resultant at its centre and no independent couple.
+
+The two quantities I want at the very first force evaluation are
+
+$$
+P=\mathbf F\cdot\mathbf v,\qquad
+\boldsymbol\tau=(\mathbf r_{\rm pressure}-\mathbf r_{\rm mass})\times\mathbf F.
+$$
+
+For constant spacecraft mass $m$, the osculating two-body energy is $-\mu m/(2a)$, so this force contributes $2a^2P/(\mu m)$ to the instantaneous rate of change of semi-major axis $a$. A zero there can conceal a nonzero force and a nonzero moment. Even a moment needn't change the pointing if the simulation prescribes the attitude rather than solving for it.
+
+I'd replay one saved state at one epoch, including the orientation and spin, with the atmosphere omitted and then with the setting at zero. Compare the actual force and moment added to the equations of motion, before taking a step. If they agree, repeat at an oblique angle: a face-on test can hide the entire transverse branch. Only then would I go back to asking which way the sail ought to point.

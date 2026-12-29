@@ -73,6 +73,10 @@ export const notes = [
     summary: "Two cars set identical lap times when they’re furthest apart on the clock. Give one a three-second head start and a search for a tie runs forever.", related: "labels",
   },
   {
+    slug: "torque", group: "physics", field: "Orbital mechanics", title: "Which zero switches off the air?",
+    summary: "I set a drag coefficient to zero and got a different orbit from the one I got by removing the model. At a single instant, how much can the air still turn the spacecraft?", related: "propagator",
+  },
+  {
     slug: "contracts", field: "Compiled programs", title: "A proof the caller can use",
     summary: "What needs to cross a function boundary, from a loop that runs once to a compiled root finder that borrows its caller’s memory.", related: "certificates",
   },
