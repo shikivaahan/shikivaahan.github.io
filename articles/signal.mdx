@@ -1,4 +1,5 @@
 import Walk, { Stripes } from '../app/signal/Walk'
+import Paths from '../app/signal/Paths'
 
 We agree on a time, a minute from now. At that instant I either heat a spot on a long, cold rod or leave it alone. You watch a thermometer four metres away. I want to send you one bit.
 
@@ -6,21 +7,35 @@ Light needs about thirteen nanoseconds to cover those four metres. According to 
 
 ## Where did the speed limit go?
 
-Here's a way to manufacture the problem. Replace heat by a million little packets, all starting at zero. At each tick a packet tosses two coins. Two heads: go right one space. Two tails: go left. A split: stay put. Start with one metre per space and two ticks per second.
+Here's a way to manufacture the problem. Replace the heat pulse by little packets, all starting at zero. Follow one of them. At each tick toss two fair coins independently. Two heads: go right one space. Two tails: go left. A split: stay put. Start with one metre per space and two ticks per second.
 
-After a second, the luckiest packet has gone two metres. Give the receiver the entire half of the world from four metres onwards. Even that extravagant detector sees **exactly zero** packets. There is nothing for a better instrument to find.
+After a second, even a packet that went right both times has only gone two metres. Give the receiver the entire half of the world from four metres onwards. Even that extravagant detector sees **exactly zero** packets. There is nothing for a better instrument to find.
 
 Now halve the spacing. How many ticks should we allow if we want the cloud to spread just as far, on average? My first concern here is the width of the cloud, not the fastest packet. Half the jumps are wasted standing still, and a jump to the right can undo an earlier jump to the left.
 
 A useful measure of width is the average **squared** distance. From position $x$, the two possible moves of length $h$ give $(x+h)^2$ and $(x-h)^2$. Average them and the cross terms cancel, leaving $x^2+h^2$. Include the half that stay still and each tick adds just $h^2/2$. So halving the spacing requires **four times as many ticks**.
 
-Try it. Keep the spreading rate fixed and halve the spacing a few times. The cloud keeps its one-metre root-mean-square width. Watch the furthest possible path. Then keep the top speed fixed instead. What happens to the width?
+That gives us half-metre steps and eight ticks in a second. I can now write down a route to the detector. I'd be surprised to see it.
+
+Replay one packet. Then switch to **64 packets** and watch the same walk in company. Try new tosses. The little black marks bounce about, but the blue bars at the end of each run stay put. Where did those bars come from?
+
+<Paths />
+
+Stop after two ticks. There are four possible pairs of coin faces per tick, so there are sixteen equally likely sequences. How many leave a packet at zero? Right then left, left then right, and staying put twice. That sounds like three ways, but each stay can be either heads–tails or tails–heads. Staying twice accounts for **four** sequences. The centre gets six of the sixteen.
+
+Now choose **All routes** and follow the right edge. At each fork only one of the four coin pairs keeps up with it. If the packet so much as pauses, it can never catch that edge again.
+
+## How soon can the first packet arrive?
+
+Run the same second at four different spacings. The dots all make the luckiest possible choices. Select a row to see how the rest of its cloud spreads. Compare the widths at one second, then keep the top speed fixed instead.
 
 <Walk />
 
-With eight steps there is exactly one route to the detector: right every time. Its probability is $(1/4)^8$, about 15 packets per million. With 32 steps a packet can reach eight metres. By 128 steps it can reach sixteen. The middle of the picture is settling down beautifully while its speed limit doubles at every refinement.
+With eight ticks there is exactly one route to the detector: right every time. Its probability is $(1/4)^8$, about 15 packets per million. With 32 ticks a packet can reach eight metres. By 128 ticks it can reach sixteen. All four clouds still have a root-mean-square width of one metre when we hold the spreading rate fixed.
 
-That's an average over repeated releases. Even when arrival is possible, a particular million packets might all miss. The bit experiment makes a stronger assumption: the temperature itself follows the smooth, deterministic equation. I'm using the packets to find out what went into that equation.
+Try the finest spacing and stop at a quarter of a second. The first possible arrival now takes 32 consecutive right steps. Its probability is $4^{-32}$, about one in 18 billion billion. Go back one tick. The answer is zero. A sample of 64 packets is a particularly poor way of telling these cases apart.
+
+The detector count is an average over repeated releases. It counts packets **there at the chosen tick**, not every packet that has ever visited. Even when arrival is possible, a particular million packets might all miss. The bit experiment makes a stronger assumption: the temperature itself follows the smooth, deterministic equation. I'm using the packets to find out what went into that equation.
 
 There is a subtle trap even in the readout. At eight steps the detector includes a whole lump of probability at exactly four metres. The smooth curve gives a single point no weight at all. Don't expect the count to approach its limit from just one side.
 
@@ -33,6 +48,8 @@ D=\frac{h^2}{4\tau},\qquad v=\frac h\tau=\frac{4D}{h}.
 $$
 
 I can keep the observed spreading rate, or I can keep a fixed top speed. **In this walk I cannot keep both** as the spacing goes to zero. If I insist on a fixed speed, the packets reverse so frequently that the cloud barely spreads at all.
+
+Look at the earliest arrival at four metres. It takes $4/h$ ticks of duration $h^2/(4D)$, so each halving of the spacing halves the waiting time. The same argument works for any detector distance $L$: the waiting time is $Lh/(4D)$ when the detector lies on a site. **No positive waiting time survives the limit.** That alone doesn't tell us whether any appreciable fraction of the cloud gets there. For that we need the distribution.
 
 The smooth curve in the figure is what we get by preserving $D$. Here is the connection to the heat equation. The amount $u$ at a site keeps half its value and receives a quarter from either neighbour. Subtract what was there before and divide by the tick duration:
 
@@ -49,7 +66,9 @@ $$
 
 For a unit pulse on an infinite line this is also the temperature excess in suitable units. The exponential never reaches zero. With $D=0.5$ m²/s and $t=1$ s, integrating from four metres to infinity gives the one-sided four-standard-deviation tail in the figure. These are illustrative units, not properties of a metal.
 
-So my objection about the thermometer was fair **inside the equation**. With exact data, a noiseless background and unlimited resolution, the model really would transmit the bit. But I got that answer by throwing away the very feature I now want to measure. A real local heating event cannot convey information outside its light cone. No number of digits restores an omitted physical constraint.
+Go back to the thermometer. At four metres and one nanosecond, with that same illustrative diffusivity, the temperature rise relative to the rise at the source is $e^{-8\times10^9}$. Saying that no thermometer could read such a small difference ducks the question. If I grant the equation, an exactly known background and unlimited resolution, I really can send the bit.
+
+In the physical experiment, before light could get there, switching on the heater cannot even change the **probabilities** of the readings at the other end. The thermometer might fluctuate. Those fluctuations give you no information about my choice. I don't need to find a fundamental limit on thermometer precision to rule out the experiment.
 
 ## A better experiment than waiting for the first packet
 
@@ -63,7 +82,7 @@ $$
 
 The stripes fade. **They cannot swap places.** Now imagine splitting the pattern into two equal copies moving in opposite directions. Once each has travelled half a wavelength, both put their hot stripes where the cold ones were. Even a heavily damped reversal would rule out simple diffusion for that experiment.
 
-Move the copies back towards their starting positions. At a quarter of a wavelength the stripes disappear altogether. Keep going and watch the hot stripes return.
+Watch the pin at the centre. At a quarter of a wavelength the two copies cancel. If you only saw that instant you might think all the contrast had dissipated. Let the copies travel another quarter of a wavelength.
 
 <Stripes />
 

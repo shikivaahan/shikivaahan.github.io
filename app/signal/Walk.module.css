@@ -16,4 +16,65 @@
 .blue { color: var(--blue); }
 .walk .strip { width: 100%; height: 2.6rem; margin-top: .25rem; }
 .walk .strip path { vector-effect: non-scaling-stroke; }
-.ruler { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .25rem .75rem; }
+.ruler { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .25rem .75rem; }
+.walk > * { min-width: 0; }
+.walk button { font-weight: 550; }
+.modes { display: flex; flex-wrap: wrap; gap: .2rem; }
+.modes button {
+  padding-inline: clamp(.35rem, 1.2vw, .85rem);
+  border-bottom: 2px solid var(--line);
+}
+.modes button[aria-pressed="true"] {
+  color: var(--blue);
+  border-color: currentColor;
+  background: white;
+}
+.link { color: var(--blue); text-decoration: underline; text-underline-offset: .22em; }
+.playback {
+  display: grid;
+  grid-template-columns: 6.25rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .75rem;
+}
+.playback button {
+  background: var(--blue);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  border-radius: .25rem;
+}
+.playback input { min-width: 0; }
+.map svg, .race svg { width: 100%; display: block; overflow: visible; }
+.map path, .race path { vector-effect: non-scaling-stroke; }
+.paths { height: clamp(14rem, 34vw, 19rem); }
+.axis { position: relative; height: 2rem; }
+.axis span { position: absolute; transform: translateX(-50%); }
+.histogram { height: 5rem; }
+.race {
+  --left: 4.8rem;
+  --right: 5.7rem;
+  margin: .6rem 0 1.7rem;
+}
+.race button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: var(--left) minmax(0, 1fr) var(--right);
+  align-items: center;
+  color: var(--muted);
+  font-size: .875rem;
+  text-align: left;
+}
+.race button[aria-pressed="true"] { color: var(--blue); background: white; font-weight: 720; }
+.race button span:last-child { text-align: right; }
+.race svg { height: 2.75rem; }
+.track { position: relative; margin-inline: var(--left) var(--right); }
+.track .tick:last-child { transform: translateX(-50%); }
+.result { border-top: 1px solid var(--line); padding-top: .75rem; }
+.result > div { margin-top: .35rem; }
+@media (hover: hover) {
+  .playback button:hover { background: var(--ink); }
+  .modes button:hover, .race button:hover { color: var(--blue); background: white; }
+  .link:hover { color: var(--ink); }
+}
