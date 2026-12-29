@@ -1,0 +1,33 @@
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 1rem;
+}
+.pair svg { width: 100%; font: 15px var(--sans); }
+.controls { display: grid; gap: .8rem; min-width: 0; }
+.controls input { display: block; width: 100%; min-height: 2.75rem; }
+.row, .probes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  text-align: center;
+  gap: .25rem;
+}
+.row span { padding-block: .25rem; white-space: nowrap; }
+.row span[data-picked="true"] { color: var(--blue); font-weight: 700; border-bottom: 2px solid; }
+.row button { color: var(--blue); background: white; border: 1px solid var(--blue); font-family: monospace; }
+.row button:hover { text-decoration: underline; }
+.row button[aria-pressed="true"] { color: white; background: var(--blue); }
+.controls legend { margin-bottom: .5rem; }
+.probes {
+  grid-template-columns: 6rem repeat(4, 1fr);
+  padding-top: 1rem;
+  margin-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+.probes > :nth-child(5n + 1) { text-align: left; }
+.probes [data-wrong="true"] { color: #963c1a; font-weight: 700; text-decoration: underline; }
+@media (max-width: 620px) {
+  .pair { grid-template-columns: 1fr; }
+  .pair svg { max-width: 19rem; justify-self: center; }
+}

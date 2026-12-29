@@ -121,6 +121,10 @@ export const notes = [
     summary: "Pick one student from each class, then fill the remaining seats. Every class gets represented, but some committees are easier to pick than others.", related: "joins",
   },
   {
+    slug: "twins", group: "records", field: "Program verification", title: "Which subtraction did I prove correct?",
+    summary: "Move a whole journey north. The distance travelled east changes. Repair one byte in a running WebAssembly function and see which part of the proof survives.", related: "contracts",
+  },
+  {
     slug: "flight", field: "Flight testing", title: "The contour map I threw away",
     summary: "I had six simulator climbs and gaps in a performance map. The most useful extra flight would have put a new line right on top of an old one.", related: "gauge",
   },

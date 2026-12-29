@@ -1,0 +1,66 @@
+import JourneyLab from '../app/twins/Journey'
+
+I walk from $(1,4)$ to $(4,6)$. A little program tells me I've gone three squares east. I move the entire walk two squares north, keeping its length and direction exactly the same. The program now says I've gone five squares east.
+
+I can give you a proof that moving the walk north makes no difference. Here it is. If $P$ and $Q$ are points, define the eastward displacement by
+
+$$
+D(P,Q) = Q_x-P_x.
+$$
+
+Adding any vector $v$ to both points gives
+
+$$
+D(P+v,Q+v) = Q_x+v_x-P_x-v_x = D(P,Q).
+$$
+
+The proof even covers moving the walk sideways. Where, in those two lines, did I say anything about the program?
+
+## Two ways to send four numbers
+
+I made this example small enough to run both calculations here. The model takes two points. The program takes four integers. The caller sends the start, then the finish: $x_0,y_0,x_1,y_1$. Someone writing a routine to process a long list of coordinates might quite reasonably expect all the eastings first: $x_0,x_1,y_0,y_1$.
+
+Shift the walk north before touching the instruction. Then change the number after `local.get`. The numbers start at zero. Can you get the program to agree for every walk? Try to find a *second* setting that passes the northward shift test without computing eastward displacement.
+
+<JourneyLab />
+
+The original program subtracts the first argument from the second. On my first walk, the starting height and the finishing easting both happen to be four. In fact the error for **any** walk, in the absence of overflow, is
+
+$$
+(y_0-x_0)-(x_1-x_0)=y_0-x_1.
+$$
+
+That gives a whole family of tests that will pass, however far apart the endpoints are. It also tells me how to turn any one of them into a failing test by changing a coordinate that the mathematics ignores.
+
+Setting `00` makes the output beautifully insensitive to motion. It subtracts the first argument from itself. Even a proof of translation invariance *about the program* would let this version through.
+
+## What changes when I select 02
+
+The figure constructs a tiny WebAssembly module and asks the runtime to compile it. Here are the instruction bytes for the initial version, with their meanings under the [WebAssembly Core Specification](https://www.w3.org/TR/wasm-core-2/):
+
+```
+20 01    local.get 1
+20 00    local.get 0
+6b       i32.sub
+0b       end
+```
+
+There are four 32-bit integer arguments and no other locals. The first two instructions put values on a stack. Subtraction takes the top value away from the one underneath. The function returns the remaining value. There are no branches, memory reads or other threads to consider.
+
+Selecting `02` replaces just the `01` in this listing. Now the first instruction puts $x_1$ on the stack because **the caller put it in slot two**. The next puts $x_0$ on top. Subtraction leaves the bit pattern for $x_1-x_0$ modulo $2^{32}$. For signed 32-bit integer inputs whose difference fits in a signed 32-bit integer, reading the result as signed gives exactly $D(P,Q)$. All the walks above meet that condition.
+
+That paragraph supplies the missing argument. The proof at the top carries over to the repaired function for translations where both calls satisfy the range and layout assumptions. I didn't change a line of the original proof. I changed which program I could apply it to.
+
+There's a concrete reason to keep the range condition. Start at $x_0=-2^{31}$ and finish at $x_1=1$. Both fit. The correct mathematical difference is $2{,}147{,}483{,}649$, but the repaired function returns $-2{,}147{,}483{,}647$.
+
+## When four calls are enough
+
+In the unit probes, the model returns $(-1,0,1,0)$. Those are the coefficients of the four arguments in the expression for displacement. The original code returns $(-1,1,0,0)$. You can read off which coordinate it used instead, without seeing the instruction listing.
+
+Usually four passing tests would tell me very little. Here each possible body reads two arguments and subtracts. So I know from the instructions that its answer is a linear combination of the inputs, working modulo $2^{32}$. Every input is a sum of multiples of those four probes. Agreement on them implies agreement everywhere **as bit patterns** with the corresponding modular formula. Allow a conditional that special-cases a single journey and that argument disappears.
+
+This is why I wanted an independent mathematical specification in the first place. If I generate my expected answers by reading the same two slots as the program, my comparison can reproduce the mistake perfectly. But when I write the mathematics separately, I owe an explanation of how it connects to the particular instructions that run.
+
+The same debt arises if I compare two implementations through a shared reference $R$. For a common input, bounds $|A-R|\le a$ and $|B-R|\le b$ give $|A-B|\le a+b$. They needn't give equality. And if $A$ and $B$ are handwritten descriptions, the bound applies to the descriptions. A compiler could preserve every detail of the wrong slot choice.
+
+Here the argument starts at a hand-encoded WebAssembly body. I rely on the runtime to implement those instructions and the host to pass the arguments as shown. This is a hand derivation with executable checks, not a machine-checked proof of the runtime or its native output. If I wanted to make a claim about a larger compiled routine, I'd start by asking to see which body the proof actually reads.
