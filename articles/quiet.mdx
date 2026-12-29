@@ -1,0 +1,48 @@
+import Walks from '../app/quiet/Walks'
+
+I used to wonder how I could walk through the same patch of trees so often without once hearing a woodpecker. The obvious piece of advice was to listen for drumming. But I had something much more mundane in mind. Surely, even if the bird had nothing to announce, it had to eat?
+
+A great spotted woodpecker [drums to communicate](https://www.rspb.org.uk/birds-and-wildlife/the-year-in-nature/the-year-in-nature-january). A resonant bit of dead wood will do nicely. So will a drainpipe. Whatever else one can say about a drainpipe, it seems a poor place to look for grubs.
+
+I'd been relying on the sound of a bird working on wood for food, and borrowing my confidence in hearing it from a sound the bird makes to be heard.
+
+## What a walk can rule out
+
+Suppose I pick one sound, one stretch of path and a fixed listening time. By *present* I mean that the species uses this patch over a short survey period. I'll assume that status stays fixed, and that I never record the sound by mistake or count a bird outside the patch.
+
+Imagine 32 equally plausible sites. Put the bird at 16 of them. Give me an even chance of detecting it on each visit to an occupied site, independently of the other visits. After one walk at each site I'd expect to have heard it at eight. Set those aside. Of the 24 quiet sites, eight are occupied. That's one in three, despite the fact that my chance of missing a bird was one in two.
+
+After four walks the expected count of occupied sites still quiet goes from 16 to 8 to 4 to 2 to 1. All 16 unoccupied sites are still quiet. So for a site with four blanks the chance of occupation is now **one in seventeen**.
+
+## Four walks in the same weather
+
+Keep the even chance on the first walk. This time imagine two equally likely conditions. In A I can't hear the bird at all. In B I always hear it if it's there. These extremes are deliberate. Think of a wind that completely masks the sound, or dead calm.
+
+If the weather gets a fresh toss of the coin each walk, I've just described the previous calculation. If one toss settles the weather for the whole week, the first walk does all the work. Every occupied site left in the quiet pile after that walk has the wrong weather. I can keep walking and **one in three** will stay one in three.
+
+Undo the walks down to one, then add them back. Try changing the chances of detection to 25% and 75%. The first walk is still worth exactly the same. Watch what happens to the second.
+
+<Walks />
+
+The weather here is **unknown**. If I'd written down the conditions on each walk and knew the detection rates for those conditions, I'd use them directly. A whole week of known calm in the extreme example would settle the question on day one. A week of known wind would leave me where I started.
+
+## Which comes first, the average or the power?
+
+Call the probability of missing the bird on a visit to an occupied site $a$ in condition A and $b$ in B. Assume misses are independent once the conditions are specified. For $n$ walks the probability $L$ of an entirely quiet record **given presence** is
+
+$$
+L_{\rm fresh}=\left(\frac{a+b}{2}\right)^n,\qquad
+L_{\rm shared}=\frac{a^n+b^n}{2}.
+$$
+
+For two walks, subtracting gives $(a-b)^2/4$. The more the conditions matter to hearing the bird, the more it matters whether they carry over. Even on an occupied site, a first miss tells me something about the conditions I'm likely to get on the next walk if they persist.
+
+To go the other way, let $q$ be the chance of presence before listening. A fraction $qL$ of all sites are occupied and quiet, and a fraction $1-q$ are unoccupied and quiet. The blue share in the figure is therefore
+
+$$
+P(\text{present}\mid\text{quiet})=\frac{qL}{1-q+qL}.
+$$
+
+I can't extract both $q$ and the detection rates from my recollection of a string of quiet walks. I don't even have a count of comparable listening sessions. For a way to estimate occupancy from repeat visits across many sites, see [MacKenzie and colleagues' study of amphibians](https://pubs.usgs.gov/publication/5224176).
+
+For my narrower question I'd particularly like to keep a record on days when I *see* a woodpecker feeding. Close enough to watch it strike wood, can I hear the blows? That would leave out the birds I can't see and tell me little about how often one is within range. But it would test the very part of the argument I'd taken for granted.

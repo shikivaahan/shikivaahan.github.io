@@ -85,6 +85,10 @@ export const notes = [
     summary: "I had six simulator climbs and gaps in a performance map. The most useful extra flight would have put a new line right on top of an old one.", related: "gauge",
   },
   {
+    slug: "quiet", group: "field", field: "Field inference", title: "How many quiet walks count as evidence?",
+    summary: "I kept expecting to hear a woodpecker. Four walks without a sound can cut the odds of its being there by a factor of sixteen, or barely two.", related: "flight",
+  },
+  {
     slug: "gauge", field: "Wind tunnel", title: "A second reduction of the wind tunnel readings",
     summary: "My report put 85% of the drag down to friction. Reworking the pressure readings gives a negative number. A plan for a repeat test, starting with an empty tunnel.", related: "thermometer",
   },
