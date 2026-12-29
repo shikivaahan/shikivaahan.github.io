@@ -1,4 +1,5 @@
 import Height from '../app/atmosphere/Height'
+import Visitors from '../app/atmosphere/Visitors'
 
 At 10:00 UTC on 30 October 2003, 400 km above 60° north, 70° west, how much air was there?
 
@@ -61,6 +62,16 @@ There are two quite different ways to loosen the rule.
 
 **Keep the first answer in a small region.** Divide height, latitude, longitude and time into cells. The first spacecraft to visit a cell supplies the density for later visitors with compatible weather. Now suppose two trajectories enter at opposite ends of the cell. Run them in the other order and both get a different answer. Even a perfectly locked shared table could make the result depend on [which worker got there first](/parallel/).
 
+I wondered whether starting all the flights at the same instant would make sharing safe. But each worker advances a whole trajectory. They don't wait for one another at each step. Even on the very first call, agreeing on the time doesn't settle the question of position.
+
+Here's a smaller experiment. Two requests come in, 23% and 76% of the way across a 10 km cell. **My flight always asks third, at 705 km.** Swap the first two requests. What happens to my drag?
+
+<Visitors />
+
+With one cell, my drag goes from 3.36% too high to 3.13% too low. Try two 5 km cells. Now both orders give the same answer, and it's still wrong. My request falls on the lower boundary of the upper cell, so it always finds the value from 707.6 km. At 250 m everything agrees because I've paid for three separate calculations.
+
+For this replay I fitted a single exponential through the [sail experiment's](/eclipse/) launch densities, 23.6 and 6.95 picograms per cubic metre at 700 and 800 km. The [first-visitor rule](https://github.com/shikivaahan/leo-dynamics/blob/e070382f1560df6fbdb1842bf7ae80dc626f42f9/docs/atmosphere/cache-study/study_impl.hpp) and the two fractions come from the cache study. The third request is mine to illustrate the effect. I hold the flow and spacecraft fixed when comparing forces, so the fractional drag error is simply $\rho_{\rm returned}/\rho_{\rm direct}-1$. These aren't errors measured on a JB2008 flight.
+
 **Pick the sample points in advance.** Use the cell corners instead, and blend the values according to how close the spacecraft is to each one. I interpolated the logarithm of density. Where $\rho(h)=\rho_0\exp(-h/H)$ for constant scale height $H$, the logarithm is a straight line and two heights suffice for an exact reconstruction. For a real model the slope varies, and time, latitude and longitude matter too. In four dimensions a previously unvisited cell can cost **sixteen** evaluations to answer one question.
 
 <table>
@@ -79,6 +90,8 @@ Compare each row with 1, its own baseline. The serial batch kept its table acros
 The modest win for a single flight depended on keeping the table between runs. Start empty and 1.12 became 0.97. Both sets of timings straddled 1. On a separate accuracy screen the first-visitor scheme with 250 m height cells, quarter-degree angles and one-second intervals reached a worst relative discrepancy of 0.62%. None of the approximate schemes tested stayed within 0.1% across the full screen.
 
 There's a way to get spectacular accuracy from a useless table. Make the cells so small that almost every query misses. Compute the answer directly on a miss and your reported error approaches zero. So the [accuracy tests](https://github.com/shikivaahan/leo-dynamics/blob/e070382f1560df6fbdb1842bf7ae80dc626f42f9/docs/atmosphere/cache-study/ACCURACY.md) deliberately included pairs of points partway across a cell, at fractions 0.23 and 0.76. They checked that the approximation actually supplied the answer.
+
+What happened when the approximate density actually steered a spacecraft? In the [coupled runs](https://github.com/shikivaahan/leo-dynamics/blob/e070382f1560df6fbdb1842bf7ae80dc626f42f9/docs/atmosphere/cache-study/RESULTS.md), covering six and 24 hours, the largest reported position difference for first-visitor reuse with JB2008 was **948 m** relative to direct evaluation. That's a different comparison from swapping the visitors. Even with a private table, a force error can move the next request to a different place.
 
 <details>
 <summary>What was timed and what can be reproduced?</summary>
