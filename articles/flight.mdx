@@ -1,5 +1,6 @@
 import PowerMap from '../app/flight/PowerMap'
 import Leverage from '../app/flight/Leverage'
+import ClimbReplay from '../app/flight/ClimbReplay'
 
 In June 2025 I flew six climbs in X-Plane 10 with our team's design for a fighter trainer. I'd planned the flights around the white lines in this plot. Each line was a speed I could hold on the cockpit indicator while I climbed. The colours were meant to show how much power the aircraft had left to climb or accelerate.
 
@@ -166,6 +167,16 @@ $$
 $$
 
 This is the energy split in [EUROCONTROL's BADA total-energy model, §3.2](https://www.eurocontrol.int/publication/user-manual-base-aircraft-data-bada-revision-38). In the new experiment at 20,000 ft, holding 350 KCAS uses 21.5% of the available power to accelerate. The best climb on the 1-knot grid occurs at 337 KCAS, but the gain over 350 is only 0.21 ft/s, about 13 ft/min. A precise-looking speed recommendation masks a very flat maximum. If thrust also falls with speed by a factor $1-0.25M^2$, the power and climb peaks move to 312 and 293 KCAS respectively. Neither version adjudicates my recollection about the trainer.
+
+### What the contour leaves out
+
+Mark the position of each jet on the speed map once a minute. Both sets of marks lie on the same 150 KCAS curve. The blue ticks on the left are farther apart than the brown ones on the right: the full-thrust jet passes through the same stretch of the curve in less time.
+
+<ClimbReplay />
+
+At 10,000 ft the two jets have the same energy height. One takes about 176 seconds to get there, the other 269. Switch to **Same elapsed time**. Now a vertical cut through the time plot picks out two different heights and two different speeds. Sorting the logs together could make those speeds neighbours a millisecond apart. Neither jet flew the line joining them.
+
+These clocks come from the textbook model. I integrated $dt=dE_s/P_s$ separately for each thrust setting, averaging the reciprocal powers at the ends of each 1,000 ft interval in the rounded section data. The replay interpolates between those samples. To compare power I match heights along this track. To measure it I need successive times **on the same climb**.
 
 At the other end of a climb, exact constant CAS in a fixed atmosphere makes zero climb imply zero acceleration. A ±5-knot acceptance band doesn't. Nor does zero power in a tightening turn establish a sustained turn: the aircraft could be exchanging height for speed. In the same drag model a load factor $n=L/W$ multiplies the induced term by $n^2$. My later level accelerations and tightening turns belong on the same energy ledger, but on separate load-factor slices.
 
