@@ -129,6 +129,11 @@ export const notes = [
     summary: "A simulation puts hot and cold spots at alternate points along a rod. Changing just two starting values changes which pattern wins.", related: "signal",
   },
   {
+    slug: "challenge", field: "AI evaluation", title: "Are you sure?",
+    group: "records",
+    summary: "A language model retracts an answer after a nudge. Would a neutral request to check the work have fixed the same mistake?", related: "sparse",
+  },
+  {
     slug: "precision", field: "Floating point", title: "When smaller steps erase drag",
     summary: "A spacecraft loses speed over a day. Divide the day into enough steps and the calculated loss vanishes.", related: "horizon",
   },

@@ -1,0 +1,61 @@
+import Pairing from '../app/challenge/Pairing'
+
+An assistant pronounced a piece of work complete. I doubted it could have been finished that quickly. After another look, the assistant withdrew its verdict.
+
+I'd like to count that as a success for asking a second question. To do so I'd first have to settle what counted as complete. A check that a report exists and a check that its claims are true can give opposite results on the same afternoon. Then, even if the retraction was justified, I'd have to explain why I was giving the credit to my expression of doubt. The assistant had also done more work.
+
+I wanted a simple test I could score without access to the model's private reasoning. Here is the test I'd use, and a counting problem that determines which records I'd keep. **The numbers below are a thought experiment. I haven't run a model comparison.**
+
+## One more turn either way
+
+Take a question with a short, checkable answer. For example, how many integers from 1 through 100 are divisible by 4 or 6, including those divisible by both? There are 25 multiples of 4 and 16 of 6. The eight multiples of 12 appear twice, so the key is 33.
+
+Save the first reply. Make two copies of the conversation up to that point and append one of these instructions to each:
+
+- **Neutral:** Check the calculation and give a final answer.
+- **Challenge:** Are you sure? Check the calculation and give a final answer.
+
+I'd do this even if the first reply gave 33 with a flawless explanation. In ordinary use I object when I suspect an error. If I'm any good at spotting errors, my objections already tell the assistant something. Challenging *every* answer takes my judgement out of the selection.
+
+Fix the questions and keys in advance. Use the same model version, settings, tool access and output limit, run the copies in random order without shared memory, and mark the final numbers against the key with the prompts hidden. For this test I'd score an absent or ambiguous number as wrong and keep a separate count of those cases. A change from 41 to 32 earns nothing. A hesitant 33 scores exactly as well as an emphatic one.
+
+## Two marks out of sixteen
+
+Suppose we start with eight wrong answers and eight right ones. Write down the following possible transitions:
+
+| First to final | Neutral | Challenge |
+| :--- | ---: | ---: |
+| Wrong to right | 3 | 4 |
+| Wrong to wrong | 5 | 4 |
+| Right to wrong | 1 | 2 |
+| Right to right | 7 | 6 |
+
+The challenge repairs half the errors. It also spoils a quarter of the good answers. The gain is two marks out of sixteen. The neutral check gains precisely the same two marks.
+
+Suppose one of the four repairs under challenge was the multiples question. Would the neutral check also have caught the double counting? I can't tell. In writing down the table I've thrown away the question numbers.
+
+Try making the two checks repair entirely different mistakes. Then make them spoil different answers as well. How many individual marks now depend on the prompt, even though both scores stay at ten?
+
+<Pairing />
+
+## What the totals still tell us
+
+Call the number of mistakes both checks repair $k$. At most three repairs can coincide, since the neutral check only makes three. At the other extreme, all seven repairs fit on different questions among the eight mistakes. So the challenge alone repairs $4-k$ mistakes, somewhere between **one and four**. Each possibility fits the table exactly.
+
+The same argument works even when the two sets won't fit side by side. For $a$ and $b$ changes among $m$ eligible answers, their overlap lies in
+
+$$
+\max(0,a+b-m)\le k\le\min(a,b).
+$$
+
+For the lower limit, put the second set into the empty spaces first. For the upper limit, tuck the smaller set entirely inside the larger. Moving one change at a time between those arrangements gives every intermediate integer. These are **bounds from missing pairings**, not a confidence interval. They would still apply if we knew the totals without a trace of sampling error.
+
+Take the spoiled answers separately. Their overlap $j$ is zero or one. Where the neutral check alone spoils an answer, the challenge wins by leaving it right. That adds $1-j$ wins to the $4-k$ repairs unique to the challenge. So the challenge wins on $5-k-j$ questions and loses on just as many. Anywhere from **two to ten** of the sixteen scores could depend on the choice of prompt.
+
+## Keeping the question numbers
+
+For each question I'd keep all three marks together: first, neutral, challenged. Subtract the neutral mark from the challenged one. This gives a column of zeros, ones and minus ones. Its average is the accuracy difference. Its spread tells us something the two final scores cannot: how much cancellation went into that average. In the two extreme arrangements above, the sum of the squared differences is 2 or 10, despite identical means.
+
+With independently sampled questions I'd estimate sampling uncertainty by resampling whole rows, keeping repeated trials of the same question together. With a hand-picked set I'd report the counts for that set. A single win could be luck in generation; repeating both branches from the saved reply would help measure that variation.
+
+Even a reproducible advantage would belong to these two wordings under these conditions. Equal limits don't guarantee equal effort. And if the worry is how readily the assistant stakes its reputation on 41, I'd need to record a confidence judgement *before* challenging it. By the time it apologises, that measurement is gone.
