@@ -1,0 +1,32 @@
+import Tunnel from '../app/stagnation/Tunnel'
+
+When I asked for the pressure coefficient at a stagnation point, the answer I got defined a speed as the speed of the air far upstream. A few lines later it set that speed to zero because the air had stopped at the nose of the model. Then it divided by zero and got zero.
+
+The first mistake is easier to miss. In a wind tunnel I can have air at rest right at the nose and air coming towards it at 20 m/s, **at the same time**.
+
+## Two speeds in one run
+
+Call the undisturbed upstream speed $U$ and the local speed $u$. Measure both relative to the model. Follow the streamline that ends at the nose. For steady, incompressible flow without losses or a change in height, Bernoulli gives
+
+$$
+p_\infty + \tfrac12\rho U^2 = p + \tfrac12\rho u^2.
+$$
+
+As the air slows, the static pressure $p$ rises above its upstream value $p_\infty$. To compare pressure readings around the model we divide every rise by the **same** upstream dynamic pressure $q_\infty=\tfrac12\rho U^2$:
+
+$$
+C_p = \frac{p-p_\infty}{q_\infty}
+    = 1-\left(\frac{u}{U}\right)^2.
+$$
+
+By the time the air has slowed to half speed, three quarters of the pressure rise has already happened. Take the local speed the rest of the way to zero.
+
+<Tunnel />
+
+## Two ways to stop the air
+
+At the nose, $u=0$. The pressure there is the stagnation pressure $p_0=p_\infty+q_\infty$. At 20 m/s in the example, that’s a rise of 240 Pa. Halve the tunnel speed and the rise falls to 60 Pa. In both runs $C_p=1$.
+
+Now switch off the tunnel and wait. Both speeds vanish. The pressure difference is zero and so is the reference pressure difference. The ratio is undefined, even though its limit at the nose as $U$ tends to zero is one.
+
+There’s a reason to keep the definition of $C_p$ separate from the second equality. With appreciable compression, even a lossless stop needn’t give a pressure rise of $q_\infty$. And in incompressible flow a loss of total pressure along the way reduces the rise. In particular, air touching a stationary wall can be at rest through viscosity alone. You can’t assign every [pressure tap in a wind tunnel](/gauge/) a coefficient of one.

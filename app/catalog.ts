@@ -125,6 +125,10 @@ export const notes = [
     summary: "I kept expecting to hear a woodpecker. Four walks without a sound can cut the odds of its being there by a factor of sixteen, or barely two.", related: "flight",
   },
   {
+    slug: "stagnation", group: "physics", field: "Fluid mechanics", title: "Which speed vanishes at a stagnation point?",
+    summary: "Stop the air at the nose of a model and the pressure coefficient reaches one. Stop the wind tunnel and you can’t calculate it.", related: "gauge",
+  },
+  {
     slug: "residual", group: "mathematics", field: "Galerkin methods", title: "Where does the residual vanish?",
     summary: "A parabola satisfies the equation at just one point. Balance the areas on either side, then give the right end more say.", related: "quadrature",
   },
