@@ -119,7 +119,8 @@ export default function FreeMirror() {
   const [shutter, setShutter] = useState(false);
   const [overhead, setOverhead] = useState(false);
   const run = useMemo(() => flight({ offset, rpm, shutter }), [offset, rpm, shutter]);
-  const time = clock.progress*duration;
+  const elapsed = clock.progress * duration;
+  const time = Math.abs(elapsed - Math.round(elapsed)) < 1e-10 ? Math.round(elapsed) : elapsed;
   const s = run.at(time);
   const gap = Math.hypot(...add(s.r, s.reference, -1));
   const side = s.force[0] * 1e6;

@@ -100,7 +100,7 @@
 .transport { gap: .9rem; }
 .transport input { min-width: 0; }
 .transport span { white-space: nowrap; }
-.jump button { padding-inline: .65rem; }
+.jump button { padding-inline: .65rem; white-space: nowrap; min-width: 2.75rem; }
 .lab .row + p { margin-top: .6rem; }
 
 @media (hover: hover) {
@@ -125,7 +125,7 @@
   .lab .play { min-width: 4.8rem; padding-inline: .35rem; }
   .lab .choices { width: 100%; }
   .choices button { flex: 1; padding-inline: .2rem; }
-  .jump { flex: 1; justify-content: space-between; }
+  .jump { flex: 1 0 11rem; justify-content: space-between; }
   .row label { flex: auto; }
   .row select { margin-left: auto; }
 }
