@@ -29,6 +29,10 @@ export const notes = [
     summary: "Two estimates during a geomagnetic storm, an ambiguity in the word altitude and a shortcut that worked better than remembering the density.", related: "parallel",
   },
   {
+    slug: "flip", group: "physics", field: "Rigid body dynamics", title: "Can the tennis-racket flip steer a solar sail?",
+    summary: "I wanted a quarter turn without a steering torque. On a flat sail, the most striking part of the flip leaves the speed of the pointing direction unchanged.", related: "propagator",
+  },
+  {
     slug: "parallel", field: "Parallel computing", title: "Why eight workers took longer than one",
     summary: "The spacecraft never interact. The programs simulating them still have to queue. A timing study of 64 flights, three ways of running them and the cost of sharing memory.", related: "horizon",
   },

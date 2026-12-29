@@ -1,0 +1,30 @@
+.figure { container-type: inline-size; color: var(--ink); }
+.options, .time, .view { display: grid; gap: .6rem; align-items: center; }
+.options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.options label { display: grid; font-size: .875rem; gap: .25rem; }
+.figure button, .figure select {
+  background: white;
+  color: inherit;
+  border: 1px solid #acb9cb;
+  border-radius: .3rem;
+  min-height: 2.75rem;
+  padding: .35rem .5rem;
+}
+.figure select { width: 100%; padding-inline: .22rem; }
+.figure button:enabled:hover, .figure select:hover { border-color: var(--ink); }
+.figure button:disabled { color: var(--muted); background: transparent; border-color: var(--line); }
+.view { margin-block: .5rem 1rem; grid-template-columns: 1fr 1fr; }
+.view svg { display: block; width: 100%; margin-block: .5rem; }
+.view .sail { max-width: 21rem; justify-self: center; }
+.value { display: flex; justify-content: space-between; gap: .25rem; }
+.time { grid-template-columns: 5rem 1fr 4rem; text-align: end; }
+.time button { background: var(--ink); color: white; }
+.time input { width: 100%; min-width: 0; accent-color: #105492; height: 2.75rem; }
+.jumps { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .55rem; font-size: .875rem; }
+@container (max-width: 34rem) {
+  .view { grid-template-columns: 1fr; gap: 0; }
+  .view .sail { width: min(100%, 16rem); }
+  .options { gap: .3rem; }
+  .options label, .jumps { font-size: .8rem; }
+  .jumps button { flex: 1 0 auto; padding-inline: .35rem; }
+}

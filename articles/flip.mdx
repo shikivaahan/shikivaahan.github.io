@@ -1,0 +1,64 @@
+import Flip from '../app/flip/Flip'
+
+I wanted to turn a spinning solar sail through 90 degrees. I had a perfectly good reason to dislike the obvious way of doing it. Let sunlight push a little to one side of the centre of mass and the push will turn the spacecraft. But the spin that makes the sail good at keeping its direction also makes it slow to steer.
+
+A tennis racket tossed into the air can turn over quite spectacularly with hardly any torque at all. Could I choose the mass distribution of the sail to get a quarter turn that way?
+
+I’ll give the sail rather more latitude than an orbit planner would. Draw an arrow perpendicular to its front face, the *normal*. I’ll accept **any** direction at right angles to the original arrow, rather than specify which way round the Sun to point it. I’ll even let the sail keep spinning about the new direction. I do want the arrow to stay there.
+
+## Two different quarter turns
+
+The sail below is a square of negligible mass stretched over two crossed rods. The rods run from corner to corner. I’ve put a red dot on one end of the lighter rod and set the sail spinning almost exactly about that rod. The dot should hardly move at first.
+
+Pause at **Normal at 90°**. Then try **Tip at 90°**. Between those two frames the sail has had time to do more than a whole revolution’s worth of turning.
+
+<Flip />
+
+With the starting settings the normal passes 90° about **1.57 seconds** after release. The marked rod is still within a degree of the angular momentum. It takes until **9.47 seconds** for that rod to swing across the perpendicular to the momentum and start pointing to the other side. That second event is the middle of the tennis-racket flip.
+
+Now set the extra rate to zero. The flip disappears. The first quarter turn arrives practically on schedule. A sheet rotating steadily about a diagonal will do that. In fact it will keep doing it twice per revolution, once going each way through the 90° mark.
+
+## Which part of the sail can flip?
+
+The cross came from a much simpler model I used to estimate how hard gravity could twist a sail. Two uniform rods, each 10 metres long, shared 10 kg equally. I’ve kept those dimensions for this calculation but allowed an unequal split. The split is fixed before release. Nothing slides along a rod during the run.
+
+A rod resists rotation about the *other* rod. About its own length, in the limit of a very thin rod, it offers no resistance at all. So the moments of inertia about the two rods and the normal are
+
+$$
+A = m_y L^2/12,\qquad B = m_x L^2/12,\qquad C = A+B.
+$$
+
+For equal masses that gives 41.67, 41.67 and 83.33 kg m². There is no distinct middle value. Put 7 kg along $x$ and 3 kg along $y$ and the first two become 25 and 58.33. Now the **lighter** rod, $y$, has the intermediate moment. The normal still has the largest. The last equality follows from adding the two squared distances to the in-plane axes for every bit of mass, so it holds for any flat distribution in the plane.
+
+That’s a problem for my starting manoeuvre. I’d been counting on spinning about the normal to stabilise the sail. Try **Normal** under *Spin about*. Even with the unequal rods, a small error gives a wobble. To see the instability I had to start by spinning the sail edge over edge instead.
+
+## A speed that doesn’t change
+
+There’s a useful surprise in the equations. Write $p,q,r$ for angular velocity measured along the moving rods and the normal. The selected axis starts at 1 radian per second. The extra rate is added along $x$, or along $y$ if $x$ is already selected. These are illustrative initial rates, not a flight prescription.
+
+With no applied torque, angular momentum is fixed in space. Its components in the turning frame are $(Ap,Bq,Cr)$. In that frame they change at the rate $-\boldsymbol\omega\times\mathbf H$. Substituting $C=A+B$ gives Euler’s equations in a particularly obliging form:
+
+$$
+\dot p=-qr,\qquad \dot q=rp,\qquad
+\dot r=-\frac{B-A}{C}pq.
+$$
+
+Near a pure $y$ spin at rate $\Omega$, take $q\approx\Omega$ in the first and last equations. Then $\ddot p\approx [(B-A)/C]\,\Omega^2 p$. A small error can grow exponentially. Reduce it from 1% to 0.1% with the 7:3 split and the middle of the flip moves from 9.47 to 13.11 seconds. The motion is deterministic. The waiting time depends on how accurately I set up the spin.
+
+Now multiply the first equation by $p$, the second by $q$ and add. The two products cancel. So $p^2+q^2$ is constant, even in the middle of the flip. And since rotation about the normal itself contributes nothing to the motion of its tip on a unit sphere,
+
+$$
+|\dot{\mathbf n}|=|\boldsymbol\omega\times\mathbf n|=\sqrt{p^2+q^2}.
+$$
+
+The blue curve can flatten while the arrow is still sweeping across the sky at **57.3 degrees per second**. The curve only measures distance from the starting direction. Think of travelling east along a parallel of latitude: the distance from the pole stays the same.
+
+For this rigid, flat sail the test is decisive. If the normal ever moves, it can’t come to rest. The 1.4 seconds the default run spends within five degrees of a quarter turn are scattered across several visits, and even that count accepts a whole ring of directions.
+
+## What would have to catch it?
+
+Adding a bus out of the plane can spoil the cancellation. There’s a more general obstacle for a rigid body with a principal axis along the normal. To keep that normal fixed, the remaining spin must be about it. Then the momentum must point along the same line. A sail initially spinning purely about its normal would need to turn its angular momentum through 90° too. Internal damping can remove rotational energy but can’t turn the total angular momentum of an isolated spacecraft.
+
+That brings me back to the offset push. For a steady spin with momentum magnitude $H$, a perpendicular torque $\tau$ turns the momentum direction at $\tau/H$ radians per second. Doubling the spin doubles the time for the same turn at the same torque. That’s a cost I can put into a pointing schedule. To make use of a free tumble instead I’d have to specify how to enter it, where the momentum goes on the way out and how to correct a mistimed arrival.
+
+The calculation here isolates the coast between those interventions. It integrates the three rates and a quaternion for orientation together by fourth-order Runge–Kutta at 120 steps per simulated second. Playback samples that trajectory at normal speed. There’s no sunlight torque, gravity gradient, flexing or damping in the calculation, and no prediction of the resulting orbit. The [orbital propagator](/propagator/) has a different job: working out what happens when the same sunlight both pushes and twists the sail.
