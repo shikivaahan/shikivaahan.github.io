@@ -1,0 +1,76 @@
+import PanelExperiment, { Profile } from '../app/panels/PanelExperiment'
+
+I wanted to know why a twisted, tapered wing could produce more lift in a wind tunnel than a source panel calculation predicted. I kept coming back to a detail at the very back of the wing. Did the code actually require the air to leave the trailing edge smoothly?
+
+The name of the method doesn't settle it. Two programs can both cover the wing in little patches called source panels. One might solve for an additional quantity that the other fixes at zero, however many patches you give it.
+
+## A test the wall can't perform
+
+A source sends fluid out in every direction. Give it a negative strength and it draws fluid in. A panel spreads that action over a patch. Adjust the strengths until the induced flow cancels the part of the oncoming wind that would otherwise pass through the wall.
+
+Now walk a closed loop around a wing section. At each step take the component of the air velocity along your path and multiply by the step length. Add up the signed contributions. The result is the **circulation** $\Gamma$.
+
+For a single two-dimensional source, the velocity is the gradient of a potential proportional to $\log r$, where $r$ is distance from the source. Walk back to your starting point and the potential comes back to its starting value. The sum is zero, even if you walked right around the source. The same goes for a panel full of sources, and for the wind itself.
+
+Try the converse. Take a circular cylinder of radius $R$ and add a flow that runs in circles around it, with speed proportional to $1/r$. At the wall it contributes precisely **nothing** to the velocity through the surface. Yet all the way round your walk it contributes in the same sense. You can change the circulation without disturbing a single wall equation.
+
+## Eight panels, then 128
+
+Here's a fresh calculation on that cylinder. The wind blows ten degrees above horizontal. Each curved panel gets one source strength, chosen to cancel the normal velocity at its midpoint. To check the answer I move a quarter of a panel further round and measure how much air still crosses the wall. The readout combines these errors as a root mean square.
+
+Leave circulation at zero and refine the mesh. Then set circulation to 100% and try the same refinements. The percentage refers to a particular clockwise flow: just enough to bring the red dot to the rightmost point. We'll need that point when we turn the circle into a wing section.
+
+<PanelExperiment />
+
+The normal error falls from 13.86% of the wind speed to 0.87% in **both** runs. In the first, the pressure changes considerably around the cylinder, but opposite patches have identical pressures. Their forces cancel in pairs. In the second, the added flow speeds up the air over the top and slows it underneath. The lift coefficient calculated from pressure climbs from 1.966 to 2.170.
+
+Try 150%. The wall test accepts this flow just as readily. We've given the solver a way to carry lift and still haven't told it how much to carry.
+
+## Why the red dot matters
+
+A circle has no trailing edge. To give it one, draw the circle in the complex plane with centre $-0.1$ and radius $1.1$. Replace every point $z$ by $w=z+1/z$. Here is the resulting section, drawn to scale.
+
+<Profile />
+
+At the rightmost point $z=1$, the derivative $dw/dz=1-1/z^2$ vanishes. Two neighbouring marks on the circle get squeezed unusually close together on the section. The change in velocity potential between them stays the same under this mapping. Divide that change by a much shorter distance and the speed shoots up.
+
+To keep the speed finite at the cusp, the original velocity must vanish there too. That's what the red dot records: the downstream point where the flow on the circle comes to rest. Put it at zero degrees and the two zeros cancel. The air can now leave the sharp edge with finite speed. **The mapped air needn't stop there.** This is the Kutta condition for this section.
+
+For the exact circle solution, measure angle $\theta$ anticlockwise from the right, write $U$ for the wind speed and $\alpha$ for its angle. The surface velocity in the direction of increasing $\theta$ is
+
+$$
+\frac{v_t}{U}=-2\sin(\theta-\alpha)+g,
+\qquad g=\frac{\Gamma}{2\pi R U}.
+$$
+
+The first term comes from the potential $U(r+R^2/r)\cos(\theta-\alpha)$: its radial derivative vanishes at $R$ and its tangential derivative gives the sine. The second term is the added circular flow. Setting $v_t(0)=0$ picks $g=-2\sin\alpha$. At zero incidence, sources alone would have passed this test on our symmetric section. At ten degrees they can't.
+
+The mapping preserves circulation and the wind at infinity. The [Kutta–Joukowski lift relation](https://ocw.mit.edu/courses/18-354j-nonlinear-dynamics-ii-continuum-systems-spring-2015/62405b4d167552f452b8df52513a0ef8_MIT18_354JS15_Ch20.pdf) gives lift per unit span $-\rho U\Gamma$ with our sign convention. The figure uses cylinder diameter for its reference length. For the wing section you'd divide by dynamic pressure times **chord** instead, giving $8\pi R\sin\alpha/c$ with $c=2+1.2+1/1.2$. Don't read 2.170 as the lift coefficient of that aerofoil.
+
+## Inside the pressure calculation
+
+The blue dots come from integrating source panels, not sampling the black curve. On a circle the algebra is particularly short. Take a target at $\theta$ and a source at $\phi$. Project the displacement from source to target onto the target's outward normal and divide by the squared distance. The factors $1-\cos(\theta-\phi)$ cancel, leaving $1/(2R)$. So the ordinary normal contribution is proportional to the total source strength, zero here. Approaching the sheet from just outside adds half the local density: a tiny nearby piece looks like a straight sheet sending half its discharge to either side.
+
+Thus at midpoint $\theta_j$ the required density in units of $U$ is $s_j=-2\cos(\theta_j-\alpha)$. These densities sum to zero on the equally spaced grid, as assumed. Tangential projection instead gives a kernel proportional to $\cot((\theta-\phi)/2)$. Integrating over panel $j$ from $a_j$ to $b_j$ adds
+
+$$
+\frac{s_j}{2\pi}\log\left|
+\frac{\sin((\theta-a_j)/2)}{\sin((\theta-b_j)/2)}
+\right|
+$$
+
+to $v_t/U$. The midpoint's own panel contributes zero by symmetry. The endpoints of constant-strength panels can have singular velocities, so this comparison concerns midpoint values, not a bound everywhere on the surface.
+
+Bernoulli gives $C_p=1-(v_t/U)^2$ at those points. Project the inward pressure forces perpendicular to the wind and sum over $N$ equal arcs:
+
+$$
+C_L\approx-\frac{\pi}{N}\sum_j C_{p,j}\sin(\theta_j-\alpha).
+$$
+
+Using the exact velocity in the corresponding integral leaves only the cross term between the sine and $g$, giving $C_L=-2\pi g$. That's the independent target in the figure.
+
+## Back to the twisted wing
+
+I wouldn't infer the cause of a tunnel discrepancy from this example. I don't know which extra unknowns the original code carried. I'd first look for how the solver represents circulation, what condition selects it and where the wake goes. A finite wing can carry different circulation at different spans. The trailing vorticity induces a downwash that changes the wind direction each section sees. Applying the circle calculation separately at each local twist angle misses that interaction.
+
+If the code already solves for a lifting wake, the next comparison I'd want is the pressure difference across the section at several span stations, at matched incidence and with the same reference area for total lift. A mismatch confined to the tips calls for a different investigation from a missing pressure difference across most of the span. This steady, incompressible, inviscid calculation says nothing about transition or separation, and omitting viscosity alone doesn't tell us which result should be higher.

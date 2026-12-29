@@ -338,6 +338,11 @@ export const notes = [
     group: "physics",
     summary: "A crack and a rounded notch give much the same readings on a coarse grid. Move the first sample closer to the tip and only one peak settles down.", related: "heat",
   },
+  {
+    slug: "panels", field: "Aerodynamics", title: "Why more panels can still give zero lift",
+    group: "physics",
+    summary: "A finer mesh keeps the air out of the wing more accurately. Follow a loop around the section to see which part of the flow the solver still cannot change.", related: "gauge",
+  },
 ] as const satisfies readonly {
   slug: string; field: string; title: string; summary: string; related: string;
   group?: keyof typeof shelves;
