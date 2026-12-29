@@ -1,0 +1,60 @@
+import Loops from '../app/moon/Loops'
+
+I was trying to find an animation of a moon going round a planet, seen from the Sun. What I remembered was the sort of pattern you get when you add up a few terms of a Fourier series. A drawing of the actual Earth and Moon looked nothing like it.
+
+There's a very easy way to get the pattern by accident. Draw Earth's orbit with a radius of 10 cm. On that scale the Moon should be about a quarter of a millimetre from Earth. Give it a centimetre so there's room to see what's going on, and keep the timing right. You've just made the Moon go backwards around the Sun for part of every month.
+
+## The pass on the inside
+
+Start with two circles in the same plane, both traced anticlockwise. The black dot makes one circuit of the Sun while the blue dot makes eight circuits of the black one, counted against fixed stars. Before pressing **Play**, count the loops. There's one missing.
+
+<Loops />
+
+Choose **Inner pass**. The planet is on the right, moving up the page. The moon is on the left of the planet, so its motion around the planet carries it *down* the page. In the opening drawing it has a quarter as far to travel per turn, but it does it eight times as often. It goes down twice as fast as the planet carries it up.
+
+Choose **Match speeds**. Now the moon comes to a complete stop relative to the Sun at that instant. The loop has shrunk to a sharp point, a *cusp*. Reduce the small radius a little further and the point rounds off. The moon still overtakes the planet on the outside and falls behind on the inside, but never doubles back.
+
+## The turn that went missing
+
+Watch the two close-ups for a quarter of the year with **Seven loops** selected. On fixed axes the moon has made two whole turns and is back on the left. On the turning axes the Sun stays to the left, so the paper itself has turned a quarter of a revolution anticlockwise. The moon has made only one and three-quarter turns on that paper. It's now at the top.
+
+Every time the moon gets back to the left in the turning view, there's another inner pass in the solar view. Eight turns less the one made by the paper gives seven opportunities for a loop.
+
+I can make all three drawings from the same list of positions. Write $u(a)=(\cos a,\sin a)$ for a unit arrow, $R$ and $r$ for the large and small radii, and $\Omega$ and $\omega$ for their angular speeds. With the moon initially on the inside its position relative to the Sun is
+
+$$
+P(t)=R u(\Omega t)-r u(\omega t).
+$$
+
+Subtract the planet's position **at each instant** and only the second term remains. Turn each of those arrows back through $\Omega t$ as well and it becomes $-r u((\omega-\Omega)t)$. Both close-ups are circles. Rotating a finished drawing through one angle would leave all seven loops intact.
+
+The integer eight was a drawing choice. Try 8.5 turns instead. After one year the planet is back at the start but the moon is on the opposite side of it. The pattern needs two years to close. Whether a pattern closes and whether it has backward loops are separate questions.
+
+## Does going backwards guarantee a loop?
+
+The gauge measures velocity along the planet's heading. In units of the planet's speed its lowest reading is
+
+$$
+1-\frac{r\omega}{R\Omega}.
+$$
+
+Away from alignment the planet's heading isn't quite tangent to the moon's path around the Sun. To check for a reversal *around the Sun*, take the signed area swept out per unit time by the Sun–moon line. Twice that rate is
+
+$$
+\begin{aligned}
+x\dot y-y\dot x &= R^2\Omega+r^2\omega \\
+&\quad -Rr(\Omega+\omega)\cos((\omega-\Omega)t).
+\end{aligned}
+$$
+
+Its minimum factors into $(R-r)(R\Omega-r\omega)$. Since the small radius is less than the large one, both tests change sign at exactly the same setting.
+
+There's also a neat way to check that the line actually crosses itself. Just after the first inner pass, if the small circle wins, the moon is below the horizontal axis. Half a small turn later, the small arrow is horizontal and the planet is above the axis. Somewhere in between, the moon must cross the axis. The path before the inner pass is the mirror image of the path after it: $x$ is even in time and $y$ is odd. So the moon visited that very same crossing point earlier. That's the loop.
+
+## How much room can I give the Moon?
+
+**Earth–Moon** uses [JPL's lunar mean elements](https://ssd.jpl.nasa.gov/sats/elem/) for the small circle, 384,400 km and 27.322 days. For the large one I use [one astronomical unit and a sidereal year](https://ssd.jpl.nasa.gov/astro_par.html), about 149.6 million km and 365.256 days. These give 13.37 lunar turns against the stars per year, or 12.37 relative to the Sun. It's the **13.37** that belongs in the speed calculation.
+
+Dividing each circumference by its period gives about 1.02 km/s against 29.78 km/s. I'd have to enlarge the lunar distance by a factor of about **29.1** at unchanged period just to reach the cusp. On my 10 cm drawing that's 7.5 mm. A centimetre was too generous.
+
+This calculation prescribes both motions. It ignores eccentricity, inclination and the Earth's own motion about the Earth–Moon centre of mass. Moving a physical satellite farther out wouldn't leave its period unchanged. And if I wanted to *predict* its motion in planet-centred, non-turning axes, I'd have to subtract the planet's acceleration from the satellite's acceleration too. Here I only moved the marks on the page.

@@ -53,6 +53,10 @@ export const notes = [
     summary: "Halve the width of a vortex and double its speed. Its kinetic energy falls by half. A calculation using the mean velocity in each grid cell can lose much more.", related: "springs",
   },
   {
+    slug: "moon", group: "physics", field: "Orbital mechanics", title: "When does a moon draw loops?",
+    summary: "Enlarge the Moon’s orbit on a drawing and you can make it go backwards around the Sun. The first loop appears just as two speeds trade places.", related: "shape",
+  },
+  {
     slug: "trust", field: "MEng research", title: "Which answer should a proof protect?",
     summary: "Two ways to evaluate a straight line disagree at zero. The answer worth keeping depends on what the caller meant.", related: "contracts",
   },
