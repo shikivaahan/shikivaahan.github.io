@@ -1,0 +1,71 @@
+import Tangents from '../app/newton/Tangents'
+
+The term that looked missing from the answer key was the current guess, $x$. Quite a thing to leave out of a rule for improving a guess.
+
+The exercise was to solve $f(x)=x^3-2x+2=0$. I asked whether the key was wrong. It was right. Here are the usual Newton step and the answer in the key, side by side:
+
+$$
+x-\frac{f(x)}{f'(x)}
+\qquad\text{and}\qquad
+\frac{2x^3-2}{3x^2-2}.
+$$
+
+Put the first expression over a common denominator. The new numerator is $xf'(x)-f(x)$. The two linear terms cancel and three copies of $x^3$ lose one copy. There's the second expression, with the current guess safely folded in.
+
+A better objection comes from trying it twice.
+
+## The return journey
+
+Start at zero. The curve is two units above the axis and falling at two units per unit of $x$. Extend that slope in a straight line and you hit the axis at $1$. That's Newton's prediction. To check it, go straight up to the curve again.
+
+This time you're only one unit above the axis. Before taking another step, look at the slope. Which way will the tangent send you?
+
+<Tangents />
+
+At $1$ the slope is $+1$. The tangent is the line $y=x$, which takes us straight back to zero. We could do this forever with exact fractions. Even the residuals, the values of $f$ we want to drive to zero, repeat: $2,1,2,1,\ldots$
+
+Try **Root from 0.1**. After two steps the guess is about $0.080$, after four about $0.052$. It's getting better at returning to zero.
+
+There's a reason nearby guesses get caught too. Call the Newton step $N$. Differentiating it gives
+
+$$
+N'(x)=\frac{f(x)f''(x)}{f'(x)^2}.
+$$
+
+Since $f''(0)=0$, we have $N'(0)=0$. The return trip has derivative $N'(1)N'(0)=0$ at zero. So a small displacement from zero has **no first-order effect** on the position two steps later. For sufficiently small displacements the return trip shrinks them, even though one leg of the journey, the one starting at $1$, has derivative $6$.
+
+## What the first part gave away
+
+The exercise had already asked for a root between $-2$ and $-1$. The endpoint values are $-2$ and $3$. A continuous curve has to cross somewhere in between. Neither of our cycling guesses was even in that interval.
+
+Choose **Root from −2**. The first tangent lands at $-1.8$, and by the fourth step the guess is about $-1.769292$. Here the curve is increasing and bends down throughout the interval. From the left of the root the tangent lies above the curve, so it crosses the axis before it can overshoot the root. The guesses increase with the root as a ceiling. Their limit must be a fixed point of the Newton step, hence a root, since the slope stays positive.
+
+A sign change alone wouldn't have justified that argument. To use just continuity and the signs, bisect the interval. At $-1.5$ the value is $1.625$, so keep $[-2,-1.5]$. Each such cut halves the uncertainty, unless the midpoint itself solves the problem. The ordinary Newton formula has nowhere to put a second endpoint.
+
+## Which curve gets the tangent?
+
+My other question was how to turn root finding into minimisation and get the same answer. There's a simple way to make the *global* answers agree. Minimise
+
+$$
+\phi(x)=\tfrac12 f(x)^2.
+$$
+
+We know zero is attainable, and a square can't do better. But Newton's method for optimisation looks for a horizontal tangent to $\phi$. That means applying the root finder to **another curve**, $\phi'=ff'$. Its step is
+
+$$
+x-\frac{ff'}{(f')^2+ff''},
+$$
+
+with everything evaluated at $x$. These are full steps, without a check for downhill motion.
+
+Choose **Least squares from 0** in the figure. The first step still goes to $1$, because $f''(0)=0$. Now the denominator at $1$ is $1+6=7$. Instead of going all the way back, we go to $6/7$.
+
+The guesses settle near $a=\sqrt{2/3}$. There $f'(a)=0$ but $f(a)=2-4a/3\approx0.911$. It's the little dip on the right of the original cubic. Moving either way a short distance makes the positive residual larger. Squaring it preserves that local minimum. A solver can quite correctly report a minimum here and still be almost a whole unit short of solving the equation.
+
+One small change recovers the original steps. Draw the tangent to $f$ **first**, then square its height. For a move $s$ this gives the local problem
+
+$$
+\min_s \tfrac12\big(f(x)+s f'(x)\big)^2.
+$$
+
+When $f'(x)\ne0$ we can make the bracket vanish exactly: $s=-f(x)/f'(x)$. This is Gauss–Newton for a single residual in one variable. At $x=1$ it sends us back to zero. We get the same iteration after all, right down to the two-point loop.

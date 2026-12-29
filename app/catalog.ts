@@ -138,6 +138,11 @@ export const notes = [
     summary: "Extracting a textbook for translation from Rocq to Lean. One parser has a single prerequisite, four or thirty-five, depending on what you need the graph for.", related: "contracts",
   },
   {
+    slug: "newton", field: "Root finding", title: "Newton’s method goes round in two steps",
+    group: "mathematics",
+    summary: "Two tangents send the same guess back and forth forever. Squaring the error breaks the cycle, but where does it leave us?", related: "shape",
+  },
+  {
     slug: "labels", field: "Language models", title: "Which word is false?",
     group: "records",
     summary: "Two pumps start half an hour apart. Three annotators agree on the facts and give the word ‘at’ different labels.", related: "sparse",
