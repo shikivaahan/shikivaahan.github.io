@@ -1,0 +1,68 @@
+import StepTrace from '../app/feedforward/StepTrace'
+
+I had a quadcopter controller that settled quickly with very little overshoot. It used a linear quadratic regulator with integral action, so even a small persistent error would eventually build up enough corrective input to matter. When I added feedforward, the response shot well past the target and oscillated badly.
+
+I'd expected the opposite. If I already know how much effort it'll take to hold a particular speed, why make the controller discover it by adding up errors?
+
+What I have from that comparison is a description of the behaviour, not a pair of measured traces. I can't tell from it whether the actuators hit their limits. I wanted to see how much of the effect I could get with **no limits and a perfectly correct steady command**.
+
+## Pay the whole bill up front
+
+Here's a new experiment with just one speed $x$. Choose units so that the speed decays with a time constant of one second and a constant input $u$ eventually gives speed $u$. The controller subtracts the measured speed, adds twice the accumulated error $z$, and gets a head start proportional to the requested speed $r$:
+
+$$
+\begin{aligned}
+\dot x &= -x + u, \\
+\dot z &= r-x, \\
+u &= -x + 2z + fr.
+\end{aligned}
+$$
+
+Start at rest with an empty integrator and ask for speed one. To hold that speed we need $u=1$. The feedback term will be contributing $-1$, so the reference term has to supply **two** if we want the integrator to do nothing in the end. Set $f=2$.
+
+There's a catch in those last four words. At the start the feedback term contributes *nothing*. The plant gets both units. And while it's speeding up, the integrator is still adding to the command.
+
+<StepTrace />
+
+With no limit, move $f$ from zero to two. Watch the shaded area below the target shrink. Now look at the area **above** it. At two, those areas have to balance over the full run.
+
+To see why, put $x=1$ and $u=1$ back into the controller. It leaves
+
+$$
+z(\infty)=1-\frac f2=\int_0^\infty (1-x(t))\,dt.
+$$
+
+For $f=2$ we finish with exactly as much in the integrator as we started with. The speed spent some time below one, so it *must* spend some time above one to pay that back. This argument doesn't even need an oscillatory pair of poles. It needs convergence, an uninterrupted integral of the error and the stated initial and final values.
+
+## What stays put
+
+Take two runs with the same reference and the same $f$, but slightly different starting states. Subtract their equations. Both copies of the reference term disappear:
+
+$$
+\begin{aligned}
+\Delta\dot x &= -2\Delta x + 2\Delta z, \\
+\Delta\dot z &= -\Delta x.
+\end{aligned}
+$$
+
+The difference decays in exactly the same way whichever feedforward gain we chose. In the language of control, the closed-loop poles are fixed at $-1\pm i$. Yet from zero initial conditions the transfer function from reference to speed is
+
+$$
+\frac{X(s)}{R(s)}=\frac{fs+2}{s^2+2s+2}.
+$$
+
+The numerator acquires a zero at $-2/f$ for nonzero $f$. You can see what that does without a transform. Once the reference is constant, differentiate the speed equation and substitute for $\dot z$. Every run obeys $\ddot x+2\dot x+2x=2$, but each starts with a different slope, $\dot x(0^+)=f$. The solution is
+
+$$
+x(t)=1+e^{-t}\big[(f-1)\sin t-\cos t\big].
+$$
+
+With no feedforward the slope is $2e^{-t}\sin t$. The first peak comes at $\pi$ seconds, by which time the overshoot is just $e^{-\pi}$, or **4.3%**. At $f=2$ the slope is $2e^{-t}\cos t$. The peak comes twice as soon, leaving **20.8%** overshoot. The oscillation has the same period and the same exponential decay rate. We've caught its first crest much earlier.
+
+## The trace I'd want next
+
+Keep $f=2$ and limit the actuator to 1.5. At one second the speed is still below target: while the actuator is pinned, $x=1.5(1-e^{-t})$. The controller is asking for more than it can have, and the integrator continues to accumulate error. In this interval a small change in demand makes no difference to the applied input. The subtraction that gave us the fixed poles no longer describes the whole run.
+
+The figure integrates both equations in steps of 2 ms, clipping the requested input at each stage of a fourth-order Runge–Kutta step. There's no anti-windup correction. These are chosen gains for a scalar experiment, not a reconstruction of the aircraft or its regulator.
+
+For the original problem I'd want the requested and delivered inputs on the same clock as the tracking error and the integral state. If the two inputs part company, I'd first check what the integrator does during that gap. If they agree, I'd check whether the extra term really depends only on the reference. A term that uses measured attitude, for instance, can change the feedback itself. A larger peak alone can't distinguish any of these cases.

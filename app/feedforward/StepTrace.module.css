@@ -1,0 +1,21 @@
+.scope { font-variant-numeric: tabular-nums; }
+.controls, .row, .axis {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .35rem 1rem;
+}
+.controls label { flex: 1 1 9rem; }
+.controls select { display: block; width: 100%; margin-top: .25rem; }
+.controls button { min-width: 5rem; color: var(--blue); border-bottom: 1px solid; }
+.controls button:hover { color: var(--ink); }
+.scope strong { color: var(--blue); }
+.row { margin-top: 1rem; }
+.plot, .axis { margin-left: 1.4rem; color: var(--muted); font-size: .875rem; }
+.axis { margin-bottom: .8rem; }
+.plot { position: relative; margin-top: .65rem; }
+.plot span { position: absolute; right: calc(100% + .5rem); transform: translateY(-50%); }
+.plot svg { display: block; width: 100%; height: 10.5rem; fill: none; }
+.plot svg[viewBox="0 0 600 128"] { height: 8rem; }
+.plot path { vector-effect: non-scaling-stroke; }

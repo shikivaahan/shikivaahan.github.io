@@ -238,6 +238,10 @@ export const notes = [
     summary: "A shaft turns twice in the time it takes to ask for three speed readings. Count the pulses or time the gap between them?", related: "gauge",
   },
   {
+    slug: "feedforward", group: "mathematics", field: "Control theory", title: "More overshoot, same poles",
+    summary: "Give a controller exactly the command it needs to hold the target speed. Why does it now overshoot by 21% instead of 4%?", related: "stability",
+  },
+  {
     slug: "joins", field: "Data engineering", title: "An outer join in pieces",
     group: "records",
     summary: "Three ways to split two large tables give three wrong answers. The deciding question is when you can call a row unmatched.", related: "replay",
