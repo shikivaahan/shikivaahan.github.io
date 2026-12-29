@@ -9,7 +9,7 @@ const blue = "var(--blue)", copper = "var(--copper)";
 const x = (metres: number) => 20 + metres / 6;
 const time = (seconds: number) => 46 + seconds * 58;
 const y = (velocity: number) => 64 + (sound - velocity) / 4;
-const seconds = (value: number) => `${value.toFixed(2)} s`;
+const seconds = (value: number) => `${value.toFixed(4)} s`;
 
 export default function Pulse() {
   const figure = useRef<HTMLElement>(null);
@@ -79,7 +79,7 @@ export default function Pulse() {
     </div>
     <div className={styles.row}>
       <button type="button" onClick={() => clock.seek(sonic / end)}>Mach 1 · 2 s</button>
-      {hit === null ? <span>No meeting by 6 s</span> : <button type="button" onClick={() => clock.seek(hit / end)}>Meet · {seconds(hit)}</button>}
+      {hit === null ? <span>No meeting by 6 s</span> : <button type="button" onClick={() => clock.seek(hit / end)}>Meet · ≈ {seconds(hit)}</button>}
     </div>
     <figcaption>The dot is the source. The blue arc is a slice through the expanding sphere, centred on the cross. The shaded areas count metres gained since emission. Jump to Mach 1 or to the meeting, then change the braking.</figcaption>
   </figure>;
