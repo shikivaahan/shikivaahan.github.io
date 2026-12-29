@@ -44,7 +44,8 @@ export default function Loops() {
     setOrbit(orbit);
     clock.seek(0);
   };
-  const speed = (v: number) => Math.abs(v) < .0005 ? "0.000" : v.toFixed(3);
+  const speed = (v: number) => Math.abs(v) < 1e-12 ? "0" : Math.abs(v) < .001 ? v.toExponential(2) : v.toFixed(3);
+  const radiusLabel = result === "Cusp" ? `1/${turns} of the large radius` : `${(100 * radius).toFixed(2)}%`;
   const scale = 44 / (1 + radius * turns);
 
   return <figure ref={figure} data-animation="moon-loops" className={css.sheet}>
@@ -98,9 +99,9 @@ export default function Loops() {
       <button onClick={() => clock.seek(.25)}>Quarter year</button>
     </div>
     <div className={css.controls}>
-      <label>Small radius <b>{(100 * radius).toFixed(2)}%</b>
+      <label>Small radius <b>{radiusLabel}</b>
         <input type="range" min={.1} max={30} step={.01} value={radius * 100}
-          aria-valuetext={`${(radius * 100).toFixed(2)} percent of the large radius`}
+          aria-valuetext={radiusLabel}
           onChange={e => setOrbit({ radius: e.target.valueAsNumber / 100, turns })} />
       </label>
       <label>Turns per year <b>{turns.toFixed(2)}</b>
