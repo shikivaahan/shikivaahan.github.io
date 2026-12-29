@@ -155,6 +155,7 @@ export default function FreeMirror() {
         <span>Out of plane <b>{(Math.abs(s.r[1])*100).toFixed(1)} cm</b></span>
       </div>
     </div>
+    <div className="text-sm text-(--muted)">Pressure centre: {offset ? `${offset > 0 ? "+" : "−"}20 cm` : "centred"} · Initial spin: {rpm} rpm</div>
     <div className={styles.transport}>
       <button type="button" className={styles.play} onClick={clock.playing ? clock.pause : clock.play}>
         {clock.playing ? "Pause" : time === duration ? "Replay" : time ? "Resume" : "Release"}
