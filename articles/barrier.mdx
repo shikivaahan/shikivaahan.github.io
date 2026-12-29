@@ -1,0 +1,70 @@
+import Balance from '../app/barrier/Balance'
+
+I asked what happens to $\lambda$ as $\varepsilon$ goes to zero, and gave just one equation:
+
+$$
+\lambda=\frac{\varepsilon}{s}.
+$$
+
+The answer I got was perfectly reasonable. Hold $s$ fixed and positive, and $\lambda$ goes to zero. I’d left out the part of the question that determines $s$.
+
+Imagine a bead on a table, tethered to the origin by a spring. Put a straight wall between the bead and the origin. Now replace the wall by a repulsion that gets stronger the closer the bead comes. Turn down the repulsion. The bead moves closer. How far would it have to move for the spring to go slack? **All the way through the wall.**
+
+## How much spring is left at the wall?
+
+Use dimensionless coordinates. Let the spring energy be $x^2+y^2$ and let the permitted side of the table be
+
+$$
+3y-x\ge b.
+$$
+
+Start with $b=2$. The slack $s=3y-x-b$ measures how much room the bead has to spare. It counts in units of the constraint: the perpendicular gap is $s/\sqrt{10}$, since the normal $(-1,3)$ has length $\sqrt{10}$.
+
+At any given slack the bead can still slide parallel to the wall. The spring pulls it to the point nearest the origin. Drop a perpendicular from the origin to the line $3y-x=b+s$ and you get
+
+$$
+(x,y)=\frac{b+s}{10}(-1,3).
+$$
+
+That leaves just one coordinate to choose. The spring energy is $(b+s)^2/10$. Add the logarithmic barrier $-\varepsilon\log s$, defined only for $s>0$. At the minimum the two slopes cancel:
+
+$$
+\underbrace{\frac{b+s}{5}}_{\text{spring slope}}
+=\underbrace{\frac{\varepsilon}{s}}_{\lambda}.
+$$
+
+The left side increases and the right side falls from infinity to zero. They meet once, where the total energy changes from decreasing to increasing. The equal and opposite forces here are measured with respect to $s$. For force along the unit normal, multiply by $\sqrt{10}$.
+
+Slide the barrier control left a decade at a time. Watch where the two dots end up, then repeat with the wall at $b=0$ and at $b=-2$.
+
+<Balance />
+
+## Three ways to lose the area
+
+At $b=2$ the spring line already has height $2/5$ at the wall. Even before solving anything, we know $\lambda>2/5$. Since $s\lambda=\varepsilon$, the width of the rectangle can be at most $5\varepsilon/2$. So $s$ goes to zero and the spring line gives $\lambda\to 2/5$. The bead ends up at $(-1/5,3/5)$.
+
+At $b=-2$ the origin is on the permitted side. The spring can relax completely, leaving two units of slack. Here the rectangle loses its height instead: $s=2+5\lambda>2$, so $\lambda<\varepsilon/2$.
+
+The interesting exception is $b=0$. The wall runs through the origin. Now $s=5\lambda$, so
+
+$$
+s=\sqrt{5\varepsilon},\qquad
+\lambda=\sqrt{\varepsilon/5}.
+$$
+
+Both sides shrink. The limiting constraint is active, meaning the bead is on the wall, but the wall carries no load. The usual *complementarity* rule $s\lambda=0$ allows this too.
+
+There’s a way to check the meaning of $2/5$ without using a barrier at all. Move the hard wall from $b=2$ to $2.01$. The least spring energy rises from $2^2/10$ to $2.01^2/10$, an increase of $0.00401$. Per unit change in $b$ that’s $0.401$. Make the move infinitesimal and the rate is exactly the limiting multiplier.
+
+## When the computer reports contact too soon
+
+For $b=2$ the balance equation gives $s^2+2s=5\varepsilon$. Only one root is positive. Here are two ways to write it:
+
+$$
+s=\sqrt{1+5\varepsilon}-1
+=\frac{5\varepsilon}{\sqrt{1+5\varepsilon}+1}.
+$$
+
+At $\varepsilon=10^{-18}$, ordinary double precision rounds $1+5\varepsilon$ to $1$. The first formula returns zero. Dividing by that computed slack would suggest an infinite force.
+
+The second formula rounds the same sum to $1$, but only in the denominator. It still gives $s\approx2.5\times10^{-18}$. That’s why the diagram keeps a separate value for the gap, even when it can no longer draw one.

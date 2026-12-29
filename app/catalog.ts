@@ -203,6 +203,10 @@ export const notes = [
     summary: "A language model retracts an answer after a nudge. Would a neutral request to check the work have fixed the same mistake?", related: "sparse",
   },
   {
+    slug: "barrier", group: "mathematics", field: "Constrained optimisation", title: "Why a vanishing barrier still pushes back",
+    summary: "Turn down a logarithmic barrier and its force dies away at every fixed point. Follow the minimum instead and the force can stay finite.", related: "springs",
+  },
+  {
     slug: "precision", field: "Floating point", title: "When smaller steps erase drag",
     summary: "A spacecraft loses speed over a day. Divide the day into enough steps and the calculated loss vanishes.", related: "horizon",
   },
