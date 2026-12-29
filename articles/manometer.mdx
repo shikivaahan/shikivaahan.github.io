@@ -1,0 +1,61 @@
+import Bench from '../app/manometer/Bench'
+
+The two scales on the manometer were quite different. I could read the liquid level to about half a division on a ruler marked every 2 mm. The angle marks were in pencil, a degree apart and awkward to see. I allowed a whole division either way on that scale.
+
+I had to put the angle back into the error calculation. Once it's there, it changes how I'd set up the instrument in the first place. Given enough room on the ruler, why wouldn't I lay the tube almost flat and make a small pressure difference much easier to see?
+
+## One pressure, three distances
+
+For a new design calculation, take air of density 1.225 kg/m³ moving at 20 m/s. Its dynamic pressure, half the density times the speed squared, is **245 Pa**. That's the difference an ideal Pitot-static probe would pick up in incompressible flow. I don't need the absolute pressure in the tunnel.
+
+Apply that difference across a water manometer. Give it a reservoir so wide that its level hardly moves. Each millimetre of vertical rise supports 9.81 Pa, the weight per unit area of a millimetre of water at 1,000 kg/m³ under gravity of 9.81 m/s². Ignore the weight of the air and any change in capillary rise. The water has to climb **24.97 mm**, whatever route it takes.
+
+Stand the tube upright and that's the distance to read. At 30° above horizontal it takes nearly 50 mm along the tube to climb the same height. At 10° it takes 144 mm. A millimetre of reading error now costs only 1.70 Pa instead of 9.81 Pa.
+
+Try the three settings with the pencil marks, then give the angle scale ten times the accuracy. The tilt control sets the **true** angle. The limit says how far the angle written down can be from that setting. I've allowed 200 mm of usable travel from the initial mark.
+
+<Bench />
+
+At 10°, using 9° in the calculation would already turn 245 Pa into about 221 Pa, even if I read the distance perfectly. A degree is a substantial fraction of the slope of that tube.
+
+## What the two readings can cost
+
+Let $L$ be the final ruler reading minus the initial one, in millimetres. Write $k=9.81$ Pa/mm. The pressure difference is
+
+$$
+p=kL\sin\theta.
+$$
+
+If both readings are a millimetre too high, the subtraction removes the mistake. That's what happens with a fixed offset of the ruler zero. If I read one high and the other low, I can be out by **two** millimetres. A single angle error affects the whole displacement.
+
+At 30° the smallest pressure I could report comes from shortening the distance by 2 mm and using 29°. The largest comes from adding 2 mm and using 31°. That gives **228.04 to 262.47 Pa**. These are limits, rounded for display. Near vertical, I have to check whether the angle range includes 90° because that's where the sine reaches its maximum.
+
+The bars answer a different question. Suppose each reading error is independently and uniformly distributed between its limits. That's an extra assumption, particularly for the pencil marks. A uniform error between $-a$ and $a$ has mean square $a^2/3$. So the standard uncertainty in the difference is $u_L=\sqrt{2/3}$ mm. For the angle it's $u_\theta=(\pi/180)/\sqrt{3}$ **radians** with the original marks.
+
+For small errors, differentiate the pressure formula once with respect to each input. The two contributions to standard uncertainty are
+
+$$
+ k\sin\theta\,u_L
+ \quad\text{and}\quad
+ kL\cos\theta\,u_\theta.
+$$
+
+At 30° these are 4.00 and 4.28 Pa. Combining independent contributions by adding their squares and taking the square root gives **5.86 Pa**. That's an estimate of the spread, not a promise that the error stays within 5.86 Pa. At vertical the angle bar vanishes because the first derivative is zero. Even there a one-degree mistake still costs about 0.04 Pa.
+
+## Choosing the setting
+
+There's a trap in comparing angles. When estimating the effect of misreading an angle, I keep the measured length fixed. When choosing between instruments for the same pressure, I have to let that length change. Substituting $L=p/(k\sin\theta)$ makes the second contribution $p\cot\theta\,u_\theta$. It grows as I lower the tube.
+
+To find the minimum, put $x=\sin^2\theta$. The first-order pressure variance becomes
+
+$$
+u_p^2=(k u_L)^2 x+(p u_\theta)^2(1/x-1).
+$$
+
+Its derivative changes from negative to positive at $x=p u_\theta/(k u_L)$. I can use that answer only if the tube is long enough and $x$ is at most one. Here the travel limit requires $\sin\theta\ge 24.97/200$, or about 7.17° above horizontal.
+
+With the pencil marks, the minimum comes at **33.7°**. I'd be content with 30°. It costs less than a tenth of a pascal in standard uncertainty compared with 34°, and among whole-degree settings it actually gives the smallest worst-case error, taking the larger of the two departures from 245 Pa.
+
+With an angle limit of ±0.1°, I'd choose **10°** for minimum spread. Improve it another tenfold and the formula asks for 3.2°. That would take roughly 450 mm of ruler. I'd have to settle for 8° on this scale, or find space for a longer tube.
+
+All three choices are for one pressure. Before fitting a bank of tubes for [a wing survey](/gauge/), I'd first check the largest excursion in either direction. And if the whole bank shares one angle setting, taking more readings across the wing won't average away a mistake in that setting.

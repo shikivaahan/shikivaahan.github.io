@@ -97,6 +97,10 @@ export const notes = [
     summary: "Recovering an ellipse from ten positions without predicting where the satellite was at any particular time. A comparison with my discarded least-squares fit.", related: "thermometer",
   },
   {
+    slug: "manometer", group: "physics", field: "Metrology", title: "How far should I tilt a manometer?",
+    summary: "A shallower tube stretches the distance between two readings. A degree of error in the pencil marks can more than undo the gain.", related: "gauge",
+  },
+  {
     slug: "thermometer", field: "Statistical physics", title: "Taking a temperature from one snapshot",
     summary: "An old network experiment, 57 binary choices and seven independent cycles. How much can one frozen pattern tell us about the process that produced it?", related: "shape",
   },
