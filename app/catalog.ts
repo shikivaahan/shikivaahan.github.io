@@ -73,6 +73,10 @@ export const notes = [
     summary: "Enlarge the Moon’s orbit on a drawing and you can make it go backwards around the Sun. The first loop appears just as two speeds trade places.", related: "shape",
   },
   {
+    slug: "flyby", group: "physics", field: "Orbital mechanics", title: "Which speed survives a gravity assist?",
+    summary: "A probe arrives at 8 km/s and leaves at 8 km/s. Add the same arrow to both velocities and the probe can gain nearly 5 km/s.", related: "seasons",
+  },
+  {
     slug: "trust", field: "MEng research", title: "Which answer should a proof protect?",
     summary: "Two ways to evaluate a straight line disagree at zero. The answer worth keeping depends on what the caller meant.", related: "contracts",
   },

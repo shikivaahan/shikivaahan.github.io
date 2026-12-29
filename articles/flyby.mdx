@@ -1,0 +1,71 @@
+import Pass from '../app/flyby/Pass'
+
+Suppose a probe comes up from below the page at 8 km/s. A planet bends its path through 60 degrees. Far away on the other side, the probe is still doing 8 km/s.
+
+If that's the whole story, why bother sending a spacecraft out of its way to fly past a planet?
+
+I've left out who measured the 8 km/s. Imagine drawing the two velocity arrows on paper with their tails together. Put the tip of your pencil on the common tail. Both arrowheads are equally far from the pencil. **Move the pencil to the left** without touching the arrows. Now measure again.
+
+## Two origins for the same pair of arrows
+
+The planet is moving to the right at 12 km/s relative to the Sun. In the velocity drawing, that's the black arrow. Measure from its **head** for the speed relative to the planet, and from its **tail** for the speed relative to the Sun.
+
+Play the encounter once. Then switch from **Pass behind** to **Pass ahead**. The probe still approaches from below, with exactly the same incoming velocity. Which of the two speed readings should change at departure?
+
+<Pass />
+
+The black arrow carries the whole circle to the right. On the pass behind the planet, gravity turns the probe to the right too. The square ends up farther from the black arrow's tail than the round mark was. Fly ahead instead and the square moves closer to the tail. Its distance from the head stays exactly the same.
+
+At the initial setting the incoming solar speed is $\sqrt{12^2+8^2}=14.42$ km/s to two decimal places. The outgoing blue arrow has a horizontal component of $8\sin 60^\circ$ and a vertical component of $8\cos 60^\circ$. Add 12 to the horizontal component alone:
+
+$$
+\sqrt{(12+4\sqrt{3})^2+4^2}\approx19.35\ \text{km/s}.
+$$
+
+On the other pass the plus becomes a minus. The result is **6.46 km/s**. The same bend can serve as a brake.
+
+## Why the blue arrow overshoots the circle
+
+The 8 km/s is the *hyperbolic excess speed* $v_\infty$. It's what would remain if we let the probe climb away indefinitely under the planet's gravity alone. At any finite distance $r$ from the planet's centre the speed $u$ relative to the planet is higher. Conservation of energy per unit mass gives
+
+$$
+\frac{u^2}{2}-\frac{\mu}{r}=\frac{v_\infty^2}{2}.
+$$
+
+Use **Inbound** and **Outbound** to compare points at the same radius. Their blue speeds agree with each other, but neither is 8. Pick two arbitrary points on opposite sides of the encounter and even that agreement generally disappears.
+
+At **Closest approach** the radial speed reads zero just as the blue arrow reaches its greatest length. Watch the dashed line from the planet. Its length has stopped changing for an instant, but its direction is changing rapidly. Differentiating the position $r\hat{\mathbf e}_r$ gives
+
+$$
+\mathbf u=\dot r\,\hat{\mathbf e}_r+r\dot\theta\,\hat{\mathbf e}_\theta.
+$$
+
+Only the first term vanishes. These two rotating directions describe **one** observer's velocity measurement. Switching to the Sun's observer requires adding the planet's velocity, not turning the axes.
+
+## How much can the planet turn the probe?
+
+Move the closest radius outwards. The square slides back towards the round mark. The turn isn't a free choice once the arrival speed and closest radius are set.
+
+For a hyperbola of eccentricity $e$, write $r=p/(1+e\cos\theta)$ with the angle measured from closest approach. There $p=r_p(1+e)$. Angular momentum gives $p=(r_p u_p)^2/\mu$, where $u_p$ is the speed there. Substituting the energy equation gives
+
+$$
+e=1+\frac{r_p v_\infty^2}{\mu}.
+$$
+
+At infinity the denominator of the orbit equation tends to zero, so $\cos\theta_\infty=-1/e$. The incoming velocity points *opposite* the incoming radius, while the outgoing velocity points along the outgoing radius. The turn is therefore $2\theta_\infty-\pi=2\arcsin(1/e)$.
+
+The illustration uses a hypothetical planet of radius 6,000 km with gravitational parameter $\mu=640{,}000\ \mathrm{km^3/s^2}$. At $r_p=10{,}000$ km this gives $e=2$ and the 60 degree turn. Even skimming the surface of this airless sphere would only give about 77.4 degrees. A drawing that simply reverses the blue arrow promises too much.
+
+## Who pays for the extra speed?
+
+In this short-encounter approximation we join two Sun-centred orbits at the same solar distance, using one planet velocity $\mathbf V$ throughout. We use the two limiting planet-relative velocities $\mathbf u_-$ and $\mathbf u_+$ at that join. We don't actually follow the probe to infinity in the Solar System.
+
+The solar potential cancels in the comparison. Expand the two squared speeds and the equal blue lengths cancel too. The change in solar orbital energy per kilogram is
+
+$$
+\Delta\varepsilon=\mathbf V\cdot(\mathbf u_+-\mathbf u_-).
+$$
+
+So the two passes give opposite **energy** changes, about $+83.1$ and $-83.1$ MJ/kg, even though the changes in **speed** are quite different. The quantity to watch is how far the square moves horizontally from the round mark.
+
+In a real encounter the probe pulls on the planet as well. When the probe gains orbital energy the planet loses it, with a minute change in speed because of its enormous mass. The drawing neglects that recoil, solar tides during the pass, drag and thrust. It can show the probe's gain without resolving the planet's loss.

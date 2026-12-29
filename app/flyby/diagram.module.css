@@ -1,0 +1,24 @@
+.diagram { container-type: inline-size; }
+.options, .views { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: center; }
+.options { border-bottom: 1px solid var(--line); margin-bottom: 1rem; }
+.options > div, .jump { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 1rem; }
+.options b { float: right; }
+.diagram button { color: var(--blue); text-decoration: underline; text-underline-offset: .24em; }
+.diagram button:hover { color: var(--ink); }
+.diagram button[aria-pressed="true"] { color: var(--ink); text-decoration-thickness: 3px; font-weight: 650; }
+.views { text-align: center; font-size: .875rem; }
+.views svg { display: block; width: 100%; max-width: 20rem; margin: auto; }
+.blue { color: var(--blue); font-weight: 600; }
+.rust { color: #a23e1a; font-weight: 600; }
+.clock { display: grid; grid-template-columns: auto minmax(0, 1fr) 5.6rem; align-items: center; gap: .75rem; text-align: right; margin-top: 1.25rem; }
+.clock button { background: var(--blue); color: white; text-decoration: none; width: 5rem; border-radius: .25rem; font-weight: 600; }
+.clock button:hover { color: white; background: var(--ink); }
+.result { display: grid; gap: .15rem; border-top: 1px solid var(--line); padding-top: .85rem; margin-top: .5rem; text-align: center; }
+@container (max-width: 36rem) {
+  .options, .views { grid-template-columns: 1fr; }
+  .options { gap: .5rem; }
+  .views svg { max-width: 15rem; }
+  .jump, .clock { gap: .5rem; }
+  .clock { grid-template-columns: auto minmax(0, 1fr) 4.9rem; }
+  .clock button { width: 4rem; }
+}
