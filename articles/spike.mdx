@@ -1,0 +1,57 @@
+import Vortex from '../app/spike/Grid'
+
+My first objection to the idea of a velocity blowing up was to draw a control volume round it. Somewhere in that box the kinetic energy per cubic metre is going through the roof. Where is all the extra energy coming from?
+
+I was doing something quite reasonable for a computer program. I was giving the velocity a whole grid cell to occupy.
+
+## The price of one fast cell
+
+Suppose a calculation represents the fluid in each cube of side $h$ by a single velocity. At constant density $\rho$, the fastest cube alone contributes $\tfrac12\rho h^3 U_{\max}^2$ to the calculated kinetic energy. If the budget for the entire grid is $E$, then
+
+$$
+U_{\max}\leq\sqrt{\frac{2E}{\rho h^3}}.
+$$
+
+On a fixed grid my objection works. Halve the mesh spacing, though, and the same budget permits a speed $\sqrt{8}$ times as large. I can't take the speed limit with me as I refine the grid.
+
+There's a second difficulty. Even if the program starts with the *exact* mean velocity in every cell, how much kinetic energy does that give it?
+
+## A vortex that fits between the faces
+
+Take a box of fluid circulating anticlockwise about a vertical axis. The flow dies away to zero at all six faces. The mean velocity of the whole box is zero: for every bit of fluid moving to the left there's another moving to the right. A program given just that one vector would start with still water.
+
+Cut the box in half along each of the three axes. Now the eight cells can disagree about which way the water is going. For the particular vortex below they recover about 40% of its kinetic energy.
+
+Leave **two cells along each edge** and halve the width of the vortex. I've made the fluid at corresponding points move twice as fast. Watch what happens to the fastest cell mean.
+
+<Vortex />
+
+The **length of each cell's mean velocity vector** falls by a factor of four. Twice the velocity acts over one eighth of the volume. Square that mean and the grid now sees only a sixteenth of the energy it saw before.
+
+The actual kinetic energy falls by just half: four times the energy density in one eighth of the space. So the fraction captured falls from 40.2% to 5.0%. Go up to four cells along each edge and the 40.2% comes back. It's the number of cells *across the vortex* that matters here.
+
+For a cell of volume $V$ with mean velocity $\bar u$, the exact account is
+
+$$
+\int_V |u|^2\,dV = V|\bar u|^2 + \int_V |u-\bar u|^2\,dV.
+$$
+
+The cross term integrates to zero. Multiply by $\rho/2$ and the last term is precisely what went missing. A solver that keeps an independent energy variable can retain information that a velocity average discards. This experiment isolates the averaging step, before the solver has taken even one time step.
+
+### Reproducing the calculation
+
+I used the cube $[-1,1]^3$, unit density and a dimensionless width fraction $a$. Write $X=x/a$, $Y=y/a$, $Z=z/a$. Set $f(s)=(1-s^2)^2$ for $|s|\leq1$ and zero outside. The velocity is
+
+$$
+u=\frac{f(Z)}{a}\big(f(X)f'(Y),-f'(X)f(Y),0\big).
+$$
+
+The two terms in the divergence cancel inside the moving region and the velocity vanishes continuously at its boundary. Each component is a product of three one-dimensional factors, so its cell average is the product of their averages. The figure integrates the polynomials exactly apart from rounding. For comparison the full kinetic energy is $a(256/315)^2(256/105)$, since the integrals of $f^2$ and $(f')^2$ over the line are $256/315$ and $256/105$ respectively.
+
+## How steep a spike would exhaust the budget?
+
+Those were different vortices, each with a finite peak. To test a single unbounded profile, suppose the speed at distance $r$ from a point scales as $r^{-p}$. Compare the spherical shell from radius 1 to ½ with the next one in, from ½ to ¼. Every length halves. The volume falls eightfold and the squared speed at corresponding points grows by $2^{2p}$. Each successive shell therefore costs $2^{2p-3}$ times the previous one.
+
+For $p=1$, if the outer shell costs a joule, all the infinitely many shells inside it together cost **one more joule**. At $p=3/2$ each costs another whole joule. Stop at radius $\varepsilon=2^{-n}$ and the bill is $n=\log_2(1/\varepsilon)$ joules. Steeper profiles cost still more.
+
+This is a test of a speed profile, not a prediction that a fluid will develop one. Even the energy inside a fixed control volume can change as fluid crosses its boundary or stresses do work. Give me the stronger assumption of a fixed upper bound on that energy and I can rule out the second profile. To rule out the first I'd have to use something else about how the flow evolves.

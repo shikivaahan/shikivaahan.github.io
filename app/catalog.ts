@@ -37,6 +37,10 @@ export const notes = [
     summary: "A tiny change to the position of the Sun sent two predictions apart. Removing the shortcut under test left a harder problem: the reference calculation failed its own check.", related: "precision",
   },
   {
+    slug: "spike", group: "mathematics", field: "Fluid mechanics", title: "How much energy does a velocity spike cost?",
+    summary: "Halve the width of a vortex and double its speed. Its kinetic energy falls by half. A calculation using the mean velocity in each grid cell can lose much more.", related: "springs",
+  },
+  {
     slug: "trust", field: "MEng research", title: "Which answer should a proof protect?",
     summary: "Two ways to evaluate a straight line disagree at zero. The answer worth keeping depends on what the caller meant.", related: "contracts",
   },

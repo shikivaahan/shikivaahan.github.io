@@ -1,0 +1,15 @@
+.experiment { container-type: inline-size; }
+.layout { display: grid; gap: 1rem; align-items: center; }
+.layout svg { width: min(100%, 20rem); justify-self: center; }
+.layout fieldset { border: 0; padding: 0; margin: 0 0 .8rem; }
+.layout legend { margin-bottom: .25rem; font-weight: 500; }
+.layout button { min-width: 2.75rem; color: var(--blue); }
+.layout button:hover { text-decoration: underline; text-underline-offset: .2em; }
+.layout button[aria-pressed="true"] { background: var(--blue); color: white; }
+.result { border-top: 1px solid var(--line); padding-top: .75rem; }
+.result strong { display: block; margin-top: .4rem; color: var(--blue); }
+.track { margin: .35rem 0; background: var(--line); }
+.track div { background: var(--blue); height: .6rem; }
+@container (min-width: 31rem) {
+  .layout { grid-template-columns: 1fr minmax(14rem, .85fr); gap: 1.5rem; }
+}
