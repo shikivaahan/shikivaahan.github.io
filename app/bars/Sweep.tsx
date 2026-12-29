@@ -88,7 +88,7 @@ export function Scan() {
     </div>
     <div className={css.message} aria-live="polite">{message}</div>
     <div className={css.buttons}>
-      <button type="button" onClick={clock.playing ? clock.pause : clock.play}>{clock.playing ? 'Pause' : done ? 'Replay' : 'Play'}</button>
+      <button type="button" onClick={clock.playing ? clock.pause : done ? clock.restart : clock.play}>{clock.playing ? 'Pause' : done ? 'Replay' : 'Play'}</button>
       <button type="button" disabled={!step} onClick={() => clock.seek((step - 1) / last)}>Back</button>
       <button type="button" disabled={done} onClick={() => clock.seek((step + 1) / last)}>Next</button>
       <span>{step + 1} of {frames.length}</span>
