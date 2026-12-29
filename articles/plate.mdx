@@ -1,0 +1,96 @@
+import Edge from '../app/plate/Edge'
+
+Hold a ruler flat against the edge of a table. Lift the right end a little, leaving the left end where it was. You've changed the slope of the ruler. Now try to change that slope while keeping **every point** of the ruler at its old height.
+
+That impossible instruction is easy to miss in the equations for a thin plate. Cut through the plate and the material on one side can push the other side up, bend it or twist it. At a free edge there's nothing on the other side. I'd have set all three to zero: the transverse shear, the bending moment and the twisting moment.
+
+Kirchhoff–Love plate theory gives only two conditions along the edge. The one I couldn't account for was the twist.
+
+## A row of little couples
+
+Look straight along the outward normal of an edge, from the outside facing in. The edge runs left to right. A bending moment tips the plate about the edge itself. A twisting moment turns the edge like the hands of a clock, about an axis pointing out towards you. Both axes lie in the plane of the undeformed plate.
+
+Take a metre of edge and mark off four equal lengths. Give each a clockwise twisting moment of 4 newton metres **per metre**. That's 1 N m on each quarter metre. A 4 N lift at its left end and a 4 N push down at its right give exactly that couple.
+
+<Edge />
+
+With uniform twist, the last push down on one piece coincides with the first lift on the next. Remove all three pairs. The two forces left are a metre apart and still give the full 4 N m.
+
+Now choose **Rising**. At the first join there's a 2 N push down and a 3 N lift. The join keeps 1 N upwards. So do the next two. At the far right there's a 5 N push down, just enough to balance those three lifts and the 2 N lift at the start.
+
+Each piece in this experiment has a constant twist per unit length. Where that quantity jumps, a force appears. Let it change smoothly instead and the force spreads out along the edge.
+
+## Why a pair of forces is enough
+
+Matching total force and moment would be a poor argument on its own. Press down on the middle of a flexible ruler and support it at both ends. The forces balance perfectly and the ruler still bends.
+
+The stronger test is to give the edge **any** small imaginary displacement and check that the two descriptions do the same work. Call the upward displacement $v$, and measure distance $s$ to the right. On a piece from $a$ to $b$, the two end forces do work $T v(a)-T v(b)$, where $T$ is the clockwise twist per unit length. But
+
+$$
+T v(a)-T v(b)=-\int_a^b T\,\partial_s v\,ds
+$$
+
+for constant $T$. The minus sign is worth checking: lifting the right end gives a positive slope, turning **against** the clockwise couple. This equality holds even if the edge bows between the marks.
+
+In the thin plate model, a short line through the thickness that starts perpendicular to the middle surface stays perpendicular as the plate bends. So the rotations are fixed by the slopes. If I prescribe the height all along the edge, I've already prescribed its slope **along** the edge. I can still tip the plate about that line and change the slope **across** it.
+
+Write $n$ for the outward in-plane normal. With $Q_n$ positive upwards and the moment signs fixed by the following work expression, the edge contribution is
+
+$$
+\int_a^b \big(Q_n v-M_{nn}\partial_n v-T\partial_s v\big)\,ds.
+$$
+
+Here $T=M_{ns}$, the twisting component of the plate moment tensor. Integrate its term by parts, this time allowing $T$ to vary:
+
+$$
+-\int_a^b T\partial_s v\,ds
+=\int_a^b (\partial_s T)v\,ds + T(a)v(a)-T(b)v(b).
+$$
+
+Away from the ends, I can choose the height change $v$ and the outward slope change $\partial_n v$ independently. For an unloaded free edge the coefficient of each must vanish:
+
+$$
+M_{nn}=0,\qquad \underbrace{Q_n+\partial_s M_{ns}}_{\text{effective shear}}=0.
+$$
+
+The derivative turns newtons into newtons per metre, just the units of $Q_n$. A rising twist needs a downward shear. Counting integration constants for a whole rectangular plate would miss the point: the two independent choices here are **functions** along its boundary.
+
+## A free edge with nonzero shear
+
+Here's a way to check that the distinction matters. Take an isotropic plate occupying the $x<0$ side of a straight edge, with $s=y$ along it. Write $D$ for the constant bending stiffness, $\nu$ for Poisson's ratio and $w$ for upward deflection. In the convention above,
+
+$$
+\begin{aligned}
+M_{xx}&=-D(w_{xx}+\nu w_{yy}),\\
+M_{xy}&=-D(1-\nu)w_{xy},\\
+Q_x&=\partial_x M_{xx}+\partial_y M_{xy}.
+\end{aligned}
+$$
+
+Try a cubic on a small patch, with $c$ a small amplitude in inverse square metres:
+
+$$
+w=c\left(xy^2-\frac{2-\nu}{3}x^3\right).
+$$
+
+All fourth derivatives vanish, so it satisfies the unloaded plate equation $D\nabla^4 w=0$. Both pure second derivatives vanish on $x=0$, giving zero bending moment there. But $w_{xy}=2cy$, and substitution gives
+
+$$
+Q_x=2Dc(1-\nu),\qquad \partial_y M_{xy}=-2Dc(1-\nu).
+$$
+
+The edge passes both tests. Requiring $Q_x=0$ separately would reject it. This is a local example: the other boundaries of a finite patch would need appropriate loads or restraints.
+
+## The last push at a corner
+
+Walk round the plate keeping the interior on your left. Each edge finishes with a force $-T$ and the next begins with $+T$. At a corner their sum is
+
+$$
+F_{\rm corner}=T_{\rm outgoing}-T_{\rm incoming}.
+$$
+
+Use the local outward normal and forward tangent on **each** side. At the top right of a rectangle the right edge gives $T=M_{xy}$ and the top edge gives $T=-M_{yx}$. For a smooth symmetric moment field that's a corner force of $-2M_{xy}$, even though the Cartesian components haven't jumped at all. The axes have turned.
+
+At a freely moving, unloaded corner this coefficient must vanish too. A restraint can supply a reaction instead. On a smooth closed boundary with continuous twist the endpoints of the walk simply cancel.
+
+All this concerns small-deflection plate bending. It doesn't give the detailed three-dimensional stresses near a sharp corner. And in a shear-deformable Reissner–Mindlin plate the cross-section rotations can vary independently of the slopes. There the opening experiment changes: you can hold the edge heights fixed and still rotate the material through the thickness. The shear and both moments then have separate work terms and separate free-edge conditions.

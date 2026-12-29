@@ -17,6 +17,10 @@ export const notes = [
     summary: "At Mach one the sound is as far behind as it will ever be. Follow a single pulse until it catches up, then ask how much of it survives.", related: "gauge",
   },
   {
+    slug: "plate", group: "physics", field: "Plate bending", title: "Where did the third free-edge condition go?",
+    summary: "A free plate edge seems to need three boundary conditions. Replace each twist by a pair of forces and watch what survives at the corners.", related: "springs",
+  },
+  {
     slug: "propagator", field: "Software design", title: "Why I built an orbital propagator",
     summary: "What STK already offered, how to enter a two-sided sail and why I wanted one calculation to supply both the push and the twist.", related: "atmosphere",
   },

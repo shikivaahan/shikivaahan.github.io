@@ -1,0 +1,44 @@
+figure.edge[data-animation] {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  font-variant-numeric: tabular-nums;
+}
+.edge svg {
+  display: block;
+  width: 100%;
+  fill: currentColor;
+  font-size: 15px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .25rem;
+}
+.edge input { flex: 1; min-width: 0; }
+.edge button {
+  min-height: 2.8rem;
+  padding: .3rem .55rem;
+  color: var(--blue);
+  font-weight: 560;
+}
+.edge button[aria-pressed="true"] {
+  color: var(--ink);
+  box-shadow: inset 0 -2px var(--blue);
+}
+.edge .play {
+  background: var(--blue);
+  color: white;
+  border-radius: .25rem;
+  min-width: 5rem;
+}
+@media (hover: hover) {
+  .edge button:hover { background: var(--wash); }
+  .edge .play:hover { background: #17398d; }
+}
+@media (max-width: 32rem) {
+  .edge button { padding-inline: .2rem; }
+  .edge svg { font-size: 17px; }
+}
