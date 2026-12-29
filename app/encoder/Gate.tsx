@@ -68,8 +68,9 @@ export default function Gate() {
       <p>{fmt(m.count)} {m.count === 1 ? "edge" : "edges"} inside the gate at {fmt(m.step)} RPM per count.</p>
     </div>
     <div className={styles.measurement}>
-      <strong>Time: {fmt(m.low)}{m.short !== m.long && ` or ${fmt(m.high)}`} RPM</strong>
-      <p>{fmt(m.short)}{m.short !== m.long && ` or ${fmt(m.long)}`} clock ticks over {Number(m.span.toPrecision(5))} µs.</p>
+      <strong>{fmt(m.short)} ticks: {fmt(m.high)} RPM</strong>
+      {m.short !== m.long && <strong className="block">{fmt(m.long)} ticks: {fmt(m.low)} RPM</strong>}
+      <p>True interval: {Number(m.span.toPrecision(5))} µs.</p>
     </div>
     <figcaption>The shaded gate counts blue marks, excluding an edge exactly at the start and including one at the end. {m.width > 8 && "The double slash cuts out the middle of the gate. "}Shift the stream by one gap in slow motion. The timer below works independently of the gate and shows all possible readings for a 10 MHz clock.</figcaption>
   </figure>;
