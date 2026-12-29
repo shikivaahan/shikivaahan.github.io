@@ -1,5 +1,12 @@
 export const site = "https://shikivaahan.github.io";
 
+const shelves = {
+  records: "Records and reasoning",
+  physics: "Physical puzzles",
+  mathematics: "Mathematical investigations",
+  field: "Evidence in the field",
+};
+
 export const notes = [
   {
     slug: "eclipse", field: "Orbital mechanics", title: "Why would a solar sail want an eclipse?",
@@ -79,37 +86,48 @@ export const notes = [
   },
   {
     slug: "dependencies", field: "Proof translation", title: "The declarations nobody wrote",
+    group: "records",
     summary: "Extracting a textbook for translation from Rocq to Lean. One parser has a single prerequisite, four or thirty-five, depending on what you need the graph for.", related: "contracts",
   },
   {
     slug: "labels", field: "Language models", title: "Which word is false?",
+    group: "records",
     summary: "Two pumps start half an hour apart. Three annotators agree on the facts and give the word ‘at’ different labels.", related: "sparse",
   },
   {
     slug: "sparse", field: "Machine reasoning", title: "How much reasoning do I need to see?",
+    group: "records",
     summary: "An explanation took 196 tokens. My shorthand took 6,078. Looking back at the cost of SparseIR and two wrong answers its checker accepted.", related: "labels",
   },
   {
     slug: "joins", field: "Data engineering", title: "An outer join in pieces",
+    group: "records",
     summary: "Three ways to split two large tables give three wrong answers. The deciding question is when you can call a row unmatched.", related: "replay",
   },
   {
     slug: "replay", field: "Data engineering", title: "The first snapshot wins",
+    group: "records",
     summary: "A change to one field in a data feed turns a passing unit test into a recipe for discarding every later snapshot.", related: "joins",
   },
   {
     slug: "seasons", field: "Solar geometry", title: "Where two summers become one",
+    group: "physics",
     summary: "At 20° north the Sun passes overhead twice a year. Neither day gets the most sunlight. Noon, daily energy and temperature give three different boundaries.", related: "signal",
   },
   {
     slug: "signal", field: "Heat transfer", title: "Can heat carry a message faster than light?",
+    group: "physics",
     summary: "The heat equation says the far end warms up immediately. Suppose I give you a thermometer with as many decimal places as you like.", related: "heat",
   },
   {
     slug: "duct", field: "Gas dynamics", title: "Acceleration in a pipe with friction",
+    group: "physics",
     summary: "The wall always pulls backwards. Work out what the air on either side of a section does and the net force changes sign at the speed of sound.", related: "gauge",
   },
-] as const;
+] as const satisfies readonly {
+  slug: string; field: string; title: string; summary: string; related: string;
+  group?: keyof typeof shelves;
+}[];
 
 export type Slug = (typeof notes)[number]["slug"];
 export function note(slug: Slug) {
@@ -147,7 +165,7 @@ export const collections = [
   },
 ] satisfies Array<{ slug: "space" | "verification" | "measurements" | "numerics"; title: string; summary: string; introduction: string; route: (string | [Slug, string])[]; entries: Slug[] }>;
 
-export const essays = [
-  { id: "records", heading: "Records and reasoning", entries: ["dependencies", "labels", "sparse", "joins", "replay"] },
-  { id: "physics", heading: "Physical puzzles", entries: ["seasons", "signal", "duct"] },
-] satisfies Array<{ id: string; heading: string; entries: Slug[] }>;
+export const essays = Object.entries(shelves).map(([id, heading]) => ({
+  id, heading,
+  entries: notes.filter(n => "group" in n && n.group === id).map(n => n.slug),
+})).filter(group => group.entries.length);
