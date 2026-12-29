@@ -70,7 +70,7 @@ export const notes = [
   },
   {
     slug: "tyres", group: "mathematics", field: "Discrete calculus", title: "The lap that changes nothing",
-    summary: "Two cars set identical lap times when they’re furthest apart on the clock. Give one a three-second head start and a search for a tie runs forever.", related: "labels",
+    summary: "Two cars set identical lap times when the car on soft tyres has its largest lead. Give it a three-second head start and a search for a tie runs forever.", related: "labels",
   },
   {
     slug: "torque", group: "physics", field: "Orbital mechanics", title: "Which zero switches off the air?",
