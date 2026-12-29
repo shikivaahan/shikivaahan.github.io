@@ -1,0 +1,49 @@
+import TwoTurns from '../app/quaternion/TwoTurns'
+
+My sail was supposed to spin. That made one piece of advice about simulating it particularly awkward: keep the quaternion on the same half of the sphere. What was I supposed to do when the spin carried it across the equator?
+
+I was worried I'd left a safeguard out of the equation that advances the sail's orientation. To see what adding it would do, take away the orbit, sunlight and torques. Look straight down the spin axis and put a blue dot on one corner of a square sail. Now even a quarter turn is easy to spot.
+
+## The corner travels twice as fast
+
+A unit quaternion has four coordinates whose squares add to one. For this spin only two are in use. Call them $w$ and $z$. They give a point on a circle, with $w$ measured to the right and $z$ upwards. Start at $(1,0)$.
+
+Play the two turns. When the corner first comes home, check where the **blue dot on the other circle** has got to. Then compare 179° with 181° and watch the open square.
+
+<TwoTurns />
+
+The blue dot takes **two turns of the sail** to get home. At the end of the first it's at $(-1,0)$. The distance between the two records is 2, the entire diameter. The error in orientation is zero.
+
+Here's where that factor of two comes from. I use an active rotation, taking a vector fixed in the sail to its direction in space. Write the quaternion as $q=w+z\mathbf k$, with $\mathbf k$ along the spin axis. The marked corner starts along $\mathbf i$. To rotate it, multiply on the left by $q$ and on the right by its inverse, $w-z\mathbf k$. Using $\mathbf k\mathbf i=\mathbf j$ and $\mathbf i\mathbf k=-\mathbf j$ gives
+
+$$
+q\mathbf i q^{-1}=(w^2-z^2)\mathbf i+2wz\mathbf j.
+$$
+
+Put $w=\cos u$ and $z=\sin u$. The corner points along $(\cos 2u,\sin 2u)$. So for an angle $\theta$ turned by the sail, the dot goes round by $u=\theta/2$.
+
+Changing both signs leaves both terms in the answer alone. In fact, for **any** vector the two minus signs in $(-q)\mathbf v(-q)^{-1}$ cancel. This is why a change of quaternion sign alone cannot reverse the thrust in a calculation that rotates the sail normal correctly.
+
+## Two meanings of staying on the same side
+
+The open square obeys a fixed rule: keep $w$ nonnegative. At zero I let the blue dot decide the tie. Just after 180° the square has to move from near the top of the circle to near the bottom. The sail carries on smoothly. Taking differences of the square's coordinates to estimate a rate would give an enormous spike, and sampling more often would make the spike taller.
+
+A different rule compares each reading with the **previous** one. Suppose the only records available are those squares at 179° and 181°. Negate the second quaternion and it's right beside the first. In general, for unit readings $p$ and $q$, the squared distance is $2-2p\cdot q$. Choose the sign of $q$ that makes the dot product positive and interpolate along the short arc. Here the midpoint puts the corner at 180°, exactly where it belongs.
+
+That choice assumes something about the motion. For this steady spin it's justified if the sail turns less than 180° between readings. At 180° the two arcs tie. If I save a reading every 270°, the short arc shows a **backwards** quarter turn each time. Save one per revolution and the replay stands still. No choice of signs can recover those missing turns from orientations alone. That's why the animation uses the accumulated angle, not an interpolation between its endpoints.
+
+## A unit quaternion can still run slow
+
+For a constant spin rate $\omega$, differentiating the half-angle formula gives
+
+$$
+(\dot w,\dot z)=\tfrac{\omega}{2}(-z,w).
+$$
+
+The derivative is tangent to the circle everywhere, including at $w=0$. There's no missing sign instruction there. But a numerical step along a tangent can end up outside the circle.
+
+Take one forward Euler step of length $h$ from $(1,0)$. It lands at $(1,a)$, where $a=\omega h/2$. Dividing by its length puts the point back on the circle without changing its direction. The sail has now turned through $2\arctan a$ radians instead of $2a$.
+
+For example, aim for a revolution in twelve equal steps. Each should turn the sail by 30°. With $a=\pi/12$ each normalised step gives about 29.34°. The same construction repeats from every starting direction, so the corner finishes nearly **8° short**. Every saved quaternion has length one.
+
+That's a test I'd use on a propagator: prescribe the rate and compare the marked corner with its known direction **throughout** the turn. Checking the length would miss the lag. Checking only the final orientation would even let a sail that never moved pass.

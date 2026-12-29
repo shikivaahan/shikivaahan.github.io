@@ -1,0 +1,33 @@
+.turns svg {
+  display: block;
+  width: min(100%, 36rem);
+  margin: auto;
+  font-size: 16px;
+  fill: currentColor;
+}
+.row, .player {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .25rem;
+  max-width: 36rem;
+  margin: .75rem auto 0;
+}
+.player {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr) 3rem;
+  gap: .75rem;
+  text-align: right;
+}
+.turns button {
+  color: var(--blue);
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: .25rem;
+  padding: .25rem clamp(.3rem, 1.5vw, 1rem);
+  min-width: 2.75rem;
+  text-align: center;
+}
+.player button { background: var(--blue); color: white; padding-inline: 0; }
+.turns button:hover { border-color: var(--ink); text-decoration: underline; }

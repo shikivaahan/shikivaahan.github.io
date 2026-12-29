@@ -208,6 +208,10 @@ export const notes = [
     summary: "Two freezing days in May fit the calendar perfectly. Slide the dates across eighty years of Dutch weather records and see what else fits.", related: "seasons",
   },
   {
+    slug: "quaternion", group: "mathematics", field: "Rotations", title: "One turn from 1 to −1",
+    summary: "After a full turn the sail is back where it started. Its quaternion is as far from the starting value as it can get. Should the simulator change the sign?", related: "propagator",
+  },
+  {
     slug: "stability", field: "Control theory", title: "A clearance calculation for a stable system",
     summary: "One bound allows a disturbance of 1% of the clearance. The exact answer is closer to 3%. An accounting of the missing margin.", related: "springs",
   },
