@@ -34,11 +34,13 @@ At $N=40$ and $\sigma=0.625$, eleven waves grow: $k=29$ through $39$. The initia
 
 <Stencil />
 
+Try mode 39. It changes sign at all three settings. After eight steps, its amplitude is down to 1.6% of the original at $\sigma=0.4$, still at 97.6% at $\sigma=0.5$, and up to 25 times the original at $\sigma=0.625$. Counting the reversals would give exactly the same answer in all three cases.
+
 With exact samples and arithmetic the answer would converge on refinement for this particular input. There is no contradiction. Stability asks how the scheme treats perturbations outside that two-dimensional space too.
 
 ## Watching one pattern overtake another
 
-The first reconstruction follows the console run. It takes 256 steps to reach $T=0.1$. Start near step 96, then go back ten steps. Watch the two rods below the temperature curve. At 86 the growing waves together first exceed $0.01$ in maximum absolute temperature. The largest is **mode 37**, not 39.
+The first reconstruction follows the console run. It takes 256 steps to reach $T=0.1$. Play from step 64. For a while the dashed curve hides the numerical one almost perfectly. But look underneath, at the growing waves on their own scale. At step 86 they first exceed $0.01$ in maximum absolute temperature. The largest is **mode 37**, not 39.
 
 <Fields />
 
@@ -61,6 +63,8 @@ s_{N-r}(j)=(-1)^{j+1}\sin(r\pi j/N).
 $$
 
 Neighbouring nodes alternate under a slowly varying envelope. Mode 39 has one lobe, 38 has two and 37 has three. All eleven growing modes also have negative $G_k$, so each reverses sign every time step in the absence of further forcing. A regular two-step beat doesn't establish that a single wave dominates. Even a changing mixture can produce it.
+
+To see the competition without the flicker, select **Show envelopes**. I reverse the sign at every even node, then reverse the whole rod on odd steps. That undoes both alternations. A pure mode 37 now looks like three broad lobes that stay put. Watch the combined pattern instead. Its lobes change shape even though none of the individual waves can move.
 
 ## Reconstructing the three numbers
 

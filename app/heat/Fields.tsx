@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { memo, useMemo, useRef, useState } from "react";
+import { usePlayback } from "../usePlayback";
+import styles from "./Fields.module.css";
 import samples from "../../public/heat/samples.json";
 import pulses from "../../public/heat/pulse.json";
-import { evolve, modes, project, wave } from "./modes";
+import { bandShare, envelope, evolve, modes, project, wave } from "./modes";
 
 const accent = "#a24421";
 const blue = "var(--blue)";
@@ -136,7 +138,7 @@ function Rod({ values, scale, name }: { values: number[]; scale: number; name: s
 }
 
 export function Stencil() {
-  const [k, setK] = useState(37);
+  const [k, setK] = useState(39);
   const [sigma, setSigma] = useState(.625);
   const { gain, nodes } = wave(k, sigma);
   const next = nodes.map(v => gain*v);
@@ -156,15 +158,92 @@ export function Stencil() {
     <Rod values={next} scale={1.5} name="After" />
     <strong>G = {gain.toFixed(5)}</strong> · {gain === 0 ? "The wave vanishes." :
       `${gain < 0 ? "Signs flip" : "Signs stay the same"} and the amplitude ${Math.abs(gain) > 1 ? "grows" : "shrinks"}.`}
-    <figcaption>Each dot is one grid value. The strip underneath shows the same rod from above, with positive values in rust and negative ones in blue. Both rows use the same scale. At mode 39, change σ from 0.625 to 0.5. Does the sign still flip?</figcaption>
+    <div className={styles.traces}>
+      <strong>σ</strong><strong>Amplitude · steps 0–8</strong><strong>At 8</strong>
+      {[.4, .5, .625].map(ratio => {
+        const g = wave(k, ratio).gain;
+        const max = Math.max(1, g ** 8);
+        return <div key={ratio} className={styles.trace} data-selected={sigma === ratio}>
+          <span>{ratio}</span>
+          <svg viewBox="0 -30 180 60" height="60" width="100%" preserveAspectRatio="none"
+            role="img" aria-label={`Starting at one, multiply by ${g.toFixed(5)} each step.`}>
+            <path d="M0 0H180" stroke="var(--muted)" />
+            {Array.from({length:9}, (_, n) => {
+              const a = g ** n;
+              return <path key={n} d={`M${10 + 20*n} 0V${-27*a/max}`}
+                stroke={a < 0 ? blue : accent} strokeWidth="10" />;
+            })}
+          </svg>
+          <span>{size(g ** 8)}</span>
+        </div>;
+      })}
+    </div>
+    <figcaption>Each dot is one grid value. Both rods use the same scale. Rust is positive, blue negative. Below them, each sequence starts at one and uses its own fixed vertical scale. Compare the first and last bar within a row. These are equal step counts, not equal elapsed times.</figcaption>
   </figure>;
 }
 
 export default function Fields() {
+  const figure = useRef<HTMLElement>(null);
   const [run, setRun] = useState(0);
-  const [step, setStep] = useState(96);
-  const sigma = run === 2 || run === 3 ? 0.625 : 0.6249999999999999;
-  const u = evolve(samples[40][run < 3 ? run : 0], step, sigma, run === 4 ? -1 : 1);
+  const [smooth, setSmooth] = useState(false);
+  const player = usePlayback(figure, 48, { poster: (96 - 64) / 192 });
+  const step = 64 + Math.round(192 * player.progress);
+  const seek = (n: number) => player.seek((n - 64) / 192);
+  return (
+    <figure ref={figure} data-animation="heat-modes" className={styles.replay}>
+      <div style={{ ...row, justifyContent: "space-between" }}>
+        <label style={row}>
+          Run
+          <select value={run} onChange={e => { seek(step); setRun(+e.target.value); }}>
+            {runs.map((name, i) => <option key={name} value={i}>{name}</option>)}
+          </select>
+        </label>
+        <label>
+          <input type="checkbox" checked={smooth} onChange={e => setSmooth(e.target.checked)} /> Show envelopes
+        </label>
+      </div>
+      <div className={`${styles.controls} ${styles.transport}`}>
+        <button type="button" onClick={player.playing ? player.pause : player.play}>
+          {player.playing ? "Pause" : step === 256 ? "Replay" : "Play"}
+        </button>
+        <button type="button" disabled={step === 64} onClick={() => seek(step-1)}>−1 step</button>
+        <button type="button" disabled={step === 256} onClick={() => seek(step+1)}>+1 step</button>
+        <span>Step {step} · t = {(step / 2560).toFixed(5)}</span>
+        <input type="range" min={64} max={256} value={step} aria-label="Time step"
+          onChange={e => seek(+e.target.value)} />
+      </div>
+      <Snapshot run={run} step={step} smooth={smooth} />
+      <div className={styles.controls}>
+        <span>Jump to</span>
+        {[64, 86, 96, 121, 256].map(n => <button type="button" key={n}
+          aria-label={`Jump to step ${n}`} onClick={() => seek(n)}>{n}</button>)}
+      </div>
+      <figcaption>
+        Play advances four binary64 steps per second, starting at 64 on first play.
+        The temperature scale expands beyond ±1. The rods share a separate
+        scale, and the signed bars rescale to the largest amplitude at each step.
+        Show envelopes removes the alternating signs in space and time from
+        the two rods only. Try stepping once with it on, then once with it off.
+      </figcaption>
+    </figure>
+  );
+}
+
+const Snapshot = memo(function Snapshot({ run, step, smooth }: {
+  run: number; step: number; smooth: boolean;
+}) {
+  const history = useMemo(() => {
+    const sigma = run === 2 || run === 3 ? 0.625 : 0.6249999999999999;
+    const side = run === 4 ? -1 : 1;
+    let field = evolve(samples[40][run < 3 ? run : 0], 64, sigma, side);
+    const frames = [{ field, ...project(field) }];
+    for (let n = 65; n <= 256; n++) {
+      field = evolve(field, 1, sigma, side);
+      frames.push({ field, ...project(field) });
+    }
+    return frames;
+  }, [run]);
+  const { field: u, coeff, band, single, largest, leader } = history[step - 64];
   const t = (0.1 * step) / 256;
   const exact = u.map((_, j) =>
     j === 40
@@ -174,33 +253,11 @@ export default function Fields() {
           Math.exp(-9 * Math.PI ** 2 * t) *
           Math.sin((3 * Math.PI * j) / 40),
   );
-  const { coeff, band, single, largest, leader } = project(u);
   const bandScale = Math.max(peak(band), largest);
-  const energy = largest ** 2 / coeff.reduce((sum, a) => sum + a * a, 0);
+  const energy = bandShare(coeff, leader);
   const scale = Math.max(1, peak(u));
   return (
-    <figure>
-      <label style={row}>
-        Run
-        <select value={run} onChange={(e) => setRun(Number(e.target.value))}>
-          {runs.map((name, i) => (
-            <option key={name} value={i}>
-              {name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label style={{ display: "block", marginTop: 12 }}>
-        Step {step} of 256 · t = {t.toFixed(5)}
-        <input
-          type="range"
-          min={64}
-          max={256}
-          value={step}
-          aria-label="Time step"
-          onChange={(e) => setStep(Number(e.target.value))}
-        />
-      </label>
+    <>
       <Profile
         field={u}
         reference={exact}
@@ -212,8 +269,10 @@ export default function Fields() {
         Maximum error:{" "}
         <strong>{size(peak(u.map((v, j) => v - exact[j])))}</strong>
       </p>
-      <Rod values={band} scale={bandScale} name="Growing modes together" />
-      <Rod values={single} scale={bandScale} name={`Mode ${modes[leader]} alone`} />
+      <Rod values={smooth ? envelope(band, step) : band} scale={bandScale}
+        name={smooth ? "Combined envelope" : "Growing modes together"} />
+      <Rod values={smooth ? envelope(single, step) : single} scale={bandScale}
+        name={`Mode ${modes[leader]} ${smooth ? "envelope" : "alone"}`} />
       <strong>Signed amplitudes by mode k</strong>
       <div
         style={{
@@ -260,16 +319,45 @@ export default function Fields() {
         amplitude {size(coeff[leader])} · {(100 * energy).toFixed(1)}% of
         unstable energy
       </div>
-      <figcaption>
-        Binary64 updates from saved initial samples. The field scale expands
-        beyond ±1. The two rods share a separate scale so you can see the
-        stripes even before they spoil the solution. Bars share a zero line
-        and rescale to the largest absolute amplitude at each step.
-        Try one arrow-key step, then compare the first
-        two runs at step 256.
-      </figcaption>
-    </figure>
+      <Shares history={history} step={step} />
+    </>
   );
+});
+
+function Shares({ history, step }: { history: { coeff: number[] }[]; step: number }) {
+  const paths = useMemo(() => [37, 38, 39].map(k =>
+    history.map(({coeff}, i) =>
+      `${i ? "L" : "M"}${i} ${(100 - 100 * bandShare(coeff, k - 29)).toFixed(3)}`
+    ).join("")
+  ), [history]);
+  const colors = [blue, "var(--ink)", accent];
+  const x = step - 64;
+  return <div className={styles.shares}>
+    <strong>Share of unstable energy</strong>
+    <div style={row}>
+      {paths.map((_, i) => <span key={i} style={{color:colors[i]}}>
+        k = {37+i}: {(100 * bandShare(history[x].coeff, i+8)).toFixed(1)}%
+      </span>)}
+    </div>
+    <div className={styles.plot}>
+      <div><span>100%</span><span>50%</span><span>0%</span></div>
+      <svg width="100%" height="120" viewBox="0 -6 192 112" preserveAspectRatio="none"
+        role="img" aria-label="Energy shares of modes 37, 38 and 39 from step 64 to 256. Vertical line marks the current step.">
+        <path d="M0 0H192M0 50H192M0 100H192" stroke="var(--line)" />
+        {paths.map((d, i) => <path key={i} d={d} stroke={colors[i]} fill="none"
+          strokeWidth="2" strokeDasharray={i === 1 ? "5 3" : undefined} vectorEffect="non-scaling-stroke" />)}
+        <path d={`M${x} 0V100`} stroke="var(--ink)" vectorEffect="non-scaling-stroke" />
+        {colors.map((color, i) => {
+          const y = 100 - 100 * bandShare(history[x].coeff, i+8);
+          return <path key={i} d={`M${x} ${y}h.01`} stroke={color}
+            strokeLinecap="round" strokeWidth="8" vectorEffect="non-scaling-stroke" />;
+        })}
+      </svg>
+      <div style={{ gridColumn: 2, flexDirection: "row" }}>
+        <span>64</span><span>Step</span><span>256</span>
+      </div>
+    </div>
+  </div>;
 }
 
 const schemes = {

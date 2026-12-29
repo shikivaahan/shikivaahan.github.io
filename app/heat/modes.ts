@@ -31,3 +31,13 @@ export function project(u: number[]) {
   const single = basis[leader].map(v => coeff[leader] * v);
   return { coeff, band, single, largest, leader };
 }
+
+// Remove the carrier (-1)^(j+1) of a near-grid wave and the sign
+// reversal on odd steps. This changes signs only, never magnitudes.
+export function envelope(values: number[], step: number) {
+  return values.map((v, j) => (j + step) % 2 === 0 ? -v : v);
+}
+
+export function bandShare(coeff: number[], index: number) {
+  return coeff[index] ** 2 / coeff.reduce((sum, a) => sum + a * a, 0);
+}
