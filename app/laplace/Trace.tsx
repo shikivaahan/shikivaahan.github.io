@@ -41,7 +41,8 @@ export default function Trace() {
   const { play, pause, playing, progress, seek } = usePlayback(ref, 8, { poster: 0.75 });
   const [[sigma, omega], setPoint] = useState([1, 1]);
   const { X, Y, path, scale, integral, inverse, arcFraction } = useMemo(() => trajectory(sigma, omega), [sigma, omega]);
-  const time = progress * end;
+  const sample = Math.round(progress * 200);
+  const time = sample / 200 * end;
   const z = integral(time);
   const span = arcFraction(time, end);
   const status = sigma > 1 ? "Converges" : sigma < 1 ? "Grows without bound" : inverse ? "Circles the inverse" : "Grows linearly";
@@ -73,7 +74,7 @@ export default function Trace() {
               <text x="94" y="52">Diverges</text><text x="206" y="52" fill={blue}>Converges</text>
             </g>
             <path d="M144 131l12 12m0 -12l-12 12" stroke={rust} strokeWidth="2.5" />
-            <circle cx={38 + sigma * 112} cy={137 - omega * 54.5} r="8" fill={blue} stroke="white" strokeWidth="2" />
+            <circle cx={38 + sigma * 112} cy={137 - omega * 54.5} r="9" fill="none" stroke={blue} strokeWidth="3" />
           </svg>
           <div className="grid grid-cols-2 gap-5">
             <label>Real σ = {sigma.toFixed(2)}<input type="range" min="0" max="2" step="0.05" value={sigma} onChange={e => setPoint([e.target.valueAsNumber, omega])} /></label>
@@ -102,8 +103,8 @@ export default function Trace() {
       </div>
       <div className="mt-4 flex items-center gap-4 border-t border-[var(--line)] pt-3">
         <button className="w-20 bg-[var(--blue)] text-white hover:underline" onClick={playing ? pause : play}>{playing ? "Pause" : progress === 1 ? "Replay" : "Play"}</button>
-        <label className="flex flex-1 items-center gap-3"><span className="shrink-0">T = {(progress * 2).toFixed(2)}π</span>
-          <input type="range" min="0" max="200" value={Math.round(progress * 200)} aria-valuetext={`${(2 * progress).toFixed(2)} pi`} onChange={e => seek(e.target.valueAsNumber / 200)} />
+        <label className="flex flex-1 items-center gap-3"><span className="shrink-0">T = {(sample / 100).toFixed(2)}π</span>
+          <input type="range" min="0" max="200" value={sample} aria-valuetext={`${(sample / 100).toFixed(2)} pi`} onChange={e => seek(e.target.valueAsNumber / 200)} />
         </label>
       </div>
       <div className="flex flex-wrap gap-x-5 text-[var(--blue)]">
