@@ -1,0 +1,28 @@
+.choice, .controls, .orders, .orders > span:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem 1rem;
+}
+.choice { justify-content: space-between; font-weight: 600; }
+.controls { gap: .5rem; margin-top: 1rem; }
+.controls button { padding: .45rem .8rem; color: var(--blue); font-weight: 600; }
+.controls button:nth-child(-n+2) { flex: 1; background: var(--blue); color: white; }
+.controls button:disabled { background: transparent; color: var(--muted); font-weight: 400; }
+.controls button:enabled:hover { text-decoration: underline; }
+.ledger { margin-block: 1.25rem; text-align: center; background: white; }
+.ledger > div {
+  display: grid;
+  grid-template-columns: .8fr 1.3fr 1.3fr 1fr 1fr;
+  align-items: center;
+  min-height: 2.6rem;
+  border-bottom: 1px solid var(--line);
+}
+.ledger > div:first-child { color: var(--muted); }
+.ledger [data-lost=true] { background: #ffebd7; color: #77340b; }
+.orders { margin-top: .5rem; color: var(--muted); align-items: baseline; }
+.orders > span:last-child { flex: 1; }
+.orders b { color: var(--blue); }
+@media (max-width: 31rem) {
+  .controls button:nth-child(n) { flex: 1 0 45%; }
+}

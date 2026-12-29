@@ -354,6 +354,11 @@ export const notes = [
     summary: "Flip a coin to choose a game each turn. Whether you gain or lose in the long run depends on which score you show the dealer.", related: "quiet",
   },
   {
+    slug: "race", field: "Concurrency", title: "A race without a data race",
+    group: "records",
+    summary: "Two threads each add one. Find the first moment a final count of two becomes impossible, even though the counter still reads zero.", related: "trust",
+  },
+  {
     slug: "duct", field: "Gas dynamics", title: "Acceleration in a pipe with friction",
     group: "physics",
     summary: "The wall always pulls backwards. Work out what the air on either side of a section does and the net force changes sign at the speed of sound.", related: "gauge",

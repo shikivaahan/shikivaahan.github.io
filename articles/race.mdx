@@ -1,0 +1,33 @@
+import Scheduler from "../app/race/Scheduler";
+
+Two threads have each finished a job. Each owes a shared counter one increment. The counter starts at zero. By the time both threads have read it, a final answer of two can already be impossible. Neither thread has written anything yet.
+
+Doesn't safe Rust rule out races? It rules out a particular kind. A **data race** involves conflicting accesses to the same memory, at least one a write and at least one non-atomic, without the required ordering between them. The [safe Rust guarantee](https://doc.rust-lang.org/nomicon/races.html) assumes a sound implementation, including any unsafe code behind safe interfaces. It says nothing about what the counter owes us.
+
+## The first irreversible choice
+
+Give each thread two indivisible turns. First it reads the counter and keeps a private copy. Later it writes **its copy plus one**. All accesses are atomic. In fact, give them [sequential consistency](https://doc.rust-lang.org/std/sync/atomic/enum.Ordering.html#variant.SeqCst): here we can put all the turns in one order, respecting each thread's instructions, with every read seeing the most recent value. No other thread touches the counter.
+
+Start with A. Try each possible second turn. Watch which final totals disappear.
+
+<Scheduler />
+
+After A reads zero, a second turn for A puts one in the counter before B can read. A turn for B instead leaves two private copies of zero. From then on each thread can only write one. Even a perfectly fresh read was good for just the instant it happened.
+
+There are six schedules: choose two of the four positions for A, and B takes the rest. Only AABB and BBAA let the second reader see the first write. The other four all lose an update. That's a count of orders, not a failure probability. Nothing here makes the six orders equally likely.
+
+## What the counter should remember
+
+Let $w$ count the writes so far, including writes that left the value unchanged. It's a tally on paper, independent of the program. For a counter $c$ starting at zero, the invariant we'd like after every turn is
+
+$$
+c = w.
+$$
+
+A read preserves it. Suppose it still holds just before a write. If the writer saved $r$, the new counter will be $r+1$ and the new tally $w+1$. The proof needs **$r=w$ at the write**. Knowing that equality held at the read leaves a gap.
+
+Try giving only B an indivisible addition. The order ABA still fails: A reads zero, B adds one, A writes one. B's entire operation fits inside the gap. With more workers the counter can even go backwards. Let A read zero, let ten others add one apiece, then let A write one. Eleven writes have bought a count of one.
+
+Now give **every** writer an atomic read-modify-write, such as Rust's [`fetch_add`](https://doc.rust-lang.org/std/sync/atomic/struct.AtomicUsize.html#method.fetch_add). Each addition uses the value current at its own turn. Starting from $c=w=0$, every turn takes $(c,w)$ to $(c+1,w+1)$. By induction the equality holds for any number of turns, assuming no overflow.
+
+That last argument reaches beyond the two-thread puzzle. It also tells us exactly what remains to check. To conclude that the count equals the number of jobs, we still need each job to contribute one addition, exactly once, before we inspect the result. A worker that reports the same job twice would preserve the invariant perfectly.
