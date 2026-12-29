@@ -129,9 +129,11 @@ export default function Routes() {
         </>}
       </svg>
       <Transport clock={clock} max={100} name="Error propagation" description={stage} value={stage} />
-      <div className={css.results} aria-live="polite" aria-atomic="true">
-        <strong>Net: {number(via)} {direct < 0 ? "−" : "+"} 0.75 ≈ {number(net)}</strong>
-        <span>Separate allowances: {number(Math.abs(via))} + 0.75 ≈ {number(allowance)}</span>
+      <div className={css.results} aria-live={clock.playing ? "off" : "polite"} aria-atomic="true">
+        <strong>{add === 1 ? `Net: ${number(via)} ${direct < 0 ? "−" : "+"} 0.75 ≈ ${number(net)}` :
+          arrive === 1 ? `Through degree three: ${signed(via)}` : "One error takes both paths."}</strong>
+        <span>{forget === 1 ? `Separate allowances: ${number(Math.abs(via))} + 0.75 ≈ ${number(allowance)}` :
+          add === 1 ? "What if the two copies could have different signs?" : "Which signs will reach degree four?"}</span>
       </div>
       <figcaption>
         In units of |h|. Blue goes through degree three. Brown takes the saved value
