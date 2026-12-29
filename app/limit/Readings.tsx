@@ -29,7 +29,7 @@ export default function Readings() {
   const name = useId();
   const [drive, setDrive] = useState<Drive>("Sine");
   const curves = useMemo(() => ({ input: trace(drive, input), output: trace(drive, response) }), [drive]);
-  const a = clock.progress * 5 * pi, b = a + pi;
+  const a = Math.round(clock.progress * 500) * pi / 100, b = a + pi;
   const first = reading(response(drive, a)), second = reading(response(drive, b));
   const time = (t: number) => `${(t / pi).toFixed(2)}π`;
 
