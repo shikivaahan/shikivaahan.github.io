@@ -1,0 +1,64 @@
+import Cuts from '../app/curvature/Cuts'
+
+I wanted to know which way a graph went if I walked along the line $y=x$. I had one piece of information: the mixed derivative $f_{xy}$ was positive. If I moved a little further north, the eastward slope would increase. Walking north-east, I'd be collecting the benefit of that increase all the way. Wouldn't I go uphill?
+
+The example I tried was $x^2+2xy+3y^2$. Put $y=x$ and out comes $6x^2$. Starting at the origin I do go uphill. Then I asked about the other diagonal. Put $y=-x$ and I get $2x^2$. I'm going uphill there too, even though the mixed term is now working against me.
+
+## Two routes off a hill
+
+Try a different surface with a positive mixed derivative:
+
+$$
+f(x,y)=-x^2-y^2+xy.
+$$
+
+Its eastward slope is $-2x+y$. Each unit north adds one to that slope, just as I'd hoped. But each unit east **subtracts two**. At $(1,1)$ both the eastward and the northward slopes are $-1$.
+
+Along $y=x$ the height is $-x^2$. Along $y=-x$ it's $-3x^2$. Both walks from the origin take me downhill. The benefit I was counting on is real: I've lost less height on the first walk.
+
+In the figure, take the first route and raise the tilt to $0.50$. Watch where the blue line goes above zero, then comes back to it. Now switch diagonals without touching the tilt.
+
+<Cuts />
+
+The tilt adds a plane of height $t(x+y)/\sqrt 2$. It contributes nothing anywhere on the second route. On the first, it adds $ts$, where $s$ is signed distance along the diagonal in the horizontal map. Each coordinate changes by $s/\sqrt 2$, so the complete height profile is
+
+$$
+g(s)=ts-\tfrac12s^2.
+$$
+
+At $t=0.50$ I'm climbing as I leave the centre. Half a unit out I'm walking level. A whole unit out I'm back at the starting height and heading downhill. The slope $t-s$ has been falling at precisely the same rate throughout, one unit of slope per unit of travel on the map. I can set the starting slope to anything I like this way without changing a single second derivative.
+
+## What the two cuts measure
+
+Take a point $p$ on the map and a unit direction $u=(a,b)$. Write $g(s)=f(p+su)$. For a surface with continuous second derivatives, the chain rule gives, at the starting point,
+
+$$
+\begin{aligned}
+g'(0)&=a f_x+b f_y,\\
+g''(0)&=a^2 f_{xx}+2ab f_{xy}+b^2 f_{yy}.
+\end{aligned}
+$$
+
+The two cross terms combine because $f_{xy}=f_{yx}$ under that continuity assumption. The first line answers my question about the initial slope. The second measures how quickly that slope changes. It's often called directional curvature in optimisation. For the actual plane curve drawn with equal scales, the signed geometric curvature is $g''/(1+g'^2)^{3/2}$, so even a linear tilt can change that quantity.
+
+Use the two unit directions $(1,1)/\sqrt2$ and $(1,-1)/\sqrt2$. Call their second derivatives $q_+$ and $q_-$. The squared components stay the same and only the product changes sign:
+
+$$
+q_\pm=\frac{f_{xx}+f_{yy}}{2}\pm f_{xy}.
+$$
+
+So $f_{xy}$ is **half the difference** $q_+-q_-$. On the hill that's half of $-1-(-3)$, or $+1$. In the original bowl it's half of $6-2$, or $+2$. Differentiating $6x^2$ twice would have given me $12$ rather than $6$, because a step of one in $x$ covers $\sqrt2$ on the diagonal.
+
+## A saddle with the same two profiles
+
+Reset the figure. Switch between the hill and the saddle while looking at the face-on cut. Try the other diagonal. Even with every height on both curves, there's no way to tell which surface you're looking at. Now choose the **x axis**.
+
+I made the saddle by adding
+
+$$
+\tfrac32(x^2-y^2)=\tfrac32(x-y)(x+y).
+$$
+
+One factor vanishes on each diagonal. Along the $x$ axis, though, the old height $-x^2$ becomes $+x^2/2$. Along the $y$ axis the height is now $-5y^2/2$. From the same stationary point I can climb in one direction and descend in another.
+
+This is why the test for a negative definite Hessian $H$, the matrix of second derivatives, asks for $u^T H u<0$ in **every** nonzero direction. Two perpendicular directions might sound like enough because they span the plane. But the second derivative is quadratic in the direction. Knowing its values on two basis vectors leaves out what happens when I mix them. Here the missing information was visible in a single cut straight between them.

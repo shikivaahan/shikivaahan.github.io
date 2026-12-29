@@ -81,6 +81,10 @@ export const notes = [
     summary: "A bundle of light moves sideways by four tenths of a millimetre. Follow the rays to see why only the edges give it away, then turn a schlieren knife through a right angle.", related: "shape",
   },
   {
+    slug: "curvature", group: "mathematics", field: "Multivariable calculus", title: "Which way is uphill on the diagonal?",
+    summary: "A positive mixed derivative leaves room for two downhill paths. Cut a hill and a saddle along the same two diagonals and try to tell them apart.", related: "spline",
+  },
+  {
     slug: "certificates", field: "Error analysis", title: "Seven times tighter, same arithmetic",
     summary: "An error estimate that fails for a line, a sharper guarantee for one caller and a quadratic whose computed slope is off by a third.", related: "recurrence",
   },
