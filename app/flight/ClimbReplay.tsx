@@ -46,7 +46,7 @@ export default function ClimbReplay() {
       <g textAnchor="middle">
         <text x="174" y="15">Time (s)</text>
         <text x="292" y="15">TAS (kt)</text>
-        {[0, 300, 600, 900].map(t => <text key={t} x={clock(t)} y="228">{t}</text>)}
+        {[0, 200, 400, 600, 800].map(t => <text key={t} x={clock(t)} y="228">{t}</text>)}
         {[150, 175, 200].map(v => <text key={v} x={map(v)} y="228">{v}</text>)}
       </g>
       <g fill="none" strokeWidth="2.4">
