@@ -1,0 +1,64 @@
+import Night from '../app/storage/Night'
+
+At sunrise there's still 11.2 kWh in the battery. During the night it failed to deliver 7.56 kWh. Where was all that spare energy when it was needed?
+
+This is a calculation, not a flight record. I wanted to know how to size a flow battery for the lunar night. Was there an optimum number of cells to put in the stack? And what would count as a different case study if I kept the battery chemistry the same?
+
+It turns out I can get two quite different answers just by moving some work from one part of the night to another.
+
+## The same bill, paid faster
+
+Take 14 Earth days, or 336 hours, with no generation. That's a [round figure for a night near the lunar equator](https://ntrs.nasa.gov/api/citations/20190000997/downloads/20190000997.pdf). Near a pole I'd want to know what the local horizon looks like before choosing a duration.
+
+Suppose the equipment needs 90 W continuously. There's also a job that takes 20.16 kWh. For the sake of the experiment it can run at either of two speeds:
+
+- **Steady:** give the job 60 W all night. Total draw is 150 W.
+- **Short:** give it 240 W for the second quarter of the night. Total draw jumps to 330 W for 84 hours.
+
+Both ask for 50.4 kWh. Once a schedule is chosen, the job has to run on time. If it falls behind during the busy quarter, there's no opportunity to catch up later.
+
+In a [traditional vanadium flow battery](https://www.energy.gov/sites/default/files/2023-09/4_Technology%20Strategy%20Assessment%20-%20%234%20Flow%20Batteries_508.pdf), pumps circulate two liquid electrolytes from separate tanks through a stack of electrochemical cells and back. The liquids stay in the system as they discharge. What changes is the chemical state of the vanadium in them. More charged electrolyte buys more running time. To draw more current at a given cell voltage, I need enough active electrode area and enough flow to bring fresh reactants to it.
+
+Try **Steady** with the opening battery, then switch back to **Short**. Leave the tanks alone and raise the stack rating to 400 W. Finally choose **Long**, which keeps the same 330 W peak but holds it for twice as long.
+
+<Night />
+
+With **Short**, a larger stack makes *less* charge survive until morning. That's a good result. The job got done. With **Long**, the 400 W stack runs out of usable energy at hour 231, still 21 hours short of finishing the job. Even the 90 W background load goes off for the rest of the night.
+
+## Which side of the converter?
+
+The stack rating here is electrical output before conversion. The tank setting is the energy a full pair of tanks can deliver at those same terminals before reaching the discharge limit. The battery starts full. I chose a 90% efficient converter, a 10 W circulation pump load and 20 W of electric heating to make the bookkeeping visible. These are round test inputs, not estimates for lunar hardware. The pump and heater take priority on the converter's output side until the battery cuts out.
+
+So the opening 300 W stack can supply $0.9 \times 300 - 30 = 240$ W of useful power. During the busy quarter it's short by 90 W. Multiply by 84 hours and there's the missing 7.56 kWh. Had the stack been able to deliver that work, it would have used another $7.56/0.9 = 8.4$ kWh from the tanks. The remaining 2.8 kWh really was spare.
+
+Write $L(t)$ for useful demand in watts, $A$ for the combined auxiliary load, and $\eta$ for converter efficiency. To miss nothing, both of these must hold:
+
+$$
+P_{\rm stack} \geq \frac{\max_t L(t)+A}{\eta},
+\qquad
+E_{\rm tanks} \geq \frac{1}{\eta}\int_0^T (L(t)+A)\,dt.
+$$
+
+With time in hours the integral gives watt-hours. Taking the maximum picks out the tallest part of the demand plot. Integrating counts its area. For **Steady** and **Short** the energy threshold is the same 67.2 kWh, but the power threshold doubles from 200 W to 400 W. Extending the peak in **Long** moves only the energy threshold, to 89.6 kWh.
+
+One consequence of a night this long: every extra watt of continuous heating adds about 373 Wh at the stack terminals. Turning down a heater by 10 W would save more energy than the 2.8 kWh margin. Whether the electrolyte could tolerate that is a separate question.
+
+## How many litres?
+
+There's a trap in going from a tank volume to an energy rating. Take equal tanks of volume $V$ litres each, with $c$ moles of vanadium per litre on each side. If the usable fraction of the charge range is $f$, the one-electron reaction gives a charge budget
+
+$$
+Q = F c V f.
+$$
+
+Faraday's constant $F$ is in coulombs per mole. The answer is in coulombs. It takes both half-reactions to move one electron through the external circuit, so I count the inventory of **one** side, even though I have to carry $2V$ litres. To turn that inventory into watt-hours I need the mean loaded **cell** voltage, weighted by charge transferred:
+
+$$
+E_{\rm Wh} = \frac{Q\,\overline{U}_{\rm cell}}{3600}.
+$$
+
+Why not the stack voltage? Put ten identical cells in series and each coulomb through the terminals consumes a coulomb's worth of reactants in *each* cell. For a fixed shared inventory, ten times the voltage comes with a tenth of the terminal charge.
+
+That voltage was one reason I hesitated to model an iron flow battery. Without discharge curves and reaction rates I couldn't tell how far the voltage would fall under load. Without viscosity as a function of temperature I couldn't even put a reliable number on the pumping power. Choosing vanadium as a reference makes it easier to pose the sizing question. It doesn't supply the missing measurements.
+
+The shaded corner assumes constant usable energy, fixed auxiliary power and a stack that can hold its rating right down to cutoff. It ignores self-discharge, ageing and recharge. If colder liquid takes more work to pump, or the voltage sags during the busy quarter, the two schedules may cease to be equal even in the amount of electrolyte they need. I'd want a discharge test under both schedules before converting that corner into a tank order.

@@ -177,6 +177,11 @@ export const notes = [
     summary: "Three ways to split two large tables give three wrong answers. The deciding question is when you can call a row unmatched.", related: "replay",
   },
   {
+    slug: "storage", field: "Energy storage", title: "A bigger tank or a bigger stack for the lunar night?",
+    group: "physics",
+    summary: "Two loads ask for 50.4 kWh each. A flow battery can supply one of them and leave the other short, with charge to spare at sunrise.", related: "eclipse",
+  },
+  {
     slug: "replay", field: "Data engineering", title: "The first snapshot wins",
     group: "records",
     summary: "A change to one field in a data feed turns a passing unit test into a recipe for discarding every later snapshot.", related: "joins",
