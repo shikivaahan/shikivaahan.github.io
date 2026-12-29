@@ -1,6 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { derivativeTrace } from '../app/contracts/trace.ts';
+import { derivativeTrace, snapshot } from '../app/contracts/trace.ts';
+
+test('the saved operand survives the second store even when its address does not', () => {
+  for (const shared of [false, true]) {
+    const at = step => snapshot(derivativeTrace(.5, shared), .5, shared, step);
+    assert.equal(at(2.99).coordinate, .5);
+    assert.equal(at(3).d, 1.125);
+    assert.equal(at(3).read, null);
+    assert.equal(at(3).coordinate, shared ? 1.125 : .5);
+    assert.equal(at(4).read, at(3).coordinate);
+    assert.equal(at(6.99).d, 1.125);
+    assert.equal(at(7).read, at(3).coordinate);
+    assert.equal(at(7).d, shared ? -72 / 17 : 1.5);
+  }
+});
 
 test('a shared store changes the second load, not the first numerator', () => {
   const safe = derivativeTrace(0.5, false);

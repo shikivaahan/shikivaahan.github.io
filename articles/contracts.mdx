@@ -60,9 +60,13 @@ d[i] = -2*z[i]*P2[i] + 2*P1[i]
 d[i] = d[i] / (1 - z[i]*z[i])
 ```
 
-Here $P_1(x)=x$. At $z=1/2$ the polynomial is $-1/8$. The first assignment stores $9/8$. The denominator should be $3/4$, giving the correct slope $3/2$. But if `d` and `z` are the same array, the second line reads back $9/8$ as the coordinate. The denominator becomes $-17/64$ and the result is about $-4.2353$. This happened in a replay of the compiled routine with deliberately overlapping storage. It isn't a report that the root finder makes that call. It uses distinct variables.
+Here $P_1(x)=x$. At $z=1/2$ the polynomial is $-1/8$. The first assignment stores $9/8$. Stop there. Both calculations below have got exactly the same answer so far. If I gave you just the value of `d`, could you tell which calculation was going to fail?
 
 <Trace />
+
+The denominator should be $3/4$, giving the correct slope $3/2$. But if `d` and `z` are the same array, the second line reads back $9/8$ as the coordinate. The denominator becomes $-17/64$ and the result is about $-4.2353$. This happened in a replay of the compiled routine with deliberately overlapping storage. It isn't a report that the root finder makes that call. It uses distinct variables.
+
+Try zero. The two stores to the shared cell are now invisible if you compare only the numbers before and after. I'd still have to refuse that call under my contract. The permission to use a cell for the derivative can't depend on the hope that writing to it will leave the coordinate intact.
 
 So for degree two and above I require derivative cell $i$ to miss every coordinate cell $j\ge i$, including $i$ itself. It may overwrite a coordinate already consumed if the caller grants write access. Requested polynomial and derivative arrays must be separate, and if both are requested at these degrees, the polynomial output must leave the coordinates alone for the derivative pass. A blanket ban on overlap would have made the proof easier by excluding useful calls.
 

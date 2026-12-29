@@ -11,3 +11,10 @@ export function derivativeTrace(z: number, shared: boolean) {
   memory[d] /= denominator;
   return { polynomial, numerator, reload, denominator, result: memory[d], returnedZ: memory[1] };
 }
+
+// A transfer commits at the end of its stroke, not while a value is in flight.
+export function snapshot(trace: ReturnType<typeof derivativeTrace>, z: number, shared: boolean, step: number) {
+  const d = step < 3 ? null : step < 7 ? trace.numerator : trace.result;
+  const coordinate = shared && d !== null ? d : z;
+  return { coordinate, d: shared ? coordinate : d, read: step >= 4 ? trace.reload : null };
+}
